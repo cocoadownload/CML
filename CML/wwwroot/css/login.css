@@ -1,0 +1,16 @@
+﻿.container-login {
+    width: 100%;
+    background-image: url('../images/bg-login.jpg');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.card-login {
+    border: 1px solid #808080;
+    border-radius: 10px;
+    padding: 20px 10px;
+    margin-top: 3rem;
+    height: fit-content;
+    background-color: hsla(0, 2%, 29%, 0.527);
+    color:white;
+}

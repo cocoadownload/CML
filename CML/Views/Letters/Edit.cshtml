@@ -1,0 +1,158 @@
+﻿@model CML.ViewModels.LetterEditVM
+<link rel="stylesheet" href="~/css/create.css" />
+
+@{
+    ViewData["Title"] = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <form asp-action="Edit" enctype="multipart/form-data" class="beautiful-form">
+                <div class="dInput">
+
+                    <div class="form-group">
+                        <label class="control-label">نوع سند:</label>
+                        <select asp-for="Type_Id" class="form-select" aria-label="Default select example" id="typeSelect">
+                            <option value="">انتخاب نوع سند</option>
+                            @foreach (var type in ViewBag.TypeLetter)
+                            {
+                                <option value="@type.Value">@type.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="display:none;" id="sendReceiveOptions">
+                        <label class="control-label">نوع نامه:</label>
+                        <select asp-for="Send_Receive" class="form-select" aria-label="Default select example"
+                        id="ReceiverOrSender">
+                            <option value="">انتخاب نوع نامه</option>
+                            <option value="Receiver">نامه ارسال شده</option>
+                            <option value="Sender">نامه دریافت شده</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="receiverInput" style="display:none;">
+                        <label asp-for="Receiver" class="control-label">گیرنده:</label>
+                        <input asp-for="Receiver" class="form-control" />
+                        <span asp-validation-for="Receiver" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group" id="senderInput" style="display:none;">
+                        <label asp-for="Sender" class="control-label">فرستنده:</label>
+                        <input asp-for="Sender" class="form-control" />
+                        <span asp-validation-for="Sender" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="dInput">
+
+                    <div class="form-group">
+                        <label asp-for="Letter_Title" class="control-label">عنوان سند:</label>
+                        <input asp-for="Letter_Title" class="form-control" />
+                        <span asp-validation-for="Letter_Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Letter_Num" class="control-label">شماره سند:</label>
+                        <input asp-for="Letter_Num" class="form-control" />
+                        <span asp-validation-for="Letter_Num" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="dInput">
+                    <div class="form-group">
+                        <label asp-for="Letter_Date" class="control-label">تاریخ سند:</label>
+                        @Html.DisplayFor(modelItem => Model.Letter_Date)
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="PersianDate" class="control-label">ویرایش تاریخ:</label>
+                        <input asp-for="PersianDate" type="text" class="observer-example form-control" />
+                        <span asp-validation-for="Letter_Date" class="text-danger"></span>
+                    </div>
+                </div>
+                <br />
+                <div class="form-group">
+                    <label asp-for="Description" class="control-label">ارجاع به سند:</label>
+                    <input asp-for="Description" class="form-control" />
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Refrence" class="control-label">توضیحات:</label>
+                    <input asp-for="Refrence" class="form-control" />
+                    <span asp-validation-for="Refrence" class="text-danger"></span>
+                </div>
+                <br />
+                <div class="form-group">               
+                    <label class="control-label">فایل پیوست:</label>
+                    <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar" 
+                    class="custom-file-input" multiple />
+                    <input type="button" id="btn-upload" class="btn btn-success" value="بارگذاری فایل جدید" />
+                    <span id="filename"></span>
+                    <span>
+                        @if (Model.AttachFileName != null)
+                        {
+                            foreach (var attachFile in Model.AttachFileName)
+                            {
+                                string filePath = Url.Content("~/uploads/" + attachFile);
+                                <li>
+                                    <a href="@filePath" target="_blank">View File: @attachFile</a>
+                                    <button type="button" class="remove-attachment" data-file="@attachFile">✖</button>
+                                </li>
+                            }
+                        }
+                    </span>
+                </div>
+                <br />
+
+                <div class="form-group">
+                    <label class="control-label">قابل توجه:</label>
+                    <select asp-for="User" asp-items="@((SelectList)ViewBag.UsersList)" class="chosen-select"
+                    multiple aria-label="Default select example">
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Responsives" class="control-label">پاسخ:</label>
+                    @if (Model.Responsives != null)
+                    {
+                        foreach (var res in Model.Responsives)
+                        {
+                            <p>@res.Res_Date @res.User_Id @res.Res_Text</p>
+                        }
+                    }
+                    <input asp-for="Desc_Assign" class="form-control" />
+                    <span asp-validation-for="Desc_Assign" class="text-danger"></span>
+                </div>
+                <div class="form-group text-center">
+                    <input type="submit" value="ثبت" class="btn btn-primary" />
+                </div>
+            </form>
+            <button type="button" onclick="history.back();">بازکشت به لیست</button>
+            <br />
+            <br />
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Edit.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $("#User").chosen();
+            $('.remove-attachment').click(function () {
+                var fileName = $(this).data('file');
+                var idLetter = @Model.Letter_Id;
+                $.ajax({
+                    url: "/Letters/RemoveFile",
+                    type: 'POST',
+                    data: { fileName: fileName, id: idLetter },
+                    success: function (result) {
+                    },
+                });
+                $(this).closest('li').remove();
+            });
+        });
+    </script>
+
+}
+

@@ -1,0 +1,38 @@
+﻿@using CML.ViewModels
+@model RegisterVM
+@{
+    ViewData["Title"] = "ثبت نام";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h3>ثبت نام</h3>
+<div class="container">
+    <div class="row">
+        
+        <form asp-action="Register" method="post">
+            <label asp-for="@Model.Username">نام کاربری:</label>
+            <input class="form-control" type="text" asp-for="@Model.Username" />
+            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+            <br>
+            <label asp-for="@Model.Password">رمز عبور:</label>
+            <input class="form-control" type="password" asp-for="@Model.Password" />
+            <br>
+            <label asp-for ="@Model.FirstName">نام:</label>
+            <input class="form-control" type="text" asp-for="@Model.FirstName" />
+            <br>
+            <label asp-for="@Model.LastName">نام خانوادگی:</label>
+            <input class="form-control" type="text" asp-for="@Model.LastName" />
+            <br>
+            <label asp-for="@Model.RoleStr">تعیین نقش:</label>
+            <select asp-for="@Model.RoleStr" class="form-select" aria-label="Default select example">
+                <option value="">انتخاب نقش</option>
+                @foreach (var role in ViewBag.Roles)
+                {
+                    <option value="@role.Value">@role.Text</option>
+                }
+            </select>
+            <br>
+            <input class="btn btn-success" type="submit" value="ثبت نام">
+        </form>
+    </div>
+</div>

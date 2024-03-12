@@ -1,0 +1,25 @@
+﻿using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
+
+namespace CML.ViewModels
+{
+    public class LetterVM
+    {
+        public required int Letter_Id { get; set; }
+        public required string Letter_Num { get; set; }
+        [DataType(DataType.Date)]
+        [DisplayFormat(DataFormatString = "{0:yyyy/MM/dd}", ApplyFormatInEditMode = true)]
+        public DateTime? Letter_Date { get; set; }
+        public string? Receiver { get; set; }
+        public required string Letter_Title { get; set; }
+        public string? Refrence { get; set; }
+        public string? Description { get; set; }
+        public string? Sender { get; set; }
+        public required List<string> Mention_id { get; set; }
+        public  string? Send_Receive { get; set; }
+        public List<IFormFile>? AttachFiles { get; set; }
+        public required int Type_Id { get; set; }
+        public string? PersianDate { get; set; }
+        public string? Desc_Assign { get; set; }
+    }
+}

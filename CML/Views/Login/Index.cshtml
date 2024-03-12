@@ -1,0 +1,44 @@
+﻿@using CML.ViewModels
+@model RegisterVM
+@{
+    ViewData["Title"] = "ورود";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="~/css/login.css" rel="stylesheet" />
+<div class="container-login d-flex justify-content-center align-items-start h-100">
+    <div class="col-md-4 card-login">
+        <div class="d-flex justify-content-center"><h4>ورود</h4></div>
+
+        <div class="container">
+            <div class="row">
+
+                <form asp-action="Login" method="post">
+                    <div class="d-flex flex-column justify-content-center">
+                        <div class="mb-3">
+                            <label asp-for="@Model.Username">نام کاربری:</label>
+                            <input class="form-control" type="text" asp-for="@Model.Username" />
+                            @Html.ValidationMessageFor(Model => Model.Username, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="mb-5">
+                            <label asp-for="@Model.Password">رمز عبور:</label>
+                            <input class="form-control" type="password" asp-for="@Model.Password" />
+                            @Html.ValidationMessageFor(Model => Model.Password, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="d-flex justify-content-center">
+                            <div class="col-md-6">
+                                <input class="btn-submit"type="submit" value="ورود">
+
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/login.js"></script>
+}
+

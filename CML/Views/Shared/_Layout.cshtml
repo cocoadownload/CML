@@ -1,0 +1,101 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager;
+
+
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CML</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CML.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/persian-datepicker.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chosen.min.css" />
+    <link rel="stylesheet" href="~/css/dataTables.dataTables.min.css" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <link href="~/fonts/font-vazir.css" rel="stylesheet" />
+
+</head>
+<body>
+    <div class="wrapper">
+        <main role="main" style="height:100%">
+            @if (User.Identity!=null && User.Identity.IsAuthenticated)
+            {
+                var user = await UserManager.FindByNameAsync(User.Identity.Name);
+                <div class="sidebar-wrapper" id="sidebar">
+                   
+                    <ul class="sidebar-nav">
+                        <li class="sidebar-brand">
+                            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CML</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">همه اسناد</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">اسناد دریافت شده</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Home" asp-action="Creater" class="@(ViewBag.Active == "active3" ? "active" : "")">اسناد ارسال شده</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Letters" asp-action="Create" class="@(ViewBag.Active == "active4" ? "active" : "")">ایجاد سند</a>
+                        </li>
+                        @if (User.IsInRole("مدیر"))
+                        {
+                            <li>
+                                <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">+ کاربر جدید</a>
+
+                            </li>
+                        }
+                        <br />
+                        <li>
+                            <form  asp-controller="Login" asp-action="Logout" method="post">
+                                <button class="btn btn-danger" type="submit">خروج</button>
+                            </form>
+
+                        </li>
+                       
+                    </ul>
+                </div>
+                <header id="headersite" class="header navbar-light bg-faded">
+                    <div class="container-fluid">
+                    <div class="row text-center">
+                        <div class="col-md-auto d-flex justify-content-center align-items-center">
+                            <button type="button" class="btn" id="menu-toggle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="col-md-auto d-flex justify-content-center align-items-center">
+                            <span> تاریخ :</span>
+                            <span id="datetime"></span>
+                        </div>
+                        <div class="col-md-auto d-flex justify-content-center align-items-center">
+                            <span> کاربر :</span>
+                                <span>@user.FirstName @user.LastName</span>
+                        </div>
+                        <div class="profile-pic"></div>
+                    </div> <!-- ENd of row -->
+                </div> <!-- End of container fluid -->
+            </header>
+            }
+            <div id="mainContainre">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/chosen.jquery.min.js"></script>
+    <script src="~/js/dataTables.min.js"></script>
+    <script src="~/js/persian-date.min.js"></script>
+    <script src="~/js/persian-datepicker.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
