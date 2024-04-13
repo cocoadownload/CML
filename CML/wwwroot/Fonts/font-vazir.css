@@ -1,71 +1,41 @@
 ﻿@font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 100;
-    src: url('vazir/54e7667936d5d77510db.woff2') format("woff2")
+    font-family: 'vazir-bold-fd';
+    src: url('vazir/farsi-digits/vazir-bold-fd.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 200;
-    src: url('vazir/d3404b5f0d5ba9531f65.woff2') format("woff2")
+    font-family: 'vazir-fd';
+    src: url('vazir/farsi-digits/vazir-fd.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 300;
-    src: url('vazir/28bbc39bfa14fe25b446.woff2') format("woff2")
+    font-family: 'vazir-light-fd';
+    src: url('vazir/farsi-digits/vazir-light-fd.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 400;
-    src: url('vazir/cd6779570cd53c098e0d.woff2') format("woff2")
+    font-family: 'vazir-medium-fd';
+    src: url('vazir/farsi-digits/vazir-medium-fd.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 500;
-    src: url('vazir/ef97fb24342d80d7f29e.woff2') format("woff2")
+    font-family: 'vazir-thin-fd';
+    src: url('vazir/farsi-digits/vazir-thin-fd.woff2') format('woff2');
 }
-
+/**/
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 600;
-    src: url('vazir/6ae7bffd21e7ad16b8d3.woff2') format("woff2")
+    font-family: 'vazir-bold-wol';
+    src: url('vazir/vazir-bold-wol.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 700;
-    src: url('vazir/94b0120a30c6c1b3df49.woff2') format("woff2")
+    font-family: 'vazir-light-wol';
+    src: url('vazir/vazir-light-wol.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 800;
-    src: url('vazir/60c70ff6454fe16e64e8.woff2') format("woff2")
+    font-family: 'vazir-medium-wol';
+    src: url('vazir/vazir-medium-wol.woff2') format('woff2');
 }
-
 @font-face {
-    font-display: swap;
-    font-family: Vazir;
-    font-style: normal;
-    font-weight: 900;
-    src: url('vazir/971516b10c1eab851eb3.woff2') format("woff2")
+    font-family: 'vazir-thin-wol';
+    src: url('vazir/vazir-thin-wol.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'vazir-wol';
+    src: url('vazir/vazir-wol.woff2') format('woff2');
 }

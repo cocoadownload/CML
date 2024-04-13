@@ -15,78 +15,114 @@
     <link rel="stylesheet" href="~/css/chosen.min.css" />
     <link rel="stylesheet" href="~/css/dataTables.dataTables.min.css" />
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/fancybox/fancybox.umd.js"></script>
+    <link href="~/lib/fancybox/fancybox.css" rel="stylesheet" />
     <link href="~/fonts/font-vazir.css" rel="stylesheet" />
-
+    <link href="~/fonts/samim.css" rel="stylesheet" />
+    <link href="~/fonts/font-awesome-6.1-pro/css/all.css" rel="stylesheet" />
 </head>
 <body>
-    <div class="wrapper">
-        <main role="main" style="height:100%">
-            @if (User.Identity!=null && User.Identity.IsAuthenticated)
-            {
-                var user = await UserManager.FindByNameAsync(User.Identity.Name);
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        var user = await UserManager.FindByNameAsync(User.Identity.Name);
+        <div class="wrapper">
+            <main role="main" style="height:100%">
+
+
                 <div class="sidebar-wrapper" id="sidebar">
-                   
+
                     <ul class="sidebar-nav">
                         <li class="sidebar-brand">
                             <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CML</a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">همه اسناد</a>
+                            <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">
+                                <i class="fa-duotone fa-books"></i>
+                                <span>همه اسناد</span>
+                            </a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">اسناد دریافت شده</a>
+                            <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">
+                                <i class="fa-duotone fa-inbox-in"></i>
+                                <span>اسناد دریافت شده</span>
+                            </a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Creater" class="@(ViewBag.Active == "active3" ? "active" : "")">اسناد ارسال شده</a>
+                            <a asp-area="" asp-controller="Home" asp-action="Creater" class="@(ViewBag.Active == "active3" ? "active" : "")">
+                                <i class="fa-duotone fa-paper-plane"></i>
+                                <span>اسناد ارسال شده</span>
+                            </a>
                         </li>
                         <li>
-                            <a asp-area="" asp-controller="Letters" asp-action="Create" class="@(ViewBag.Active == "active4" ? "active" : "")">ایجاد سند</a>
+                            <a asp-area="" asp-controller="Letters" asp-action="Create" class="@(ViewBag.Active == "active4" ? "active" : "")">
+                                <i class="fa-duotone fa-file-plus"></i>
+                                <span>ایجاد سند</span>
+                            </a>
                         </li>
                         @if (User.IsInRole("مدیر"))
                         {
                             <li>
-                                <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">+ کاربر جدید</a>
+                                <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">
+                                    <i class="fa-duotone fa-user-plus"></i>
+                                    <span>کاربر جدید</span>
+                                </a>
 
                             </li>
                         }
-                        <br />
-                        <li>
-                            <form  asp-controller="Login" asp-action="Logout" method="post">
-                                <button class="btn btn-danger" type="submit">خروج</button>
-                            </form>
-
-                        </li>
-                       
                     </ul>
                 </div>
                 <header id="headersite" class="header navbar-light bg-faded">
                     <div class="container-fluid">
-                    <div class="row text-center">
-                        <div class="col-md-auto d-flex justify-content-center align-items-center">
-                            <button type="button" class="btn" id="menu-toggle">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
-                                    <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="col-md-auto d-flex justify-content-center align-items-center">
-                            <span> تاریخ :</span>
-                            <span id="datetime"></span>
-                        </div>
-                        <div class="col-md-auto d-flex justify-content-center align-items-center">
-                            <span> کاربر :</span>
-                                <span>@user.FirstName @user.LastName</span>
-                        </div>
-                        <div class="profile-pic"></div>
-                    </div> <!-- ENd of row-->
-                </div> <!-- End of container fluid -->
-            </header>
-            }
-            <div id="mainContainre">
-                @RenderBody()
-            </div>
-        </main>
-    </div>
+                        <div class="row text-center justify-content-between">
+                            <div class="col-md-5 row align-items-center">
+                                <div class="col-md-auto d-flex justify-content-center align-items-center">
+                                    <button type="button" class="fa-solid fa-bars btn" id="menu-toggle"></button>
+                                </div>
+                                <div class="col-md-auto d-flex justify-content-center align-items-center">
+                                    <span> تاریخ :</span>
+                                    <span id="datetime"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-md-5 d-flex justify-content-end">
+                                <div class="dropdown dropdown-user">
+                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <div class="user-icon"><i class="fa-thin fa-user"></i></div>
+                                        <span class="user-name">@user.FirstName @user.LastName</span>
+                                    </a>
+
+                                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                        <li>
+                                            <form asp-controller="Login" asp-action="Logout" method="post">
+                                                <button class="dropdown-item btn" type="submit">
+                                                    <i class="fa-regular fa-arrow-right-from-bracket pe-2"></i>
+                                                    <span>خروج از سیستم</span>
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div> <!-- ENd of row-->
+                    </div> <!-- End of container fluid -->
+                </header>
+
+                <div id="mainContainre">
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    }
+    else
+    {
+        <div class="wrapper p-0">
+            <main role="main" style="height:100%">
+                <div id="mainContainre">
+                    @RenderBody()
+                </div>
+            </main>
+        </div>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

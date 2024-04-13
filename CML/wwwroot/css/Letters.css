@@ -1,0 +1,192 @@
+﻿#containerCreateFile {
+    height: 100%;
+    background-color: #ff9b242e;
+}
+
+.input-group .form-control, .input-group .form-select {
+    border-top-left-radius: 10px !important;
+    border-bottom-left-radius: 10px !important;
+}
+
+.input-group-text {
+    background-color: white;
+    color: #f6b501;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+
+label {
+    padding: 0 5px 5px 0;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #f6b501;
+    box-shadow: none;
+}
+
+#formCreate {
+    padding: 0;
+    box-shadow: 0 0 20px 0 rgb(0 0 0 / 18%);
+    border-radius: 10px;
+    background-color: white;
+}
+.form-group{
+    margin-bottom:20px;
+}
+.groupInput{
+    display:grid;
+    grid-template-columns:repeat(3,32%);
+    justify-content:space-between;
+    align-items:center;
+}
+.chosen-container{
+    width:100% !important;
+}
+.chosen-container-multi .chosen-choices {
+    display: block;
+    width: 100%;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: .25rem;
+    transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+#container-upload {
+    background-color: #e7e7e7cc;
+    border: 2px dashed #d3d3d3;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-radius: 10px;
+    color: #a3a3a3;
+    font-size: 14px;
+}
+.typeOfUploader{
+    margin-bottom:25px;
+}
+#container-upload .typeOfUploader i {
+    font-size: 25px;
+    margin: 0 10px;
+    position: relative;
+}
+#container-upload i:first-child {
+    transform: rotate(35deg);
+    top: 10px;
+}
+#container-upload i:last-child {
+    transform: rotate(-35deg);
+    top: 10px;
+}
+#container-upload b {
+    color: #ff9b24;
+    border-bottom: 1px solid #ff9b24;
+    cursor: pointer;
+}
+/*edit style*/
+.edit_content{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+    .edit_content .edit_content_form {
+        padding-left: 30px;
+        border-left: 1px solid #dddddd;
+    }
+    .edit_content .edit_content_attach {
+        padding-right: 30px;
+    }
+fieldset.container_comments {
+    border: 1px solid #dbdbdb;
+    border-radius: 5px;
+}
+fieldset.container_comments legend {
+    font-size: 16px;
+    position: relative;
+    top: -13px;
+    background-color: white;
+    padding: 0 10px;
+    width: fit-content;
+    right: 18px;
+}
+.container_comments_user{
+    padding:10px 0;
+}
+    .container_comments_user .user-name {
+        padding-bottom: 10px;
+        font-weight: 800;
+        font-size:14px;
+    }
+        .container_comments_user .user-name i {
+            padding-left: 7px;
+            font-size: 16px;
+            color: #adadad;
+        }
+.container_comments_user .time {
+    display: flex;
+    justify-content: end;
+    font-size: 12px;
+    color: #585858cc;
+}
+.container_comments_user .content {
+    font-size: 14px;
+    margin: 0;
+}
+#attach_container {
+    display: grid;
+    grid-template-columns:repeat(5,19%);
+    flex-wrap: wrap;
+    row-gap: 10px;
+    justify-content: center;
+    margin-top: 5px;
+    max-height:120px;
+    overflow:auto;
+    width:100%;
+}
+    #attach_container .item {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 0 10px;
+        transition: all 2s linear 1s;
+    }
+    #attach_container .item img{
+        width:100%;
+    }
+.remove-attachment {
+    width: fit-content;
+    height: 30px;
+    background-color: transparent;
+    border:none;
+    padding: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5px;
+    padding:5px 10px;
+    color:red;
+}
+.remove-attachment i {
+    color: red;
+    transform: rotate(0deg) !important;
+}
+.cover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 5px 0;
+}
+.remove-attachment:hover {
+    background-color: white !important;
+    border: 1px solid red !important;
+}

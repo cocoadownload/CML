@@ -15,3 +15,32 @@ $("#menu-toggle").click(function (e) {
     e.preventDefault();
     $(".wrapper").toggleClass("toggled");
 });
+$(document).ready(function () {
+    Fancybox.bind('[class="fancybox"]', {
+        compact: true,
+        contentClick: "iterateZoom",
+        Images: {
+            Panzoom: {
+                maxScale: 7,
+            },
+        },
+        Toolbar: {
+            display: {
+                left: [
+                    "infobar",
+                ],
+                middle: [],
+                right: [
+                    "iterateZoom",
+                    "rotateCCW",
+                    "rotateCW",
+                    "flipX",
+                    "flipY",
+                    "download",
+                    "thumbs",
+                    "close",
+                ],
+            }
+        }
+    });
+});

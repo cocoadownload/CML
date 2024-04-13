@@ -1,5 +1,7 @@
 ﻿$(document).ready(function () {
-    $('#myTable thead th').eq(3).attr('width', '10%');
+    //$('#myTable thead th').attr('width', '10%');
+    //$('#myTable tbody td').attr('width', '10%');
+    //$('#myTable tfoot th').attr('width', '10%');
 
     let table = new DataTable('#myTable', {
         initComplete: function () {
@@ -88,8 +90,14 @@
         ],
         rowId: 'Letter_Id',
         paging: false,
-        scrollCollapse: true,
-        scrollY: '300px',
+        autoWidth: false,
+        fixedHeader: {
+            header: false,
+            footer: true
+        },
+        scrollX: '100%',
+        scrollCollapse: false,
+        scrollY: '70vh',
         order: [[6, 'desc']]
     });
     $('.dt-search label').text('جستجو');
@@ -127,21 +135,32 @@
 
 function format(d) {
     return (
-
-        '<dl>' +
-        '<dt>فایل‌ها:</dt>' +
-        '<dd>' +
-        d.Attach_Name +
-        '</dd>' +
-        '<dt>توضیحات:</dt>' +
-        '<dd>' +
+        '<div class="me-4 ms-4 mt-2 mb-2">' +
+        '<div class="content_file">' +
+        '<fieldset class="fieldset_file">' +
+        ' <legend>مشخصات سند</legend>' +
+        '<div id="comment_content">' +
+        '<div class="col-md-9">' +
+        '<h6 class="title">توضیحات سند:</h6>' +
+        '<p>' +
         d.Description +
-        '</dd>' +
-        '<dt>پاسخ:</dt>' +
-        '<dd>' +
+        '</p>' +
+        '</div>' +
+        '<div class="col-md-3">' +
+        d.Attach_Name +
+        '</div>' +
+        '</div>' +
+        '</fieldset>' +
+        '</div>' +
+        '<div class="mt-4">' +
+        '<fieldset class="fieldset_comment">' +
+        '<legend>پاسخ ها</legend>' +
+        '<div class="content">' +
         d.Desc_Assign +
-        '</dd>'+
-        '</dl>'
+        '</div>' +
+        '</fieldset>' +
+        '</div>' +
+        '</div>'
     );
 }
 

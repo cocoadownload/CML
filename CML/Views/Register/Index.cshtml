@@ -4,35 +4,72 @@
     ViewData["Title"] = "ثبت نام";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+<link href="~/css/Register.css" rel="stylesheet" />
+<div class="d-flex justify-content-evenly align-items-start" id="containerRegister">
+    
+    <div class="col-md-4 mt-5" id="formRegister">
+        <h3 class="text-center">ثبت نام</h3>
+        <div class="container">
+            <div class="row">
+                <form asp-action="Register" method="post">
+                    <div class="mb-3">
+                        <label asp-for="@Model.Username">نام کاربری</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-user"></i></span>
+                            <input class="form-control" type="text" asp-for="@Model.Username" aria-describedby="basic-addon1" />
+                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
 
-<h3>ثبت نام</h3>
-<div class="container">
-    <div class="row">
-        
-        <form asp-action="Register" method="post">
-            <label asp-for="@Model.Username">نام کاربری:</label>
-            <input class="form-control" type="text" asp-for="@Model.Username" />
-            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
-            <br>
-            <label asp-for="@Model.Password">رمز عبور:</label>
-            <input class="form-control" type="password" asp-for="@Model.Password" />
-            <br>
-            <label asp-for ="@Model.FirstName">نام:</label>
-            <input class="form-control" type="text" asp-for="@Model.FirstName" />
-            <br>
-            <label asp-for="@Model.LastName">نام خانوادگی:</label>
-            <input class="form-control" type="text" asp-for="@Model.LastName" />
-            <br>
-            <label asp-for="@Model.RoleStr">تعیین نقش:</label>
-            <select asp-for="@Model.RoleStr" class="form-select" aria-label="Default select example">
-                <option value="">انتخاب نقش</option>
-                @foreach (var role in ViewBag.Roles)
-                {
-                    <option value="@role.Value">@role.Text</option>
-                }
-            </select>
-            <br>
-            <input class="btn btn-success" type="submit" value="ثبت نام">
-        </form>
+                    <div class="mb-3">
+                        <label asp-for="@Model.Password">رمز عبور</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon2"><i class="fa-solid fa-key"></i></span>
+                            <input class="form-control" type="password" asp-for="@Model.Password" aria-describedby="basic-addon2" />
+                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="@Model.FirstName">نام</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon3"><i class="fa-solid fa-user"></i></span>
+                            <input class="form-control" type="text" asp-for="@Model.FirstName" aria-describedby="basic-addon3" />
+                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="@Model.LastName">نام خانوادگی</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon4"><i class="fa-solid fa-user"></i></span>
+                            <input class="form-control" type="text" asp-for="@Model.LastName" aria-describedby="basic-addon4" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="@Model.RoleStr">نقش</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon5"><i class="fa-solid fa-user"></i></span>
+                            <select asp-for="@Model.RoleStr" class="form-select" aria-label="Default select example" aria-describedby="basic-addon5">
+                                <option value="">انتخاب نقش</option>
+                                @foreach (var role in ViewBag.Roles)
+                                {
+                                    <option value="@role.Value">@role.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center mt-5 mb-3">
+                        <div class="col-md-3">
+                            <input class="btn-submit" type="submit" value="ثبت نام">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5 mt-5">
+        <img src="~/images/register.svg" class="w-100" />
     </div>
 </div>

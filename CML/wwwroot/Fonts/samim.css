@@ -1,0 +1,17 @@
+﻿@font-face {
+    font-family: 'samim';
+    src: url('samim/samim.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'samim-bold';
+    src: url('samim/samim-bold.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'samim-fd-wol';
+    src: url('samim/farsi-digits/samim-fd-wol.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'samim-bold-fd-wol';
+    src: url('samim/farsi-digits/samim-bold-fd-wol.woff2') format('woff2');
+}
