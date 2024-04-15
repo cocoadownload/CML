@@ -48,7 +48,6 @@
         }
     });
     $('#btn-upload').click(function () {
-        debugger;
         $('#uploader').click();
     })
     //$('#uploader').change(function () {
@@ -95,58 +94,112 @@
     //        $('#filename').empty();
     //    }
     //});
-
     $('#uploader').change(function () {
-        var file = this.files[0];
-        var fileType = this.files[0].name;
-        var reader = new FileReader();
+        var files = this.files;
+        debugger;
+        for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            var fileType = file.name;
+            var reader = new FileReader();
 
-        reader.onloadend = function () {
-            var imageElement = document.createElement('img');
-            var linkElement = document.createElement('a');
-            var divElement = document.createElement('div');
-            var coverElement = document.createElement('div');
-            var removeElement = document.createElement('button');
+            reader.onloadend = function () {
+                var imageElement = document.createElement('img');
+                var linkElement = document.createElement('a');
+                var divElement = document.createElement('div');
+                var coverElement = document.createElement('div');
+                var removeElement = document.createElement('button');
+                debugger;
+                if (fileType.includes('.jpg')) {
+                    linkElement.href = reader.result;
+                    linkElement.classList.add('fancybox');
+                    linkElement.setAttribute('data-fancybox', 'gallery');
+                    imageElement.src = '/images/svgiconfile/jpg.svg';
+                } else if (fileType.includes('.doc')) {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/doc.svg';
+                } else if (fileType.includes('.docx')) {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/docx.svg';
+                } else if (fileType.includes('.pdf')) {
+                    linkElement.href = reader.result;
+                    linkElement.download = file.name;
+                    imageElement.src = '/images/svgiconfile/pdf.svg';
+                } else if (fileType.includes('.rar')) {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/rar.svg';
+                } else if (fileType.includes('.zip')) {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/zip.svg';
+                }
+                linkElement.appendChild(imageElement);
+                divElement.appendChild(linkElement);
+                coverElement.appendChild(removeElement);
+                removeElement.classList.add('remove-attachment');
+                removeElement.textContent = 'حذف';
+                removeElement.setAttribute('data-file', file.name);
+                coverElement.classList.add('cover');
+                divElement.appendChild(coverElement);
+                divElement.classList.add('item');
+                document.getElementById('attach_container').appendChild(divElement);
+            };
 
-            if (fileType.includes('.jpg')) {
-                linkElement.href = reader.result;
-                linkElement.classList.add('fancybox');
-                linkElement.setAttribute('data-fancybox', 'gallery');
-                imageElement.src = '/images/svgiconfile/jpg.svg';
-            } else if (fileType.includes('.doc')) {
-                linkElement.href = reader.result;
-                imageElement.src = '/images/svgiconfile/doc.svg';
-            } else if (fileType.includes('.docx')) {
-                linkElement.href = reader.result;
-                imageElement.src = '/images/svgiconfile/docx.svg';
-            } else if (fileType.includes('.pdf')) {
-                linkElement.href = reader.result;
-                linkElement.download = file.name;
-                imageElement.src = '/images/svgiconfile/pdf.svg';
-            } else if (fileType.includes('.rar')) {
-                linkElement.href = reader.result;
-                imageElement.src = '/images/svgiconfile/rar.svg';
-            } else if (fileType.includes('.zip')) {
-                linkElement.href = reader.result;
-                imageElement.src = '/images/svgiconfile/zip.svg';
+            if (file) {
+                reader.readAsDataURL(file);
             }
-            linkElement.appendChild(imageElement);
-            divElement.appendChild(linkElement);
-            coverElement.appendChild(removeElement);
-            removeElement.classList.add('remove-attachment');
-            removeElement.textContent = 'حذف';
-            coverElement.classList.add('cover');
-            divElement.appendChild(coverElement);
-            divElement.classList.add('item');
-            document.getElementById('attach_container').appendChild(divElement);
-        };
-        
-        if (file) {
-            reader.readAsDataURL(file);
-        } else {
-            $('#filename').empty();
         }
     });
+
+    //$('#uploader').change(function () {
+    //    var file = this.files[0];
+    //    var fileType = this.files[0].name;
+    //    var reader = new FileReader();
+
+    //    reader.onloadend = function () {
+    //        var imageElement = document.createElement('img');
+    //        var linkElement = document.createElement('a');
+    //        var divElement = document.createElement('div');
+    //        var coverElement = document.createElement('div');
+    //        var removeElement = document.createElement('button');
+    //        debugger;
+    //        if (fileType.includes('.jpg')) {
+    //            linkElement.href = reader.result;
+    //            linkElement.classList.add('fancybox');
+    //            linkElement.setAttribute('data-fancybox', 'gallery');
+    //            imageElement.src = '/images/svgiconfile/jpg.svg';
+    //        } else if (fileType.includes('.doc')) {
+    //            linkElement.href = reader.result;
+    //            imageElement.src = '/images/svgiconfile/doc.svg';
+    //        } else if (fileType.includes('.docx')) {
+    //            linkElement.href = reader.result;
+    //            imageElement.src = '/images/svgiconfile/docx.svg';
+    //        } else if (fileType.includes('.pdf')) {
+    //            linkElement.href = reader.result;
+    //            linkElement.download = file.name;
+    //            imageElement.src = '/images/svgiconfile/pdf.svg';
+    //        } else if (fileType.includes('.rar')) {
+    //            linkElement.href = reader.result;
+    //            imageElement.src = '/images/svgiconfile/rar.svg';
+    //        } else if (fileType.includes('.zip')) {
+    //            linkElement.href = reader.result;
+    //            imageElement.src = '/images/svgiconfile/zip.svg';
+    //        }
+    //        linkElement.appendChild(imageElement);
+    //        divElement.appendChild(linkElement);
+    //        coverElement.appendChild(removeElement);
+    //        removeElement.classList.add('remove-attachment');
+    //        removeElement.textContent = 'حذف';
+    //        coverElement.classList.add('cover');
+    //        divElement.appendChild(coverElement);
+    //        divElement.classList.add('item');
+    //        document.getElementById('attach_container').appendChild(divElement);
+    //    };
+        
+    //    if (file) {
+    //        reader.readAsDataURL(file);
+    //    } else {
+    //        $('#filename').empty();
+    //    }
+    //});
 
     $('.observer-example').persianDatepicker({
         initialValue: false,

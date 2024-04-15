@@ -115,8 +115,7 @@
 
                     </div>
                     <div class="form-group">
-                        <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar"
-                               class="custom-file-input" multiple />
+                        <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar" class="custom-file-input" multiple />
                         <div id="container-upload" value="آپلود فایل">
                             <div class="typeOfUploader">
                                 <i class="fa-solid fa-file-lines"></i>
@@ -195,22 +194,177 @@
     </div>
 </div>
 @section Scripts {
-    <script src="~/js/Edit.js"></script>
-
     <script>
         $(document).ready(function () {
+            var filesArray = [];
+            var selectedType = $('#typeSelect').val();
+
+            if (selectedType === "2") {
+                $('#sendReceiveOptions').show();
+                $('#receiverInput').hide();
+                $('#senderInput').hide();
+            } else {
+                $('#sendReceiveOptions').hide();
+                $('#receiverInput').hide();
+                $('#senderInput').hide();
+            }
+
+            var selectedType2 = $('#ReceiverOrSender').val();
+            if (selectedType === "2") {
+                if (selectedType2 === "Receiver") {
+                    $('#receiverInput').show();
+                    $('#senderInput').hide();
+                } else if (selectedType2 === "Sender") {
+                    $('#senderInput').show();
+                    $('#receiverInput').hide();
+                } else {
+                    $('#receiverInput').hide();
+                    $('#senderInput').hide();
+                }
+            }
+            $('#typeSelect').change(function () {
+                var selectedType3 = $('#typeSelect').val();
+                if (selectedType3 === "2") {
+                    $('#sendReceiveOptions').show();
+                    $('#receiverInput').hide();
+                    $('#senderInput').hide();
+                } else {
+                    $('#sendReceiveOptions').hide();
+                    $('#receiverInput').hide();
+                    $('#senderInput').hide();
+                }
+            });
+
+            $('#ReceiverOrSender').change(function () {
+                var selectedType4 = $('#ReceiverOrSender').val();
+                if (selectedType4 === "Receiver") {
+                    $('#receiverInput').show();
+                    $('#senderInput').hide();
+                } else if (selectedType4 === "Sender") {
+                    $('#senderInput').show();
+                    $('#receiverInput').hide();
+                } else {
+                    $('#receiverInput').hide();
+                    $('#senderInput').hide();
+                }
+            });
+            $('#btn-upload').click(function () {
+                $('#uploader').click();
+            })
+
+            $('#uploader').change(function () {
+                $('.new_attach').remove();
+                var files = this.files;
+                debugger;
+                var newElement = document.createElement('div');
+                for (var i = 0; i < files.length; i++) {
+                    (function (file) {
+                        var fileType = file.name;
+                        var reader = new FileReader();
+
+                        reader.onloadend = function () {
+                            var imageElement = document.createElement('img');
+                            var linkElement = document.createElement('a');
+                            var divElement = document.createElement('div');
+                            var coverElement = document.createElement('div');
+                           // var newElement = document.createElement('div');
+                            var removeElement = document.createElement('button');
+                            debugger;
+                            if (fileType.includes('.jpg')) {
+                                linkElement.href = reader.result;
+                                linkElement.classList.add('fancybox');
+                                linkElement.setAttribute('data-fancybox', 'gallery');
+                                imageElement.src = '/images/svgiconfile/jpg.svg';
+                            } else if (fileType.includes('.doc')) {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/doc.svg';
+                            } else if (fileType.includes('.docx')) {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/docx.svg';
+                            } else if (fileType.includes('.pdf')) {
+                                linkElement.href = reader.result;
+                                linkElement.download = file.name;
+                                imageElement.src = '/images/svgiconfile/pdf.svg';
+                            } else if (fileType.includes('.rar')) {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/rar.svg';
+                            } else if (fileType.includes('.zip')) {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/zip.svg';
+                            }
+                            linkElement.appendChild(imageElement);
+                            divElement.appendChild(linkElement);
+                            coverElement.appendChild(removeElement);
+                            removeElement.classList.add('remove-attachment1');
+                            removeElement.textContent = 'حذف';
+                            removeElement.setAttribute('data-file', file.name);
+                            coverElement.classList.add('cover');
+                            divElement.appendChild(coverElement);
+                            divElement.classList.add('item');
+                            newElement.classList.add('new_attach');
+                            newElement.appendChild(divElement);
+                           // filesArray.push(file);
+                        };
+
+                        if (file) {
+                            reader.readAsDataURL(file);
+                        }
+                        else {
+                            $('#filename').empty();
+                        }
+                    })(files[i]);
+                    
+                    document.getElementById('attach_container').appendChild(newElement);
+                }
+            });
+
+            $('.observer-example').persianDatepicker({
+                initialValue: false,
+                observer: true,
+                format: 'YYYY/MM/DD',
+                altField: '.observer-example-alt',
+                autoClose: true
+            });
             $("#User").chosen();
-            $('.remove-attachment').click(function () {
+
+            $(document).on('click', '.remove-attachment1', function () {
+                debugger;
+                var fileName = $(this).data('file');
+                var itemToRemove = $(this).closest('.item');
+
+                var input = document.getElementById('uploader');
+                var files = input.files;
+                var newFiles = Array.from(files).filter(function (file) {
+                    return file.name !== fileName;
+                });
+
+                var newFileList = new DataTransfer();
+                newFiles.forEach(function (file) {
+                    newFileList.items.add(file);
+                });
+
+                input.files = newFileList.files;
+
+                itemToRemove.remove();
+            });
+
+
+
+            $(document).on('click', '.remove-attachment', function () {
                 var fileName = $(this).data('file');
                 var idLetter = @Model.Letter_Id;
+                var itemToRemove = $(this).closest('.item');
                 $.ajax({
                     url: "/Letters/RemoveFile",
                     type: 'POST',
                     data: { fileName: fileName, id: idLetter },
                     success: function (result) {
+                        itemToRemove.remove();
                     },
+                    error: function (xhr, status, error) {
+                        console.log("Error occurred while removing the file.");
+                    }
                 });
-                $(this).closest('li').remove();
             });
         });
     </script>

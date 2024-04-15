@@ -132,37 +132,37 @@
                                                 <div class="item">
                                                     @if (file.Contains(".jpg"))
                                                     {
-                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery">
+                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/jpg.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".doc"))
                                                     {
-                                                        <a href="@filePath">
+                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/doc.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".docx"))
                                                     {
-                                                        <a href="@filePath" class="fancybox">
+                                                        <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/docx.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".pdf"))
                                                     {
-                                                        <a href="@filePath" class="fancybox">
+                                                        <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/pdf.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".rar"))
                                                     {
-                                                        <a href="@filePath">
+                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/rar.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".zip"))
                                                     {
-                                                        <a href="@filePath">
+                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/zip.svg" />
                                                         </a>
                                                     }
