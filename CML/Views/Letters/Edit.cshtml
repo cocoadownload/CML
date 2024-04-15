@@ -181,7 +181,7 @@
 
             <div class="d-flex justify-content-evenly mt-2 mb-1">
                 <div class="col-md-3">
-                    <input class="btn-submit" type="submit" value="ثبت" />
+                    <input class="btn-submit" type="submit" onclick="AddAttach()" value="ثبت" />
                 </div>
                 <div class="col-md-3">
                     <button type="button" class="btn-submit" onclick="history.back();">انصراف</button>
@@ -195,8 +195,8 @@
 </div>
 @section Scripts {
     <script>
+        var filesArray = [];
         $(document).ready(function () {
-            var filesArray = [];
             var selectedType = $('#typeSelect').val();
 
             if (selectedType === "2") {
@@ -204,6 +204,9 @@
                 $('#receiverInput').hide();
                 $('#senderInput').hide();
             } else {
+                $('#Receiver').val("");
+                $('#Sender').val("");
+                $('#sendReceiveOptions').val("");
                 $('#sendReceiveOptions').hide();
                 $('#receiverInput').hide();
                 $('#senderInput').hide();
@@ -214,10 +217,14 @@
                 if (selectedType2 === "Receiver") {
                     $('#receiverInput').show();
                     $('#senderInput').hide();
+                    $('#Sender').val("");
                 } else if (selectedType2 === "Sender") {
                     $('#senderInput').show();
                     $('#receiverInput').hide();
+                    $('#Receiver').val("");
                 } else {
+                    $('#Receiver').val("");
+                    $('#Sender').val("");
                     $('#receiverInput').hide();
                     $('#senderInput').hide();
                 }
@@ -229,7 +236,10 @@
                     $('#receiverInput').hide();
                     $('#senderInput').hide();
                 } else {
+                    debugger;
                     $('#sendReceiveOptions').hide();
+                    $('#Receiver').val("");
+                    $('#Sender').val("");
                     $('#receiverInput').hide();
                     $('#senderInput').hide();
                 }
@@ -238,12 +248,16 @@
             $('#ReceiverOrSender').change(function () {
                 var selectedType4 = $('#ReceiverOrSender').val();
                 if (selectedType4 === "Receiver") {
+                    $('#Sender').val("");
                     $('#receiverInput').show();
                     $('#senderInput').hide();
                 } else if (selectedType4 === "Sender") {
                     $('#senderInput').show();
+                    $('#Receiver').val("");
                     $('#receiverInput').hide();
                 } else {
+                    $('#Receiver').val("");
+                    $('#Sender').val("");
                     $('#receiverInput').hide();
                     $('#senderInput').hide();
                 }
@@ -253,9 +267,7 @@
             })
 
             $('#uploader').change(function () {
-                $('.new_attach').remove();
                 var files = this.files;
-                debugger;
                 var newElement = document.createElement('div');
                 for (var i = 0; i < files.length; i++) {
                     (function (file) {
@@ -267,9 +279,7 @@
                             var linkElement = document.createElement('a');
                             var divElement = document.createElement('div');
                             var coverElement = document.createElement('div');
-                           // var newElement = document.createElement('div');
                             var removeElement = document.createElement('button');
-                            debugger;
                             if (fileType.includes('.jpg')) {
                                 linkElement.href = reader.result;
                                 linkElement.classList.add('fancybox');
@@ -303,7 +313,7 @@
                             divElement.classList.add('item');
                             newElement.classList.add('new_attach');
                             newElement.appendChild(divElement);
-                           // filesArray.push(file);
+                           filesArray.push(file);
                         };
 
                         if (file) {
@@ -328,23 +338,11 @@
             $("#User").chosen();
 
             $(document).on('click', '.remove-attachment1', function () {
-                debugger;
                 var fileName = $(this).data('file');
                 var itemToRemove = $(this).closest('.item');
-
-                var input = document.getElementById('uploader');
-                var files = input.files;
-                var newFiles = Array.from(files).filter(function (file) {
+                filesArray = filesArray.filter(function (file) {
                     return file.name !== fileName;
                 });
-
-                var newFileList = new DataTransfer();
-                newFiles.forEach(function (file) {
-                    newFileList.items.add(file);
-                });
-
-                input.files = newFileList.files;
-
                 itemToRemove.remove();
             });
 
@@ -367,6 +365,15 @@
                 });
             });
         });
+        function AddAttach() {
+            var input = document.getElementById('uploader');
+            var files = input.files;
+            var newFileList = new DataTransfer();
+            filesArray.forEach(function (file) {
+                newFileList.items.add(file);
+            });
+            input.files = newFileList.files;
+        }
     </script>
 
 }

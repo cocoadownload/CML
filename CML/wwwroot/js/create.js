@@ -1,4 +1,5 @@
-﻿$(document).ready(function () {
+﻿var filesArray = [];
+$(document).ready(function () {
     $("#Mention_id").chosen();
     $('#typeSelect').change(function () {
         var selectedType = $('#typeSelect').val();
@@ -7,6 +8,9 @@
             $('#receiverInput').hide();
             $('#senderInput').hide();
         } else {
+            $('#Receiver').val("");
+            $('#Sender').val("");
+            $('#sendReceiveOptions').val("");
             $('#sendReceiveOptions').hide();
             $('#receiverInput').hide();
             $('#senderInput').hide();
@@ -14,14 +18,18 @@
     });
 
     $('#ReceiverOrSender').change(function () {
-        var selectedType = $('#ReceiverOrSender').val();
+         var selectedType = $('#ReceiverOrSender').val();
         if (selectedType === "Receiver") {
             $('#receiverInput').show();
-            $('#senderInput').hide();
+            $('#Sender').val("");
+        $('#senderInput').hide();
         } else if (selectedType === "Sender") {
             $('#senderInput').show();
+            $('#Receiver').val("");
             $('#receiverInput').hide();
         } else {
+            $('#Receiver').val("");
+            $('#Sender').val("");
             $('#receiverInput').hide();
             $('#senderInput').hide();
         }
@@ -31,15 +39,11 @@
         $('#uploader').click();
     })
 
-    //$('#uploader').change(function () {
-    //    var file = $('#uploader')[0].files[0].name;
-    //    $('#filename').text(file);
-    //});
-
     $('#uploader').change(function () {
-        var files = this.files;
-        for (var i = 0; i < files.length; i++) {
-            var file = files[i];
+    var files = this.files;
+    var newElement = document.createElement('div');
+    for (var i = 0; i < files.length; i++) {
+        (function (file) {
             var fileType = file.name;
             var reader = new FileReader();
 
@@ -74,13 +78,15 @@
                 linkElement.appendChild(imageElement);
                 divElement.appendChild(linkElement);
                 coverElement.appendChild(removeElement);
-                removeElement.classList.add('remove-attachment');
+                removeElement.classList.add('remove-attachment1');
                 removeElement.textContent = 'حذف';
                 removeElement.setAttribute('data-file', file.name);
                 coverElement.classList.add('cover');
                 divElement.appendChild(coverElement);
                 divElement.classList.add('item');
-                document.getElementById('attach_container').appendChild(divElement);
+                newElement.classList.add('new_attach');
+                newElement.appendChild(divElement);
+                filesArray.push(file);
             };
 
             if (file) {
@@ -89,7 +95,19 @@
             else {
                 $('#filename').empty();
             }
+        })(files[i]);
+
+        document.getElementById('attach_container').appendChild(newElement);
         }
+    });
+
+    $(document).on('click', '.remove-attachment1', function () {
+         var fileName = $(this).data('file');
+         var itemToRemove = $(this).closest('.item');
+        filesArray = filesArray.filter(function (file) {
+            return file.name !== fileName;
+        });
+        itemToRemove.remove();
     });
 
     $('.observer-example').persianDatepicker({
@@ -99,11 +117,26 @@
         altField: '.observer-example-alt',
         autoClose: true
     });
-
 });
 
-function updateFileButton(input) {
-    var fileName = input.files.length > 0 ? input.files[0].name : 'فایلی انتخاب نشده';
-    var button = input.nextElementSibling;
-    button.innerHTML = fileName !== 'فایلی انتخاب نشده' ? fileName : 'انتخاب فایل';
-}
+    function updateFileButton(input) {
+        var fileName = input.files.length > 0 ? input.files[0].name : 'فایلی انتخاب نشده';
+        var button = input.nextElementSibling;
+        button.innerHTML = fileName !== 'فایلی انتخاب نشده' ? fileName : 'انتخاب فایل';
+    }
+
+function AddAttach() {
+        var selectedType = $('#typeSelect').val();
+        if (selectedType != "2") {
+            $('#ReceiverOrSender').val("");
+            $('#receiverInput').val("");
+            $('#senderInput').val("");
+        }
+        var input = document.getElementById('uploader');
+        var files = input.files;
+        var newFileList = new DataTransfer();
+        filesArray.forEach(function (file) {
+            newFileList.items.add(file);
+                });
+        input.files = newFileList.files;
+    }
