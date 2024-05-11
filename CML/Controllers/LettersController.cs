@@ -89,16 +89,17 @@ namespace CML.Controllers
                 Send_Receive = letterVM.Send_Receive,
                 Type_Id = letterVM.Type_Id,
             };
-            foreach(var userId in letterVM.Mention_id)
-            {
-                var existUser = await _userManager.FindByIdAsync(userId);
-                if (existUser != null) 
-                { 
-                    Letter.Users.Add(existUser); 
-                }        
-            }
+            
             if (ModelState.IsValid)
             {
+                foreach (var userId in letterVM.Mention_id)
+                {
+                    var existUser = await _userManager.FindByIdAsync(userId);
+                    if (existUser != null)
+                    {
+                        Letter.Users.Add(existUser);
+                    }
+                }
                 if (Letter.Letter_Date.HasValue)
                 {
                     Letter.Letter_Date = Letter.Letter_Date.Value;
@@ -236,9 +237,10 @@ namespace CML.Controllers
                 
                 _context.Update(letter);
                 await _context.SaveChangesAsync();
-                if (letterVM.Desc_Assign != null)
-                {
-                    string currentDateTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                if(letterVM.Desc_Assign != null)
+{
+                    string currentDateTime = DateTime.Now.GetPersianDate();
+
                     Responsives responsives = new Responsives
                     {
                         Res_Text = letterVM.Desc_Assign,
@@ -249,7 +251,7 @@ namespace CML.Controllers
                     };
                     _context.responsives.Add(responsives);
                 }
-                
+
                 if (letterVM.AttachFiles != null)
                 {
                     foreach (var file in letterVM.AttachFiles)
