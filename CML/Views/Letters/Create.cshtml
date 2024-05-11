@@ -9,6 +9,7 @@
     <div class="col-md-4 mb-5" id="formCreate">
         <form asp-action="Create" enctype="multipart/form-data" class="beautiful-form">
             <h4 class="text-center">سند جدید</h4>
+            <div class="create_content">
             <div class="form-group">
                 <label class="control-label">نوع سند</label>
                 <select asp-for="Type_Id" class="form-select" aria-label="Default select example" id="typeSelect">
@@ -109,7 +110,7 @@
                     <div id="attach_container"></div>
                 </div>
             </div>
-
+            </div>
             <div class="d-flex justify-content-center mt-3">
                 <div class="col-md-3">
                     <input class="btn-submit" onclick="AddAttach()" type="submit" value="ثبت">

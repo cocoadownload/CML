@@ -94,10 +94,18 @@ label {
     cursor: pointer;
 }
 /*edit style*/
-.edit_content{
-    display:flex;
-    justify-content:space-between;
-    margin-top:20px;
+.create_content {
+    max-height: 71vh;
+    overflow: auto;
+    padding: 10px 0;
+}
+.edit_content {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    max-height: 70vh;
+    overflow: auto;
+    padding: 30px 0;
 }
     .edit_content .edit_content_form {
         padding-left: 30px;
@@ -163,30 +171,30 @@ fieldset.container_comments legend {
     #attach_container .item img{
         width:100%;
     }
-.remove-attachment {
+.remove-attachment, .remove-attachment1 {
     width: fit-content;
     height: 30px;
     background-color: transparent;
-    border:none;
+    border: none;
     padding: 5px;
     display: flex;
     justify-content: center;
     align-items: center;
     border-radius: 5px;
-    padding:5px 10px;
-    color:red;
-}
-.remove-attachment i {
+    padding: 5px 10px;
     color: red;
-    transform: rotate(0deg) !important;
 }
+    .remove-attachment i, .remove-attachment1 i {
+        color: red;
+        transform: rotate(0deg) !important;
+    }
 .cover {
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 5px 0;
 }
-.remove-attachment:hover {
+.remove-attachment:hover, .remove-attachment1:hover {
     background-color: white !important;
     border: 1px solid red !important;
 }

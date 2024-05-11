@@ -41,7 +41,7 @@ $(document).ready(function () {
 
     $('#uploader').change(function () {
     var files = this.files;
-    var newElement = document.createElement('div');
+   
     for (var i = 0; i < files.length; i++) {
         (function (file) {
             var fileType = file.name;
@@ -52,6 +52,7 @@ $(document).ready(function () {
                 var linkElement = document.createElement('a');
                 var divElement = document.createElement('div');
                 var coverElement = document.createElement('div');
+                var newElement = document.createElement('div');
                 var removeElement = document.createElement('button');
                 if (fileType.includes('.jpg')) {
                     linkElement.href = reader.result;
@@ -87,6 +88,7 @@ $(document).ready(function () {
                 newElement.classList.add('new_attach');
                 newElement.appendChild(divElement);
                 filesArray.push(file);
+                document.getElementById('attach_container').appendChild(newElement);
             };
 
             if (file) {
@@ -97,7 +99,6 @@ $(document).ready(function () {
             }
         })(files[i]);
 
-        document.getElementById('attach_container').appendChild(newElement);
         }
     });
 
