@@ -1,41 +1,41 @@
 ﻿@font-face {
-    font-family: 'vazir-bold-fd';
+    font-family: 'vazir';
     src: url('vazir/farsi-digits/vazir-bold-fd.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-fd';
+    font-family: 'vazir';
     src: url('vazir/farsi-digits/vazir-fd.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-light-fd';
+    font-family: 'vazir';
     src: url('vazir/farsi-digits/vazir-light-fd.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-medium-fd';
+    font-family: 'vazir';
     src: url('vazir/farsi-digits/vazir-medium-fd.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-thin-fd';
+    font-family: 'vazir';
     src: url('vazir/farsi-digits/vazir-thin-fd.woff2') format('woff2');
 }
 /**/
 @font-face {
-    font-family: 'vazir-bold-wol';
+    font-family: 'vazir';
     src: url('vazir/vazir-bold-wol.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-light-wol';
+    font-family: 'vazir';
     src: url('vazir/vazir-light-wol.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-medium-wol';
+    font-family: 'vazir';
     src: url('vazir/vazir-medium-wol.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-thin-wol';
+    font-family: 'vazir';
     src: url('vazir/vazir-thin-wol.woff2') format('woff2');
 }
 @font-face {
-    font-family: 'vazir-wol';
+    font-family: 'vazir';
     src: url('vazir/vazir-wol.woff2') format('woff2');
 }

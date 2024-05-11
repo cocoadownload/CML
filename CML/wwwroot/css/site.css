@@ -6,7 +6,7 @@
 body {
     height: 100vh;
     overflow: hidden;
-    font-family: Vazir;
+    font-family: vazir;
 }
 a{
     text-decoration:none;
@@ -23,6 +23,10 @@ textarea{
 input.form-control {
     padding: 10px 10px;
     border-radius: 7px;
+}
+
+#plotId {
+    bottom: 0;
 }
 
 .btn-submit {
