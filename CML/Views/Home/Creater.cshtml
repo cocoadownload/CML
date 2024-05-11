@@ -90,7 +90,7 @@
                                     @Html.DisplayFor(modelItem => item.Letter_Num)
                                 </td>
                                 <td>
-                                    @Html.DisplayFor(modelItem => item.Letter_Date)
+                                    @Html.DisplayFor(modelItem => item.Persian_Date)
                                 </td>
                                 <td>
                                     @* <ul>
@@ -188,7 +188,7 @@
                                     <div class="d-flex justify-content-center align-items-center;">
                                         <form action="/Letters/Delete/@item.Letter_Id" method="post" class="delete-form">
                                             @Html.AntiForgeryToken()
-                                            <button class="btn btn-outline-danger del-icon" title="حذف" onclick="confirmDelete(this)">
+                                            <button class="btn btn-outline-danger del-icon" title="حذف" onclick="confirmDelete(this, event)">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </form>

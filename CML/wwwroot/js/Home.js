@@ -21,7 +21,7 @@
                     });
                 }
             });
-            let column = this.api().column('Letter_Date:name');
+            let column = this.api().column('Persian_Date:name');
             if (column && column.header()) {
                 let title = column.header().textContent;
                 let input = document.createElement('input');
@@ -40,6 +40,7 @@
                     altField: '.observer-example-alt',
                     autoClose: true,
                     onSelect: function (selectedDate) {
+                        //debugger;
                         let dateObject = new Date(parseInt(selectedDate));
                         let options = {
                             year: "numeric",
@@ -54,7 +55,8 @@
                         let day = changePersianNumbersToEnglish(dateParts[2]);
                         let dateTime = new Date(year, month - 1, day);
                         let formattedDay = dateTime.getDate() < 10 ? '0' + dateTime.getDate() : dateTime.getDate();
-                        let dateTime2 = dateTime.getFullYear() + "/" + (dateTime.getMonth() + 1) + "/" + formattedDay;
+                        let formattedmonth = (dateTime.getMonth() + 1) < 10 ? '0' + (dateTime.getMonth() + 1) : (dateTime.getMonth() + 1);
+                        let dateTime2 = dateTime.getFullYear() + "/" + formattedmonth + "/" + formattedDay;
                         column.search(dateTime2).draw();
                     }
                 });
@@ -80,7 +82,7 @@
             { data: 'Receive' },
             { data: 'Letter_Title' },
             { data: 'Letter_Num' },
-            { data: 'Letter_Date', name: 'Letter_Date' },
+            { data: 'Persian_Date', name: 'Persian_Date' },
             { data: 'Attach_Name' },
             { data: 'Refrence' },
             { data: 'UserName' },
@@ -168,8 +170,12 @@ function confirmDelete(button) {
     if (confirm('آیا از حذف این نامه مطمئن هستید؟')) {
         var form = button.closest('form');
         form.submit();
+    } else {
+        // Prevent form submission
+        event.preventDefault(); // Add this line
     }
 }
+
 function convertPersianDateToDateTime(persianDate) {
     let dateParts = persianDate.split('/');
     let year = changePersianNumbersToEnglish(dateParts[0]);

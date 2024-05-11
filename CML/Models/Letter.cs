@@ -11,11 +11,13 @@ namespace CML.Models
     {
         [Key]
         public required int Letter_Id { get; set; }
-        public required string Letter_Num { get; set; }
+        public string? Letter_Num { get; set; }
         [DataType(DataType.Date)]
         [DisplayFormat(DataFormatString = "{0:yyyy/MM/dd}", ApplyFormatInEditMode = true)]
         [Column("Letter_Date")]
         public DateTime? Letter_Date { get; set; }
+        [NotMapped]
+        public string? Persian_Date { get { return Letter_Date!.Value.GetPersianDate(); }}
         public string? Receiver { get; set; }
         public required string Letter_Title { get; set; }
         public string? Refrence { get; set; }
