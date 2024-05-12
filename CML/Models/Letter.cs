@@ -17,7 +17,7 @@ namespace CML.Models
         [Column("Letter_Date")]
         public DateTime? Letter_Date { get; set; }
         [NotMapped]
-        public string? Persian_Date { get { return Letter_Date!.Value.GetPersianDate(); }}
+        public string Persian_Date { get { return Letter_Date!.Value.GetPersianDate(); }}
         public string? Receiver { get; set; }
         public required string Letter_Title { get; set; }
         public string? Refrence { get; set; }

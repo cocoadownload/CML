@@ -22,6 +22,7 @@
                                 <option value="@type.Value">@type.Text</option>
                             }
                         </select>
+                        <span asp-validation-for="Type_Id" class="text-danger"></span>
                     </div>
 
                     <div class="form-group" style="display:none;" id="sendReceiveOptions">
@@ -238,7 +239,7 @@
                     $('#receiverInput').hide();
                     $('#senderInput').hide();
                 } else {
-                    debugger;
+                   // debugger;
                     $('#sendReceiveOptions').hide();
                     $('#Receiver').val("");
                     $('#Sender').val("");

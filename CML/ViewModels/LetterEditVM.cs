@@ -25,6 +25,7 @@ namespace CML.ViewModels
         public string? Send_Receive { get; set; }
         public List<string>? AttachFileName { get; set; }
         public List<IFormFile>? AttachFiles { get; set; }
+        [Required(ErrorMessage = "نوع نامه الزامی است")]
         public required int Type_Id { get; set; }
         public string? PersianDate { get; set; }
         public string? Desc_Assign { get; set; }
