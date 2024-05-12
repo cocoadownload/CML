@@ -1,4 +1,11 @@
-﻿$(document).ready(function () {
+﻿function updateDateTime() {
+    const now = new Date();
+    let options = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' };
+    document.querySelector('#datetime').textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
+}
+
+setInterval(updateDateTime, 1000);
+$(document).ready(function () {
     //$('#myTable thead th').attr('width', '10%');
     //$('#myTable tbody td').attr('width', '10%');
     //$('#myTable tfoot th').attr('width', '10%');
