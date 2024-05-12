@@ -45,7 +45,7 @@ namespace CML.Controllers
                     ModelState.AddModelError("Username", "حساب کاربری موجود نیست");
                 }
             }
-            return RedirectToAction("Index");
+            return View("Index");
         }
         [HttpPost]
         [ValidateAntiForgeryToken]

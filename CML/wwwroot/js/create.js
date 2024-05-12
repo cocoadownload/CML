@@ -1,4 +1,11 @@
 ﻿var filesArray = [];
+function updateDateTime() {
+    const now = new Date();
+    let options = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' };
+    document.querySelector('#datetime').textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
+}
+
+setInterval(updateDateTime, 1000);
 $(document).ready(function () {
     $("#Mention_id").chosen();
     $('#typeSelect').change(function () {
