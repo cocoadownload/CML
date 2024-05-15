@@ -144,7 +144,7 @@ namespace CML.Controllers
                 };
                 _context.createrLetter.Add(createrLetter);
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Index","Home");
+                return RedirectToAction("Assigned","Home");
             }
             return View(letterVM);
         }
@@ -284,7 +284,7 @@ namespace CML.Controllers
                     }
                 }
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Assigned", "Home");
             }
             var users = _context.Users.ToList();
             var types = _context.typeOfLetter.ToList();

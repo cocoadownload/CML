@@ -33,7 +33,7 @@ namespace CML.Controllers
                     if (check == true)
                     {
                         await _signInManager.SignInAsync(existUser, true);
-                        return RedirectToAction("Index", "Home");
+                        return RedirectToAction("Assigned", "Home");
                     }
                     else
                     {

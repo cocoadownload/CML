@@ -17,8 +17,8 @@
                         <div class="input-group">
                             <span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-user"></i></span>
                             <input class="form-control" type="text" asp-for="@Model.Username" aria-describedby="basic-addon1" />
-                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
                         </div>
+                            <span asp-validation-for="@Model.Username" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -26,8 +26,8 @@
                         <div class="input-group">
                             <span class="input-group-text" id="basic-addon2"><i class="fa-solid fa-key"></i></span>
                             <input class="form-control" type="password" asp-for="@Model.Password" aria-describedby="basic-addon2" />
-                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
                         </div>
+                            <span asp-validation-for="@Model.Password" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -35,8 +35,8 @@
                         <div class="input-group">
                             <span class="input-group-text" id="basic-addon3"><i class="fa-solid fa-user"></i></span>
                             <input class="form-control" type="text" asp-for="@Model.FirstName" aria-describedby="basic-addon3" />
-                            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
                         </div>
+                            <span asp-validation-for="@Model.FirstName" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -45,6 +45,7 @@
                             <span class="input-group-text" id="basic-addon4"><i class="fa-solid fa-user"></i></span>
                             <input class="form-control" type="text" asp-for="@Model.LastName" aria-describedby="basic-addon4" />
                         </div>
+                        <span asp-validation-for="@Model.LastName" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -59,6 +60,7 @@
                                 }
                             </select>
                         </div>
+                            <span asp-validation-for="@Model.RoleStr" class="text-danger"></span>
                     </div>
                     <div class="d-flex justify-content-center mt-5 mb-3">
                         <div class="col-md-3">
