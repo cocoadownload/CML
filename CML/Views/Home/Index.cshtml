@@ -1,4 +1,6 @@
-﻿@model IEnumerable<CML.Models.Letter>
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<CML.Models.Letter>
+@inject UserManager<ApplicationUser> UserManager;
 @{
     ViewData["Title"] = "صفحه اصلی";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -6,6 +8,7 @@
 @{
     var TypeLetter = (List<TypeOfLetter>)ViewBag.TypeLetter;
     var SeenLetters = (List<SeenLetter>)ViewBag.SeenLetters;
+    var user = await UserManager.FindByNameAsync(User.Identity.Name);
 }
 
 <div class="page-content-wrapper">
@@ -56,11 +59,11 @@
                                     {
                                         if (item.Send_Receive == "Sender")
                                         {
-                                            <span>نامه ارسال شده</span>
+                                            <span>نامه دریافت شده</span>
                                         }
                                         else
                                         {
-                                            <span>نامه دریافت شده</span>
+                                            <span>نامه ارسال شده</span>
                                         }
                                     }
                                     else
@@ -105,37 +108,37 @@
                                                 <div class="item">
                                                     @if (file.Contains(".jpg"))
                                                     {
-                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery" title="@file">
+                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/jpg.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".doc"))
                                                     {
-                                                        <a href="@filePath" title="@file">
+                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/doc.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".docx"))
                                                     {
-                                                        <a href="@filePath" class="fancybox" title="@file">
+                                                        <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/docx.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".pdf"))
                                                     {
-                                                        <a href="@filePath" class="fancybox" title="@file">
+                                                        <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/pdf.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".rar"))
                                                     {
-                                                        <a href="@filePath" title="@file">
+                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/rar.svg" />
                                                         </a>
                                                     }
                                                     else if (file.Contains(".zip"))
                                                     {
-                                                        <a href="@filePath" title="@file">
+                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
                                                             <img src="~/images/svgiconfile/zip.svg" />
                                                         </a>
                                                     }
@@ -148,13 +151,13 @@
                                     @Html.DisplayFor(modelItem => item.Refrence)
                                 </td>
                                 <td style="direction:ltr">
-                                    @foreach (var user in item.Users)
+                                    @foreach (var user1 in item.Users)
                                     {
-                                        <span>@user.UserName</span>
+                                        <span>@user1.UserName</span>
                                         @if (SeenLetters != null)
                                         {
-                                            <input type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user.Id &&
-                                sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
+                                            <input id="user_@user1.UserName" type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user1.Id &&
+                                   sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
                                         }
                                         else
                                         {
@@ -217,4 +220,32 @@
 </div>
 @section Scripts {
     <script src="~/js/Home.js"></script>
+    <script>
+        var seenLetters = @Html.Raw(Json.Serialize(ViewBag.SeenLetters));
+        function SeenFunction(Id) {
+            var flag = true;
+            for (var i = 0; i < seenLetters.length; i++) {
+                if (seenLetters[i].user_Id === "@user.Id" && seenLetters[i].letter_Id === Id) {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag) {
+                $.ajax({
+                    url: "/Letters/Seened",
+                    type: 'POST',
+                    data: { id: Id },
+                    success: function (result) {
+                        var newSeenLetter = { "seen_Id": result, "user_Id": "@user.Id", "letter_Id": Id };
+                        seenLetters.push(newSeenLetter);
+                        $("#letter_" + Id).removeClass("table-danger").addClass("table-success");
+                        $("#letter_" + Id + " input#user_@User.Identity.Name").prop('checked', 'checked');
+                    },
+                    error: function (xhr, status, error) {
+                        console.log("Error: " + error);
+                    }
+                });
+            }
+        }
+    </script>
 }

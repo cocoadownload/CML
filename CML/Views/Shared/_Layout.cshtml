@@ -131,7 +131,9 @@
     <script src="~/js/persian-date.min.js"></script>
     <script src="~/js/persian-datepicker.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
