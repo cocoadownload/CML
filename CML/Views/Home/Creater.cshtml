@@ -119,6 +119,12 @@
                                                             <img src="~/images/svgiconfile/jpg.svg" />
                                                         </a>
                                                     }
+                                                    else if (file.Contains(".xlsx"))
+                                                    {
+                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                            <img style="width:100%" src="~/images/svgiconfile/xlsx.svg" />
+                                                        </a>
+                                                    }
                                                     else if (file.Contains(".doc"))
                                                     {
                                                         <a href="@filePath" title="@file">
