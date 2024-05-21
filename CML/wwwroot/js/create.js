@@ -66,6 +66,9 @@ $(document).ready(function () {
                     linkElement.classList.add('fancybox');
                     linkElement.setAttribute('data-fancybox', 'gallery');
                     imageElement.src = '/images/svgiconfile/jpg.svg';
+                } else if (fileType.includes('.xlsx')) {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/xlsx.svg';
                 } else if (fileType.includes('.doc')) {
                     linkElement.href = reader.result;
                     imageElement.src = '/images/svgiconfile/doc.svg';

@@ -118,7 +118,7 @@
 
                     </div>
                     <div class="form-group">
-                        <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar" class="custom-file-input" multiple />
+                        <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar,.xlsx" class="custom-file-input" multiple />
                         <div id="container-upload" value="آپلود فایل">
                             <div class="typeOfUploader">
                                 <i class="fa-solid fa-file-lines"></i>
@@ -138,6 +138,12 @@
                                             {
                                                 <a href="@filePath" class="fancybox" data-fancybox="gallery">
                                                     <img src="~/images/svgiconfile/jpg.svg" />
+                                                </a>
+                                            }
+                                            else if (attachFile.Contains(".xlsx"))
+                                            {
+                                                <a href="@filePath">
+                                                    <img src="~/images/svgiconfile/xlsx.svg" />
                                                 </a>
                                             }
                                             else if (attachFile.Contains(".doc"))
@@ -301,7 +307,11 @@
                             } else if (fileType.includes('.doc')) {
                                 linkElement.href = reader.result;
                                 imageElement.src = '/images/svgiconfile/doc.svg';
-                            } else if (fileType.includes('.docx')) {
+                            } else if (fileType.includes('.xlsx')) {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/xlsx.svg';
+                            }
+                            else if (fileType.includes('.docx')) {
                                 linkElement.href = reader.result;
                                 imageElement.src = '/images/svgiconfile/docx.svg';
                             } else if (fileType.includes('.pdf')) {
