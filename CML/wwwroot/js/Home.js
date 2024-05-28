@@ -107,7 +107,7 @@ $(document).ready(function () {
         scrollX: '100%',
         scrollCollapse: false,
         scrollY: '70vh',
-        order: [[6, 'desc']]
+        order: [[5, 'desc']]
     });
     $('.dt-search label').text('جستجو');
     $('.dt-length label').text('تعداد هر صفحه');

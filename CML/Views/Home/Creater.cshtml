@@ -50,34 +50,30 @@
                                     @itemType.Type_Description
                                 </td>
                                 <td>
-                                    @if (item.Type_Id == 2)
+                                    @if (item.Send_Receive == "Sender")
                                     {
-                                        if (item.Send_Receive == "Sender")
-                                        {
-                                            <span>نامه دریافت شده</span>
-                                        }
-                                        else
-                                        {
-                                            <span>نامه ارسال شده</span>
-                                        }
+                                        <span>سند دریافت شده</span>
                                     }
+                                    else if (item.Send_Receive == "Receiver")
+                                    {
+                                        <span>سند ارسال شده</span>
+                                    }
+
                                     else
                                     {
                                         <span>----</span>
                                     }
                                 </td>
                                 <td>
-                                    @if (item.Type_Id == 2)
+                                    @if (item.Send_Receive == "Sender")
                                     {
-                                        if (item.Send_Receive == "Sender")
-                                        {
-                                            <span>@item.Sender</span>
-                                        }
-                                        else
-                                        {
-                                            <span>@item.Receiver</span>
-                                        }
+                                        <span>@item.Sender</span>
                                     }
+                                    else if (item.Send_Receive == "Receiver")
+                                    {
+                                        <span>@item.Receiver</span>
+                                    }
+
                                     else
                                     {
                                         <span>----</span>
