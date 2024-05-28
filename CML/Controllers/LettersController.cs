@@ -116,8 +116,8 @@ namespace CML.Controllers
                             {
                                 Directory.CreateDirectory(uploadsFolder);
                             }
-
-                            var uniqueFileName = file.FileName;
+                            Random rnd = new Random();
+                            var uniqueFileName = DateTime.Now.ToString("yyyyMMddHHmmssfff") + '_' + rnd.Next(1, 11) + '_' + file.FileName;
                             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                             using (var fileStream = new FileStream(filePath, FileMode.Create))
@@ -263,8 +263,8 @@ namespace CML.Controllers
                             {
                                 Directory.CreateDirectory(uploadsFolder);
                             }
-
-                            var uniqueFileName = file.FileName;
+                            Random rnd = new Random();
+                            var uniqueFileName = DateTime.Now.ToString("yyyyMMddHHmmssfff") +'_' + rnd.Next(1, 11) + '_' + file.FileName;
                             var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
                             using (var fileStream = new FileStream(filePath, FileMode.Create))
