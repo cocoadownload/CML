@@ -8,21 +8,21 @@ function updateDateTime() {
 setInterval(updateDateTime, 1000);
 $(document).ready(function () {
     $("#Mention_id").chosen();
-    $('#typeSelect').change(function () {
-        var selectedType = $('#typeSelect').val();
-        if (selectedType === "2") {
-            $('#sendReceiveOptions').show();
-            $('#receiverInput').hide();
-            $('#senderInput').hide();
-        } else {
-            $('#Receiver').val("");
-            $('#Sender').val("");
-            $('#sendReceiveOptions').val("");
-            $('#sendReceiveOptions').hide();
-            $('#receiverInput').hide();
-            $('#senderInput').hide();
-        }
-    });
+    //$('#typeSelect').change(function () {
+    //    var selectedType = $('#typeSelect').val();
+    //    if (selectedType === "2") {
+    //        $('#sendReceiveOptions').show();
+    //        $('#receiverInput').hide();
+    //        $('#senderInput').hide();
+    //    } else {
+    //        $('#Receiver').val("");
+    //        $('#Sender').val("");
+    //        $('#sendReceiveOptions').val("");
+    //        $('#sendReceiveOptions').hide();
+    //        $('#receiverInput').hide();
+    //        $('#senderInput').hide();
+    //    }
+    //});
 
     $('#ReceiverOrSender').change(function () {
          var selectedType = $('#ReceiverOrSender').val();
@@ -137,12 +137,12 @@ $(document).ready(function () {
     }
 
 function AddAttach() {
-        var selectedType = $('#typeSelect').val();
-        if (selectedType != "2") {
-            $('#ReceiverOrSender').val("");
-            $('#receiverInput').val("");
-            $('#senderInput').val("");
-        }
+        //var selectedType = $('#typeSelect').val();
+        //if (selectedType != "2") {
+        //    $('#ReceiverOrSender').val("");
+        //    $('#receiverInput').val("");
+        //    $('#senderInput').val("");
+        //}
         var input = document.getElementById('uploader');
         var files = input.files;
         var newFileList = new DataTransfer();

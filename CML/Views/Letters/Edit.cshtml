@@ -25,13 +25,13 @@
                         <span asp-validation-for="Type_Id" class="text-danger"></span>
                     </div>
 
-                    <div class="form-group" style="display:none;" id="sendReceiveOptions">
-                        <label class="control-label">نوع نامه:</label>
+                    <div class="form-group" id="sendReceiveOptions">
+                        <label class="control-label">ارسال شده/دریافت شده:</label>
                         <select asp-for="Send_Receive" class="form-select" aria-label="Default select example"
                                 id="ReceiverOrSender">
-                            <option value="">انتخاب نوع نامه</option>
-                            <option value="Receiver">نامه ارسال شده</option>
-                            <option value="Sender">نامه دریافت شده</option>
+                            <option value="">تعریف نشده</option>
+                            <option value="Receiver">سند ارسال شده</option>
+                            <option value="Sender">سند دریافت شده</option>
                         </select>
                     </div>
 
@@ -213,53 +213,52 @@
         setInterval(updateDateTime, 1000);
         var filesArray = [];
         $(document).ready(function () {
-            var selectedType = $('#typeSelect').val();
+           // var selectedType = $('#typeSelect').val();
 
-            if (selectedType === "2") {
-                $('#sendReceiveOptions').show();
-                $('#receiverInput').hide();
+            // if (selectedType === "2") {
+            //     $('#sendReceiveOptions').show();
+            //     $('#receiverInput').hide();
+            //     $('#senderInput').hide();
+            // } else {
+            //     $('#Receiver').val("");
+            //     $('#Sender').val("");
+            //     $('#sendReceiveOptions').val("");
+            //     $('#sendReceiveOptions').hide();
+            //     $('#receiverInput').hide();
+            //     $('#senderInput').hide();
+            // }
+
+            var selectedType2 = $('#ReceiverOrSender').val();
+            if (selectedType2 === "Receiver") {
+                $('#receiverInput').show();
                 $('#senderInput').hide();
+                $('#Sender').val("");
+            } else if (selectedType2 === "Sender") {
+                $('#senderInput').show();
+                $('#receiverInput').hide();
+                $('#Receiver').val("");
             } else {
                 $('#Receiver').val("");
                 $('#Sender').val("");
-                $('#sendReceiveOptions').val("");
-                $('#sendReceiveOptions').hide();
                 $('#receiverInput').hide();
                 $('#senderInput').hide();
             }
-
-            var selectedType2 = $('#ReceiverOrSender').val();
-            if (selectedType === "2") {
-                if (selectedType2 === "Receiver") {
-                    $('#receiverInput').show();
-                    $('#senderInput').hide();
-                    $('#Sender').val("");
-                } else if (selectedType2 === "Sender") {
-                    $('#senderInput').show();
-                    $('#receiverInput').hide();
-                    $('#Receiver').val("");
-                } else {
-                    $('#Receiver').val("");
-                    $('#Sender').val("");
-                    $('#receiverInput').hide();
-                    $('#senderInput').hide();
-                }
-            }
-            $('#typeSelect').change(function () {
-                var selectedType3 = $('#typeSelect').val();
-                if (selectedType3 === "2") {
-                    $('#sendReceiveOptions').show();
-                    $('#receiverInput').hide();
-                    $('#senderInput').hide();
-                } else {
-                   // debugger;
-                    $('#sendReceiveOptions').hide();
-                    $('#Receiver').val("");
-                    $('#Sender').val("");
-                    $('#receiverInput').hide();
-                    $('#senderInput').hide();
-                }
-            });
+            
+            // $('#typeSelect').change(function () {
+            //     var selectedType3 = $('#typeSelect').val();
+            //     if (selectedType3 === "") {
+            //         $('#sendReceiveOptions').show();
+            //         $('#receiverInput').hide();
+            //         $('#senderInput').hide();
+            //     } else {
+            //        // debugger;
+            //         $('#sendReceiveOptions').hide();
+            //         $('#Receiver').val("");
+            //         $('#Sender').val("");
+            //         $('#receiverInput').hide();
+            //         $('#senderInput').hide();
+            //     }
+            // });
 
             $('#ReceiverOrSender').change(function () {
                 var selectedType4 = $('#ReceiverOrSender').val();
