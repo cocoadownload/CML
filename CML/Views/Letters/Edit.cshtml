@@ -118,7 +118,7 @@
 
                     </div>
                     <div class="form-group">
-                        <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar,.xlsx" class="custom-file-input" multiple />
+                        <input type="file" name="AttachFiles" id="uploader" class="custom-file-input" multiple />
                         <div id="container-upload" value="آپلود فایل">
                             <div class="typeOfUploader">
                                 <i class="fa-solid fa-file-lines"></i>
@@ -175,6 +175,12 @@
                                                 <a href="@filePath">
                                                     <img src="~/images/svgiconfile/zip.svg" />
                                                 </a>
+                                            }
+                                            else
+                                            {
+                                                <a href="@filePath" class="fancybox">
+                                                    <img src="~/images/svgiconfile/docx.svg" />
+                                                </a> 
                                             }
                                             <div class="cover">
                                                 <button type="button" class="remove-attachment" data-file="@attachFile">حذف</button>
@@ -323,6 +329,10 @@
                             } else if (fileType.includes('.zip')) {
                                 linkElement.href = reader.result;
                                 imageElement.src = '/images/svgiconfile/zip.svg';
+                            }
+                            else {
+                                linkElement.href = reader.result;
+                                imageElement.src = '/images/svgiconfile/doc.svg';
                             }
                             linkElement.appendChild(imageElement);
                             divElement.appendChild(linkElement);

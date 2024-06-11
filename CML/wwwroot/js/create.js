@@ -86,6 +86,10 @@ $(document).ready(function () {
                     linkElement.href = reader.result;
                     imageElement.src = '/images/svgiconfile/zip.svg';
                 }
+                else {
+                    linkElement.href = reader.result;
+                    imageElement.src = '/images/svgiconfile/doc.svg';
+                }
                 linkElement.appendChild(imageElement);
                 divElement.appendChild(linkElement);
                 coverElement.appendChild(removeElement);

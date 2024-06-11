@@ -13,7 +13,7 @@ $(document).ready(function () {
     let table = new DataTable('#myTable', {
         initComplete: function () {
             let api = this.api();
-            let columnsToSearch = [1, 2, 3, 4, 5,8, 9];
+            let columnsToSearch = [1, 2, 3, 4, 5, 8, 9];
             api.columns().every(function (index) {
                 let column = this;
                 let title = column.header().textContent;
@@ -67,7 +67,7 @@ $(document).ready(function () {
                         column.search(dateTime2).draw();
                     }
                 });
-                
+
             }
         },
         columnDefs: [
@@ -107,11 +107,11 @@ $(document).ready(function () {
         scrollX: '100%',
         scrollCollapse: false,
         scrollY: '70vh',
-        order: [[5, 'desc']]
+        //  order: [[6, 'desc']]
     });
     $('.dt-search label').text('جستجو');
     $('.dt-length label').text('تعداد هر صفحه');
-    
+
     table.on('requestChild', function (e, row) {
         row.child(format(row.data())).show();
     });
@@ -139,7 +139,7 @@ $(document).ready(function () {
             }
         });
     });
-    
+
 });
 
 function format(d) {
@@ -200,5 +200,3 @@ function changePersianNumbersToEnglish(input) {
     }
     return input;
 }
-
-
