@@ -28,70 +28,72 @@ namespace CML.Controllers
         {
             ViewBag.Active = "active1";
             var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser != null) { 
+            if (currentUser != null)
+            {
                 ViewBag.TypeLetter = _context.typeOfLetter.ToList();
                 ViewBag.SeenLetters = _context.seenLetter.ToList();
-                if (User.IsInRole("مدیر"))
+
+                IQueryable<Letter> query = _context.letter
+                    .Include(x => x.Users)
+                    .Include(a => a.Attachs)
+                    .Include(x => x.Responsives);
+
+                if (!User.IsInRole("مدیر"))
                 {
-                        var data = await _context.letter
-                        .Include(x => x.Users)
-                        .Include(a => a.Attachs)
-                        .Include(x => x.Responsives)
-                        .ToListAsync();
-                        return View(data);
+                    query = query.Where(x => x.Users.Any(u => u.Id == currentUser.Id) ||
+                        _context.createrLetter.Any(cl => cl.User_Id == currentUser.Id && cl.Letter_Id == x.Letter_Id));
                 }
-                else
-                {
-                        var data = await _context.letter
-                       .Include(x => x.Users)
-                       .Where(x => x.Users.Any(u => u.Id == currentUser.Id) ||
-                       _context.createrLetter.Any(cl => cl.User_Id == currentUser.Id && cl.Letter_Id == x.Letter_Id))
-                       .Include(a => a.Attachs)
-                       .Include(x => x.Responsives)
-                       .ToListAsync();
-                        return View(data); 
-                }
+
+                var data = await query.OrderByDescending(x => x.Letter_Date).ToListAsync();
+                return View(data);
             }
             return NotFound();
         }
+
         [Authorize]
         public async Task<IActionResult> Assigned()
         {
             ViewBag.Active = "active2";
             var currentUser = await _userManager.GetUserAsync(User);
             if (currentUser != null)
-            {                
+            {
                 ViewBag.TypeLetter = _context.typeOfLetter.ToList();
                 ViewBag.SeenLetters = _context.seenLetter.ToList();
-                var data = await _context.letter
-               .Include(x => x.Users)
-               .Where(x => x.Users.Any(u => u.Id == currentUser.Id))
-               .Include(a => a.Attachs)
-               .Include(x =>x.Responsives)
-               .ToListAsync();
-                return View(data);
-            }
-            return NotFound();
-        }
-        [Authorize]
-        public async Task<IActionResult> Creater()
-        {
-            ViewBag.Active = "active3";
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser != null) { 
-                ViewBag.TypeLetter = _context.typeOfLetter.ToList();
-                ViewBag.SeenLetters = _context.seenLetter.ToList();
+
                 var data = await _context.letter
                     .Include(x => x.Users)
+                    .Where(x => x.Users.Any(u => u.Id == currentUser.Id))
                     .Include(a => a.Attachs)
                     .Include(x => x.Responsives)
-                    .Where(l => _context.createrLetter.Any(cl => cl.User_Id == currentUser.Id &&
-                    cl.Letter_Id == l.Letter_Id))
+                    .OrderByDescending(x => x.Letter_Date)
                     .ToListAsync();
                 return View(data);
             }
             return NotFound();
         }
+
+        [Authorize]
+        public async Task<IActionResult> Creater()
+        {
+            ViewBag.Active = "active3";
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser != null)
+            {
+                ViewBag.TypeLetter = _context.typeOfLetter.ToList();
+                ViewBag.SeenLetters = _context.seenLetter.ToList();
+
+                var data = await _context.letter
+                    .Include(x => x.Users)
+                    .Include(a => a.Attachs)
+                    .Include(x => x.Responsives)
+                    .Where(l => _context.createrLetter.Any(cl => cl.User_Id == currentUser.Id && cl.Letter_Id == l.Letter_Id))
+                    .OrderByDescending(x => x.Letter_Date)
+                    .ToListAsync();
+                return View(data);
+            }
+            return NotFound();
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
