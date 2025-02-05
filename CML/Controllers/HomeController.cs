@@ -65,6 +65,7 @@ namespace CML.Controllers
                     .Include(x => x.Users)
                     .Where(x => x.Users.Any(u => u.Id == currentUser.Id))
                     .Include(a => a.Attachs)
+                    .Include(x => x.CreaterLetter)
                     .Include(x => x.Responsives)
                     .OrderByDescending(x => x.Letter_Date)
                     .ToListAsync();
@@ -86,6 +87,7 @@ namespace CML.Controllers
                 var data = await _context.letter
                     .Include(x => x.Users)
                     .Include(a => a.Attachs)
+                    .Include(x => x.CreaterLetter)
                     .Include(x => x.Responsives)
                     .Where(l => _context.createrLetter.Any(cl => cl.User_Id == currentUser.Id && cl.Letter_Id == l.Letter_Id))
                     .OrderByDescending(x => x.Letter_Date)
