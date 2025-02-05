@@ -36,6 +36,7 @@ namespace CML.Controllers
                 IQueryable<Letter> query = _context.letter
                     .Include(x => x.Users)
                     .Include(a => a.Attachs)
+                    .Include(x=>x.CreaterLetter)
                     .Include(x => x.Responsives);
 
                 if (!User.IsInRole("مدیر"))

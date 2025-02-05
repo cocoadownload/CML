@@ -13,7 +13,7 @@ $(document).ready(function () {
     let table = new DataTable('#myTable', {
         initComplete: function () {
             let api = this.api();
-            let columnsToSearch = [1, 2, 3, 4, 5, 8, 9];
+            let columnsToSearch = [1, 2, 3, 4, 5,6, 9, 10];
             api.columns().every(function (index) {
                 let column = this;
                 let title = column.header().textContent;
@@ -72,7 +72,7 @@ $(document).ready(function () {
         },
         columnDefs: [
             {
-                targets: [7, 10, 11],
+                targets: [8, 11, 12],
                 visible: false,
                 searchable: false
             }
@@ -85,6 +85,7 @@ $(document).ready(function () {
                 defaultContent: ''
             },
             { data: 'TypeLetter' },
+            { data: 'CreaterLetter' },
             { data: 'Send' },
             { data: 'Receive' },
             { data: 'Letter_Title' },
@@ -98,7 +99,12 @@ $(document).ready(function () {
             { data: 'del_edit' },
         ],
         rowId: 'Letter_Id',
-        paging: false,
+        //layout: {
+        //    bottomEnd: null
+        //}
+        paging: true, 
+        //pageLength: 10, 
+        //lengthMenu: [10, 25, 50, 100],
         autoWidth: false,
         fixedHeader: {
             header: false,
@@ -178,8 +184,7 @@ function confirmDelete(button) {
         var form = button.closest('form');
         form.submit();
     } else {
-        // Prevent form submission
-        event.preventDefault(); // Add this line
+        event.preventDefault();
     }
 }
 
