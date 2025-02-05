@@ -152,6 +152,11 @@ namespace CML.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Letter_Id")
+                        .IsUnique();
+
+                    b.HasIndex("User_Id");
+
                     b.ToTable("CreaterLetter", "public");
                 });
 
@@ -174,7 +179,6 @@ namespace CML.Migrations
                         .HasColumnName("Letter_Date");
 
                     b.Property<string>("Letter_Num")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Letter_Title")
@@ -433,6 +437,25 @@ namespace CML.Migrations
                     b.Navigation("Letters");
                 });
 
+            modelBuilder.Entity("CML.Models.CreaterLetter", b =>
+                {
+                    b.HasOne("CML.Models.Letter", "Letter")
+                        .WithOne("CreaterLetter")
+                        .HasForeignKey("CML.Models.CreaterLetter", "Letter_Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CML.Models.ApplicationUser", "User")
+                        .WithMany("CreaterLetters")
+                        .HasForeignKey("User_Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Letter");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CML.Models.Responsives", b =>
                 {
                     b.HasOne("CML.Models.Letter", "Letters")
@@ -495,9 +518,17 @@ namespace CML.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CML.Models.ApplicationUser", b =>
+                {
+                    b.Navigation("CreaterLetters");
+                });
+
             modelBuilder.Entity("CML.Models.Letter", b =>
                 {
                     b.Navigation("Attachs");
+
+                    b.Navigation("CreaterLetter")
+                        .IsRequired();
 
                     b.Navigation("Responsives");
                 });

@@ -28,6 +28,7 @@ namespace CML.Models
         public string? Desc_Assign {  get; set; }
         public List<ApplicationUser> Users { get; set; }
         public List<Attach> Attachs { get; set; }
+        public CreaterLetter CreaterLetter { get; set; }
 
         public List<Responsives> Responsives { get; set; }
         public Letter()
@@ -43,6 +44,10 @@ namespace CML.Models
         {
             builder.HasMany(x => x.Users).WithMany(x => x.Letters);
             builder.HasMany(y => y.Attachs).WithOne(y => y.Letters).HasForeignKey(x => x.Letter_Id);
+            builder.HasOne(l => l.CreaterLetter)
+            .WithOne(c => c.Letter)
+            .HasForeignKey<CreaterLetter>(c => c.Letter_Id)
+            .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

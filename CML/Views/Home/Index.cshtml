@@ -30,6 +30,7 @@
                     <tr class="header-table">
                         <th></th>
                         <th class="">نوع سند</th>
+                        <th>ایجاد کننده</th>
                         <th>ارسال شده/دریافت شده</th>
                         <th>گیرنده/فرستنده</th>
                         <th>عنوان</th>
@@ -53,6 +54,9 @@
                                 <td></td>
                                 <td>
                                     @itemType.Type_Description
+                                </td>
+                                <td>
+                                    @item.CreaterLetter.User.FirstName  @item.CreaterLetter.User.LastName
                                 </td>
                                 <td>  
                                     @if (item.Send_Receive == "Sender")
@@ -209,6 +213,7 @@
                     <tr>
                         <th></th>
                         <th>نوع سند</th>
+                        <th>ایجاد کننده</th>
                         <th>ارسال شده/دریافت شده</th>
                         <th>گیرنده/فرستنده</th>
                         <th>عنوان</th>
