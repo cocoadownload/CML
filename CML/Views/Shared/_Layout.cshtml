@@ -25,52 +25,50 @@
     @if (User.Identity != null && User.Identity.IsAuthenticated)
     {
         var user = await UserManager.FindByNameAsync(User.Identity.Name);
-        <div class="wrapper">
-            <main role="main" style="height:100%">
+        <div class="wrapper d-flex" style="height:100vh">
+            <div class="sidebar-wrapper" id="sidebar">
 
+                <ul class="sidebar-nav">
+                    <li class="sidebar-brand">
+                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CML</a>
+                    </li>
+                    <li>
+                        <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">
+                            <i class="fa-duotone fa-books"></i>
+                            <span>همه اسناد</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">
+                            <i class="fa-duotone fa-inbox-in"></i>
+                            <span>صندوق ورودی</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-area="" asp-controller="Home" asp-action="Creater" class="@(ViewBag.Active == "active3" ? "active" : "")">
+                            <i class="fa-duotone fa-paper-plane"></i>
+                            <span>ارسال شده</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-area="" asp-controller="Letters" asp-action="Create" class="@(ViewBag.Active == "active4" ? "active" : "")">
+                            <i class="fa-duotone fa-file-plus"></i>
+                            <span>ایجاد سند</span>
+                        </a>
+                    </li>
+                    @if (User.IsInRole("مدیر"))
+                    {
+                        <li>
+                            <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">
+                                <i class="fa-duotone fa-user-plus"></i>
+                                <span>کاربر جدید</span>
+                            </a>
 
-                <div class="sidebar-wrapper" id="sidebar">
-
-                    <ul class="sidebar-nav">
-                        <li class="sidebar-brand">
-                            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CML</a>
                         </li>
-                        <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">
-                                <i class="fa-duotone fa-books"></i>
-                                <span>همه اسناد</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">
-                                <i class="fa-duotone fa-inbox-in"></i>
-                                <span>صندوق ورودی</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a asp-area="" asp-controller="Home" asp-action="Creater" class="@(ViewBag.Active == "active3" ? "active" : "")">
-                                <i class="fa-duotone fa-paper-plane"></i>
-                                <span>ارسال شده</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a asp-area="" asp-controller="Letters" asp-action="Create" class="@(ViewBag.Active == "active4" ? "active" : "")">
-                                <i class="fa-duotone fa-file-plus"></i>
-                                <span>ایجاد سند</span>
-                            </a>
-                        </li>
-                        @if (User.IsInRole("مدیر"))
-                        {
-                            <li>
-                                <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">
-                                    <i class="fa-duotone fa-user-plus"></i>
-                                    <span>کاربر جدید</span>
-                                </a>
-
-                            </li>
-                        }
-                    </ul>
-                </div>
+                    }
+                </ul>
+            </div>
+            <div class="flex-grow-1 d-flex flex-column" style="height:100vh">
                 <header id="headersite" class="header navbar-light bg-faded">
                     <div class="container-fluid">
                         <div class="row text-center justify-content-between">
@@ -106,18 +104,17 @@
                         </div> <!-- ENd of row-->
                     </div> <!-- End of container fluid -->
                 </header>
-
-                <div id="mainContainre">
+                <div id="mainContainre" class="flex-grow-1 overflow-hidden h-100">
                     @RenderBody()
                 </div>
-            </main>
+            </div>
         </div>
     }
     else
     {
         <div class="wrapper p-0">
-            <main role="main" style="height:100%">
-                <div id="mainContainre">
+            <main role="main" style="height:100vh">
+                <div id="mainContainre" class="flex-grow-1 overflow-hidden h-100">
                     @RenderBody()
                 </div>
             </main>

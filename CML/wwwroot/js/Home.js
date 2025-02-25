@@ -11,65 +11,10 @@ $(document).ready(function () {
     //$('#myTable tfoot th').attr('width', '10%');
 
     let table = new DataTable('#myTable', {
-        //initComplete: function () {
-        //    let api = this.api();
-        //    let columnsToSearch = [1, 2, 3, 4, 5,6, 9, 10];
-        //    api.columns().every(function (index) {
-        //        let column = this;
-        //        let title = column.header().textContent;
-        //        if (columnsToSearch.includes(index)) {
-        //            let input = document.createElement('input');
-        //            input.placeholder = title;
-        //            column.footer().replaceChildren(input);
-        //            input.addEventListener('keyup', function () {
-        //                if (column.search() !== this.value) {
-        //                    column.search(this.value).draw();
-        //                }
-        //            });
-        //        }
-        //    });
-        //    let column = this.api().column('Persian_Date:name');
-        //    if (column && column.header()) {
-        //        let title = column.header().textContent;
-        //        let input = document.createElement('input');
-        //        input.addEventListener('keyup', function () {
-        //            if (column.search() !== this.value) {
-        //                column.search(this.value).draw();
-        //            }
-        //        });
-        //        input.placeholder = title;
-        //        input.classList.add('observer-example');
-        //        column.footer().replaceChildren(input);
-        //        $('.observer-example').persianDatepicker({
-        //            initialValue: false,
-        //            observer: true,
-        //            format: 'YYYY/MM/DD',
-        //            altField: '.observer-example-alt',
-        //            autoClose: true,
-        //            onSelect: function (selectedDate) {
-        //                //debugger;
-        //                let dateObject = new Date(parseInt(selectedDate));
-        //                let options = {
-        //                    year: "numeric",
-        //                    month: "2-digit",
-        //                    day: "2-digit",
-        //                    calendar: "persian"
-        //                };
-        //                let formattedDate = dateObject.toLocaleDateString("fa-IR", options);
-        //                let dateParts = formattedDate.split("/");
-        //                let year = changePersianNumbersToEnglish(dateParts[0]);
-        //                let month = changePersianNumbersToEnglish(dateParts[1]);
-        //                let day = changePersianNumbersToEnglish(dateParts[2]);
-        //                let dateTime = new Date(year, month - 1, day);
-        //                let formattedDay = dateTime.getDate() < 10 ? '0' + dateTime.getDate() : dateTime.getDate();
-        //                let formattedmonth = (dateTime.getMonth() + 1) < 10 ? '0' + (dateTime.getMonth() + 1) : (dateTime.getMonth() + 1);
-        //                let dateTime2 = dateTime.getFullYear() + "/" + formattedmonth + "/" + formattedDay;
-        //                column.search(dateTime2).draw();
-        //            }
-        //        });
-
-        //    }
-        //},
+        searching: false,
+        ordering:false,
+        paging: false,
+        info: false,
         columnDefs: [
             {
                 targets: [8, 11, 12],
@@ -99,22 +44,19 @@ $(document).ready(function () {
             { data: 'del_edit' },
         ],
         rowId: 'Letter_Id',
-        paging: false, 
-        
-        //pageLength: 10, 
-        //lengthMenu: [10, 25, 50, 100],
+        paging: false,
         autoWidth: false,
         fixedHeader: {
-            header: false,
+            header: true,
             footer: true
         },
         scrollX: '100%',
         scrollCollapse: false,
-        scrollY: '70vh',
+        scrollY: '72vh',
         //  order: [[6, 'desc']]
     });
-    $('.dt-search label').text('جستجو');
-    $('.dt-length label').text('تعداد هر صفحه');
+    //$('.dt-search label').text('جستجو');
+    //$('.dt-length label').text('تعداد هر صفحه');
 
     table.on('requestChild', function (e, row) {
         row.child(format(row.data())).show();
@@ -145,7 +87,6 @@ $(document).ready(function () {
     });
 
 });
-
 function format(d) {
     return (
         '<div class="me-4 ms-4 mt-2 mb-2">' +
