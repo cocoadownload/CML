@@ -1,5 +1,6 @@
 :root {
     --primary-color: #ff9b24;
+    --primary-color-dark: #ed8d1c;
     --primary-sidebar-header: #fbba6c;
 }
 
@@ -45,10 +46,6 @@ input.form-control {
     .btn-submit:hover {
         transform: scale(1.1);
         box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
-    }
-    #mainContainre {
-        overflow: auto;
-        height: 100%;
     }
 left-hamberger {
     margin: 12px 10px;
@@ -137,10 +134,12 @@ left-hamberger {
 .wrapper.toggled .page-content-wrapper {
     position: absolute;
     margin-right: -250px;
+   
 }
-
+#mainContainre .page-content-wrapper {
+    height: 100%;
+}
 /* Sidebar Styles */
-
 .sidebar-nav {
     position: absolute;
     top: 0;
@@ -431,4 +430,30 @@ fieldset.comment {
     }
     #comment_content p{
         text-align:right;
+    }
+.footerTable {
+/*    background-color: #ffdaad;*/
+    display: flex;
+    padding: 5px;
+    align-items: center;
+    justify-content: space-between;
+}
+.btnFilter{
+    background-color:var(--primary-color);
+    color:white
+}
+    .btnFilter:hover {
+        background-color: var(--primary-color-dark);
+        color: white
+    }
+.outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+    .outline-primary:hover {
+        background-color: var(--primary-color);
+        color:white;
+    }
+    .color-primary{
+        color:var(--primary-color)
     }
