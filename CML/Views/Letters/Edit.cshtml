@@ -365,7 +365,12 @@
                 observer: true,
                 format: 'YYYY/MM/DD',
                 altField: '.observer-example-alt',
-                autoClose: true
+                autoClose: true, 
+                calendar: {
+                    persian: {
+                        leapYearMode: "astronomical"
+                    }
+                }
             });
             $("#User").chosen();
 
