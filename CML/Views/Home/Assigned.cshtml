@@ -1,4 +1,5 @@
 ﻿@using CML.Lib
+@using CML.ViewModels
 @using Microsoft.AspNetCore.Identity
 @model PagedList<CML.Models.Letter>
 @inject UserManager<ApplicationUser> UserManager;
@@ -9,34 +10,48 @@
 @{
     var TypeLetter = (List<TypeOfLetter>)ViewBag.TypeLetter;
     var SeenLetters = (List<SeenLetter>)ViewBag.SeenLetters;
+    var filters = (FilterVM)ViewBag.filters;
+    var ThisAction = ViewBag.ThisAction;
     var user = await UserManager.FindByNameAsync(User.Identity.Name);
 }
 <div class="page-content-wrapper px-2">
     <div class="d-flex flex-column h-100 ">
-        <div class="w-100 p-2">
+        <div class="d-flex w-100 p-2">
             <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
                 <i class="fa-solid fa-filter"></i>
                 جستجو
             </button>
+            @if (filters.Type_Id != null ||
+            !string.IsNullOrEmpty(filters.Send_Receive) ||
+            !string.IsNullOrEmpty(filters.Letter_Title) ||
+            !string.IsNullOrEmpty(filters.Receiver) ||
+            !string.IsNullOrEmpty(filters.Sender) ||
+            !string.IsNullOrEmpty(filters.Letter_Num) ||
+            !string.IsNullOrEmpty(filters.PersianDate) ||
+            !string.IsNullOrEmpty(filters.Refrence) ||
+            !string.IsNullOrEmpty(filters.Mention_id) ||
+            !string.IsNullOrEmpty(filters.CreatorUser))
+            {
+                <form asp-action="@ThisAction" method="get">
+                    <input type="hidden" name="clearFilters" value="true" />
+                    <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
+                </form>
+            }
 
             <!-- Modal -->
-            <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            ...
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-primary">Save changes</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @{
+                var viewData = new ViewDataDictionary(ViewData);
+                if (!viewData.ContainsKey("TypeLetter"))
+                {
+                    viewData["TypeLetter"] = ViewBag.TypeLetter;
+                }
+                if (!viewData.ContainsKey("UsersList"))
+                {
+                    viewData["UsersList"] = ViewBag.UsersList;
+                }
+            }
+
+            @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
         </div>
         <div class="flex-grow-1">
             <table id="myTable" class=" table table-striped table-bordered cell-border" style="width:100%">
@@ -258,27 +273,34 @@
         <div class="footerTable">
             <div class="d-flex justify-content-center align-items-center gap-4">
                 <div class="d-flex justify-content-center align-items-center gap-3">
-                   
                     @if (Model.Page != 1)
                     {
-                        <a class="color-primary" href="@Url.Action("Assigned", new { pageNumber = 1, pageSize = Model.PageSize })">1</a>
+                        filters.PageNumber = 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Assigned", filters)">1</a>
                     }
 
                     @if (Model.HasPreviousPage)
                     {
-                        <a class="color-primary" href="@Url.Action("Assigned", new { pageNumber = Model.Page - 1, pageSize = Model.PageSize })"><i class="fa-regular fa-angles-right"></i></a>
+                        filters.PageNumber = Model.Page - 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Assigned",filters)"><i class="fa-regular fa-angles-right"></i></a>
                     }
                     <span>@Model.Page </span>
                     @if (Model.HasNextPage)
                     {
-                        <a class="color-primary" href="@Url.Action("Assigned", new { pageNumber = Model.Page + 1, pageSize = Model.PageSize })"><i class="fa-regular fa-angles-left"></i></a>
+                        //pageNumber = Model.Page + 1, pageSize = Model.PageSize
+                        filters.PageNumber = Model.Page + 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Assigned", filters)"><i class="fa-regular fa-angles-left"></i></a>
                     }
 
-                    @if (Model.Page != Model.TotalPages)
+                    @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
                     {
-                        <a class="color-primary" href="@Url.Action("Assigned", new { pageNumber = Model.TotalPages, pageSize = Model.PageSize })">@Model.TotalPages</a>
+                        filters.PageNumber = Model.TotalPages;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Assigned",filters)">@Model.TotalPages</a>
                     }
-
                 </div>
                 <form id="paginationForm" method="get" action="@Url.Action("Assigned")">
                     <div class="input-group">

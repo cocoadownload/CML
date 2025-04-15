@@ -47,8 +47,16 @@ namespace CML.Controllers
             int day = int.Parse(changePersianNumbersToEnglish(dateParts[2]));
 
             PersianCalendar pc = new PersianCalendar();
-            var d = new DateTime(year, month, day,pc);
-            return d;
+            try
+            {
+                DateTime convertedDate = pc.ToDateTime(year, month, day, 0, 0, 0, 0);
+                return convertedDate;
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                _logger.LogError($"Invalid Persian date: {persianDate}. Error: {ex.Message}");
+                throw new ArgumentException("تاریخ وارد شده معتبر نیست.");
+            }
         }
 
         [Authorize]

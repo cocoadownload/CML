@@ -124,21 +124,27 @@ $(document).ready(function () {
         });
         itemToRemove.remove();
     });
+    //$('.observer-example').persianDatepicker({ format: 'L', observer: true, minDate: String(calMinDate), initialValueType: 'persian', calendar: { 'persian': { locale: 'fa', showHint: false, leapYearMode: 'astronomical' }, 'gregorian': { 'locale': 'fa', 'showHint': false } }, toolbox: { enabled: true, submitButton: { enabled: true, text: { fa: 'انتخاب' } }, todayButton: { enabled: false, }, calendarSwitch: { enabled: false, } } })
 
     $('.observer-example').persianDatepicker({
         initialValue: false,
         observer: true,
         format: 'YYYY/MM/DD',
         altField: '.observer-example-alt',
-        autoClose: true
+        autoClose: true,
+        calendar: {
+            persian: {
+                leapYearMode: "astronomical"
+            }
+        }
     });
 });
 
-    function updateFileButton(input) {
-        var fileName = input.files.length > 0 ? input.files[0].name : 'فایلی انتخاب نشده';
-        var button = input.nextElementSibling;
-        button.innerHTML = fileName !== 'فایلی انتخاب نشده' ? fileName : 'انتخاب فایل';
-    }
+function updateFileButton(input) {
+    var fileName = input.files.length > 0 ? input.files[0].name : 'فایلی انتخاب نشده';
+    var button = input.nextElementSibling;
+    button.innerHTML = fileName !== 'فایلی انتخاب نشده' ? fileName : 'انتخاب فایل';
+}
 
 function AddAttach() {
         //var selectedType = $('#typeSelect').val();

@@ -1,4 +1,5 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@using CML.ViewModels
+@using Microsoft.AspNetCore.Identity
 @using CML.Lib
 @model PagedList<CML.Models.Letter>
 @inject UserManager<ApplicationUser> UserManager;
@@ -10,34 +11,48 @@
     var TypeLetter = (List<TypeOfLetter>)ViewBag.TypeLetter;
     var SeenLetters = (List<SeenLetter>)ViewBag.SeenLetters;
     var user = await UserManager.FindByNameAsync(User.Identity.Name);
+    var filters = (FilterVM)ViewBag.filters;
+    var ThisAction = ViewBag.ThisAction;
 }
 
 <div class="page-content-wrapper px-2">
     <div class="d-flex flex-column h-100 ">
-        <div class="w-100 p-2">
+        <div class="d-flex w-100 p-2">
             <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
                 <i class="fa-solid fa-filter"></i>
                جستجو
             </button>
-
+            @if ( filters.Type_Id != null ||
+            !string.IsNullOrEmpty(filters.Send_Receive) ||
+            !string.IsNullOrEmpty(filters.Letter_Title) ||
+            !string.IsNullOrEmpty(filters.Receiver) ||
+            !string.IsNullOrEmpty(filters.Sender) ||
+            !string.IsNullOrEmpty(filters.Letter_Num) ||
+            !string.IsNullOrEmpty(filters.PersianDate) ||
+            !string.IsNullOrEmpty(filters.Refrence) ||
+            !string.IsNullOrEmpty(filters.Mention_id) ||
+            !string.IsNullOrEmpty(filters.CreatorUser))
+            {
+                <form asp-action="@ThisAction" method="get">
+                    <input type="hidden" name="clearFilters" value="true" />
+                    <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
+                </form>
+            }
             <!-- Modal -->
-            <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h1 class="modal-title fs-5" id="exampleModalLabel">Modal title</h1>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            ...
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-primary">Save changes</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @{
+                var viewData = new ViewDataDictionary(ViewData);
+                if (!viewData.ContainsKey("TypeLetter"))
+                {
+                    viewData["TypeLetter"] = ViewBag.TypeLetter;
+                }
+                if (!viewData.ContainsKey("UsersList"))
+                {
+                    viewData["UsersList"] = ViewBag.UsersList;
+                }
+            }
+
+            @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
+
         </div>
         <div class="flex-grow-1">
             <table id="myTable" class=" table table-striped table-bordered cell-border h-100">
@@ -225,59 +240,41 @@
                         }
                     }
                 </tbody>
-                @* <tfoot class="footer-table">
-                <tr>
-                <th></th>
-                <th>نوع سند</th>
-                <th>ایجاد کننده</th>
-                <th>ارسال شده/دریافت شده</th>
-                <th>گیرنده/فرستنده</th>
-                <th>عنوان</th>
-                <th>شماره</th>
-                <th>تاریخ</th>
-                <th>فایل پیوست</th>
-                <th>ارجاع به سند</th>
-                <th>قابل توجه</th>
-                <th>توضیحات</th>
-                <th>پاسخ</th>
-                <th></th>
-                </tr>
-                </tfoot> *@
             </table>
         </div>
         <div class="footerTable">
-            @*  <label for="typeFilter" class="form-label col-md-auto pe-2 m-0">نوع اسناد:</label>
-            <select id="typeFilter" class="form-select control-label col-md-auto">
-            <option value="">همه اسناد</option>
-            @foreach (var type in TypeLetter)
-            {
-            <option value="@type.Type_Description">@type.Type_Description</option>
-            }
-            </select> *@
-
             <div class="d-flex justify-content-center align-items-center gap-4">
                 <div class="d-flex justify-content-center align-items-center gap-3">
                     @if (Model.Page != 1)
                     {
-                        <a class="color-primary"  href="@Url.Action("Index", new { pageNumber = 1, pageSize = Model.PageSize })">1</a>
+                        filters.PageNumber = 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Index", filters)">1</a>
                     }
 
                     @if (Model.HasPreviousPage)
                     {
-                        <a class="color-primary" href="@Url.Action("Index", new { pageNumber = Model.Page - 1, pageSize = Model.PageSize })"><i class="fa-regular fa-angles-right"></i></a>
+                        filters.PageNumber = Model.Page - 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Index",filters)"><i class="fa-regular fa-angles-right"></i></a>
                     }
                     <span>@Model.Page </span>
                     @if (Model.HasNextPage)
                     {
-                        <a class="color-primary" href="@Url.Action("Index", new { pageNumber = Model.Page + 1, pageSize = Model.PageSize })"><i class="fa-regular fa-angles-left"></i></a>
+                        //pageNumber = Model.Page + 1, pageSize = Model.PageSize
+                        filters.PageNumber = Model.Page + 1;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Index", filters)"><i class="fa-regular fa-angles-left"></i></a>
                     }
 
-                    @if (Model.Page != Model.TotalPages)
+                    @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
                     {
-                        <a class="color-primary" href="@Url.Action("Index", new { pageNumber = Model.TotalPages, pageSize = Model.PageSize })">@Model.TotalPages</a>
+                        filters.PageNumber = Model.TotalPages;
+                        filters.PageSize = Model.PageSize;
+                        <a class="color-primary" href="@Url.Action("Index",filters)">@Model.TotalPages</a>
                     }
                 </div>
-                <form id="paginationForm" method="get" action="@Url.Action("Index")">
+                <form id="paginationForm" method="get" action="@Url.Action("Index",filters)">
                     <div class="input-group">
                         <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
                         <input type="hidden" name="pageSize" value="@Model.PageSize" />
@@ -326,12 +323,5 @@
                 });
             }
         }
-        // $('#myTable').DataTable({
-        //     "searching": false,
-        //     "paging": false,
-        //     "ordering": false,
-        //     "info": false
-
-        // });
     </script>
 }
