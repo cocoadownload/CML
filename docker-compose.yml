@@ -1,0 +1,33 @@
+services:
+  cml-db:
+    image: postgres:latest
+    container_name: cml-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: cml
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: your_password_here
+    ports:
+      - "5432:5432"
+    volumes:
+      - cml_db_data:/var/lib/postgresql/data
+
+  cml-app:
+    build:
+      context: .
+      dockerfile: CML/Dockerfile
+    container_name: cml-web
+    restart: always
+    depends_on:
+      - cml-db
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__CMLDBConnection=Server=cml-db;Port=5432;User Id=postgres;Password=your_password_here;Database=cml;pooling=true;MINPOOLSIZE=1;MAXPOOLSIZE=30;
+    volumes:
+      - cml_uploads:/app/wwwroot/uploads
+
+volumes:
+  cml_db_data:
+  cml_uploads:
