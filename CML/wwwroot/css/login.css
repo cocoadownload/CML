@@ -8,11 +8,13 @@
 .card-login {
     border: 1px solid #808080;
     border-radius: 10px;
-    padding: 50px 20px;
-    margin-bottom: 3rem;
+    padding: 40px 25px;
+    margin-bottom: 2rem;
     height: fit-content;
-    background-color: hsl(0deg 2% 29% / 69%);
+    background-color: hsl(0deg 2% 29% / 78%);
+    backdrop-filter: blur(8px);
     color: white;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 .LoginTitle{
     font-family:'samim';
@@ -26,4 +28,46 @@ label {
     top: 15px;
     color: black;
     cursor:pointer;
+}
+
+.forgot-password-link {
+    color: #ffb861;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+}
+
+.forgot-password-link:hover {
+    color: #ffd08a;
+    text-decoration: underline !important;
+}
+
+.recovery-option {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.recovery-option:hover:not(.disabled) {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: #ff9b24;
+}
+
+.recovery-option.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.recovery-option input[type="radio"] {
+    margin-left: 8px;
+}
+
+.badge-status {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
 }

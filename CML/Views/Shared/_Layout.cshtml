@@ -30,7 +30,7 @@
 
                 <ul class="sidebar-nav">
                     <li class="sidebar-brand">
-                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CML</a>
+                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">سامانه مدیریت نامه‌ها</a>
                     </li>
                     <li>
                         <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">
@@ -85,14 +85,41 @@
                             <div class="col-md-5 d-flex justify-content-end">
                                 <div class="dropdown dropdown-user">
                                     <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <div class="user-icon"><i class="fa-thin fa-user"></i></div>
-                                        <span class="user-name">@user.FirstName @user.LastName</span>
+                                        @if (user != null && !string.IsNullOrEmpty(user.ProfilePicture))
+                                        {
+                                            <img src="@user.ProfilePicture" alt="@user.FirstName @user.LastName" class="user-avatar" />
+                                        }
+                                        else
+                                        {
+                                            <div class="user-icon"><i class="fa-thin fa-user"></i></div>
+                                        }
+                                        <span class="user-name">@(user != null ? $"{user.FirstName} {user.LastName}" : User.Identity.Name)</span>
                                     </a>
 
-                                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownMenuLink" style="min-width: 220px; text-align: right;">
+                                        @if (user != null)
+                                        {
+                                            <li class="px-3 py-2 border-bottom bg-light">
+                                                <div class="fw-bold text-dark" style="font-size: 14px;">@user.FirstName @user.LastName</div>
+                                                <div class="text-muted" style="font-size: 12px;">@user.UserName</div>
+                                            </li>
+                                        }
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-controller="Profile" asp-action="Index">
+                                                <i class="fa-regular fa-user-pen pe-2 text-warning"></i>
+                                                <span>مشاهده و ویرایش مشخصات</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item py-2" asp-controller="Profile" asp-action="ChangePassword">
+                                                <i class="fa-regular fa-key-skeleton pe-2 text-warning"></i>
+                                                <span>تغییر رمز عبور</span>
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider my-1"></li>
                                         <li>
                                             <form asp-controller="Login" asp-action="Logout" method="post">
-                                                <button class="dropdown-item btn" type="submit">
+                                                <button class="dropdown-item btn text-danger py-2 w-100 text-start" type="submit">
                                                     <i class="fa-regular fa-arrow-right-from-bracket pe-2"></i>
                                                     <span>خروج از سیستم</span>
                                                 </button>

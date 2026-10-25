@@ -296,6 +296,13 @@ left-hamberger {
     justify-content: center;
     align-items: center;
 }
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary-color);
+}
 .user-name{
     margin:0 8px;
 }
@@ -457,3 +464,49 @@ fieldset.comment {
     .color-primary{
         color:var(--primary-color)
     }
+/* Profile Page Styles */
+.profile-card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e9ecef;
+}
+.profile-picture-container {
+    position: relative;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto;
+}
+.profile-picture-img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--primary-color);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+.profile-picture-placeholder {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 55px;
+    border: 4px solid #ddd;
+}
+.profile-nav-tabs .nav-link {
+    font-size: 16px;
+    color: #555;
+    padding: 12px 20px;
+    border: none;
+    border-bottom: 3px solid transparent;
+}
+.profile-nav-tabs .nav-link.active {
+    color: var(--primary-color-dark);
+    font-weight: bold;
+    border-bottom: 3px solid var(--primary-color);
+    background: transparent;
+}

@@ -365,3 +365,21 @@ FodyWeavers.xsd
 # Keep uploads directory but ignore files inside it
 /CML/wwwroot/uploads/*
 !/CML/wwwroot/uploads/.gitkeep
+
+# Graphify knowledge graph outputs & caches
+graphify-out/
+**/graphify-out/
+.graphify*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# JetBrains / Rider
+.idea/
+*.sln.iml
+
+# Visual Studio Code
+.vscode/

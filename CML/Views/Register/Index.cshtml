@@ -7,18 +7,20 @@
 <link href="~/css/Register.css" rel="stylesheet" />
 <div class="d-flex justify-content-evenly align-items-start" id="containerRegister">
     
-    <div class="col-md-4 mt-5" id="formRegister">
-        <h3 class="text-center">ثبت نام</h3>
+    <div class="col-md-5 my-4" id="formRegister">
+        <h3 class="text-center mb-4">ثبت نام کاربر جدید</h3>
         <div class="container">
             <div class="row">
                 <form asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
                     <div class="mb-3">
                         <label asp-for="@Model.Username">نام کاربری</label>
                         <div class="input-group">
                             <span class="input-group-text" id="basic-addon1"><i class="fa-solid fa-user"></i></span>
                             <input class="form-control" type="text" asp-for="@Model.Username" aria-describedby="basic-addon1" />
                         </div>
-                            <span asp-validation-for="@Model.Username" class="text-danger"></span>
+                        <span asp-validation-for="@Model.Username" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -27,43 +29,76 @@
                             <span class="input-group-text" id="basic-addon2"><i class="fa-solid fa-key"></i></span>
                             <input class="form-control" type="password" asp-for="@Model.Password" aria-describedby="basic-addon2" />
                         </div>
-                            <span asp-validation-for="@Model.Password" class="text-danger"></span>
+                        <span asp-validation-for="@Model.Password" class="text-danger"></span>
                     </div>
 
-                    <div class="mb-3">
-                        <label asp-for="@Model.FirstName">نام</label>
-                        <div class="input-group">
-                            <span class="input-group-text" id="basic-addon3"><i class="fa-solid fa-user"></i></span>
-                            <input class="form-control" type="text" asp-for="@Model.FirstName" aria-describedby="basic-addon3" />
-                        </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="@Model.FirstName">نام</label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="basic-addon3"><i class="fa-solid fa-user"></i></span>
+                                <input class="form-control" type="text" asp-for="@Model.FirstName" aria-describedby="basic-addon3" />
+                            </div>
                             <span asp-validation-for="@Model.FirstName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="@Model.LastName">نام خانوادگی</label>
+                            <div class="input-group">
+                                <span class="input-group-text" id="basic-addon4"><i class="fa-solid fa-user"></i></span>
+                                <input class="form-control" type="text" asp-for="@Model.LastName" aria-describedby="basic-addon4" />
+                            </div>
+                            <span asp-validation-for="@Model.LastName" class="text-danger"></span>
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="@Model.LastName">نام خانوادگی</label>
+                        <label asp-for="@Model.NationalCode">کد ملی</label>
                         <div class="input-group">
-                            <span class="input-group-text" id="basic-addon4"><i class="fa-solid fa-user"></i></span>
-                            <input class="form-control" type="text" asp-for="@Model.LastName" aria-describedby="basic-addon4" />
+                            <span class="input-group-text" id="basic-addon-nc"><i class="fa-solid fa-id-card"></i></span>
+                            <input class="form-control" type="text" maxlength="10" asp-for="@Model.NationalCode" placeholder="مثال: 0012345678" aria-describedby="basic-addon-nc" />
                         </div>
-                        <span asp-validation-for="@Model.LastName" class="text-danger"></span>
+                        <span asp-validation-for="@Model.NationalCode" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="@Model.Email">ایمیل</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon-email"><i class="fa-solid fa-envelope"></i></span>
+                            <input class="form-control" type="email" asp-for="@Model.Email" placeholder="example@domain.com" aria-describedby="basic-addon-email" />
+                        </div>
+                        <span asp-validation-for="@Model.Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="@Model.PhoneNumber">شماره تماس</label>
+                        <div class="input-group">
+                            <span class="input-group-text" id="basic-addon-phone"><i class="fa-solid fa-phone"></i></span>
+                            <input class="form-control" type="text" maxlength="11" asp-for="@Model.PhoneNumber" placeholder="مثال: 09123456789" aria-describedby="basic-addon-phone" />
+                        </div>
+                        <span asp-validation-for="@Model.PhoneNumber" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="@Model.RoleStr">نقش</label>
                         <div class="input-group">
-                            <span class="input-group-text" id="basic-addon5"><i class="fa-solid fa-user"></i></span>
+                            <span class="input-group-text" id="basic-addon5"><i class="fa-solid fa-shield-halved"></i></span>
                             <select asp-for="@Model.RoleStr" class="form-select" aria-label="Default select example" aria-describedby="basic-addon5">
                                 <option value="">انتخاب نقش</option>
-                                @foreach (var role in ViewBag.Roles)
+                                @if (ViewBag.Roles != null)
                                 {
-                                    <option value="@role.Value">@role.Text</option>
+                                    @foreach (var role in ViewBag.Roles)
+                                    {
+                                        <option value="@role.Value">@role.Text</option>
+                                    }
                                 }
                             </select>
                         </div>
-                            <span asp-validation-for="@Model.RoleStr" class="text-danger"></span>
+                        <span asp-validation-for="@Model.RoleStr" class="text-danger"></span>
                     </div>
-                    <div class="d-flex justify-content-center mt-5 mb-3">
-                        <div class="col-md-3">
+
+                    <div class="d-flex justify-content-center mt-4 mb-2">
+                        <div class="col-md-5">
                             <input class="btn-submit" type="submit" value="ثبت نام">
                         </div>
                     </div>
@@ -81,7 +116,10 @@
     function updateDateTime() {
         const now = new Date();
         let options = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' };
-        document.querySelector('#datetime').textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
+        const el = document.querySelector('#datetime');
+        if (el) {
+            el.textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
+        }
     }
 
     setInterval(updateDateTime, 1000);
