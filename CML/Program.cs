@@ -44,6 +44,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    string[] defaultRoles = ["مدیر", "اداری", "کاربر"];
+    foreach (var r in defaultRoles)
+    {
+        if (!await roleManager.RoleExistsAsync(r))
+        {
+            await roleManager.CreateAsync(new IdentityRole(r));
+        }
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -59,11 +59,16 @@
                     @if (User.IsInRole("مدیر"))
                     {
                         <li>
-                            <a asp-area="" asp-controller="Register" asp-action="Index" class="@(ViewBag.Active == "active5" ? "active" : "")">
-                                <i class="fa-duotone fa-user-plus"></i>
-                                <span>کاربر جدید</span>
+                            <a asp-area="" asp-controller="Users" asp-action="Index" class="@(ViewBag.Active == "active_users" ? "active" : "")">
+                                <i class="fa-duotone fa-users-gear"></i>
+                                <span>مدیریت کاربران</span>
                             </a>
-
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Roles" asp-action="Index" class="@(ViewBag.Active == "active_roles" ? "active" : "")">
+                                <i class="fa-duotone fa-shield-halved"></i>
+                                <span>مدیریت نقش‌ها</span>
+                            </a>
                         </li>
                     }
                 </ul>

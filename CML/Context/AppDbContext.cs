@@ -20,6 +20,8 @@ namespace CML.Context
         {
             base.OnModelCreating(builder);
 
+            builder.Entity<ApplicationUser>().HasQueryFilter(u => !u.IsDeleted);
+
             builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
     }

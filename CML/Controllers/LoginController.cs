@@ -44,8 +44,14 @@ namespace CML.Controllers
             if (ModelState.IsValid)
             {
                 var existUser = await _userManager.FindByNameAsync(loginVM.Username);
-                if (existUser != null)
+                if (existUser != null && !existUser.IsDeleted)
                 {
+                    if (!existUser.IsActive)
+                    {
+                        ModelState.AddModelError("Username", "حساب کاربری شما غیرفعال شده است. لطفاً با مدیر سیستم تماس بگیرید.");
+                        return View("Index", loginVM);
+                    }
+
                     var check = await _userManager.CheckPasswordAsync(existUser, loginVM.Password);
                     if (check == true)
                     {
@@ -97,9 +103,15 @@ namespace CML.Controllers
             }
 
             var user = await _userManager.FindByNameAsync(model.Username);
-            if (user == null || !string.Equals(user.NationalCode, model.NationalCode, StringComparison.OrdinalIgnoreCase))
+            if (user == null || user.IsDeleted || !string.Equals(user.NationalCode, model.NationalCode, StringComparison.OrdinalIgnoreCase))
             {
                 ModelState.AddModelError("", "کاربری با این مشخصات (نام کاربری و کد ملی) یافت نشد.");
+                return View(model);
+            }
+
+            if (!user.IsActive)
+            {
+                ModelState.AddModelError("", "حساب کاربری شما غیرفعال شده است. لطفاً با مدیر سیستم تماس بگیرید.");
                 return View(model);
             }
 
@@ -180,7 +192,7 @@ namespace CML.Controllers
         public async Task<IActionResult> ResetPassword(string userId, string method)
         {
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            if (user == null || user.IsDeleted || !user.IsActive)
             {
                 return RedirectToAction("ForgotPassword");
             }
@@ -210,9 +222,9 @@ namespace CML.Controllers
         public async Task<IActionResult> ResetPassword(ResetPasswordVM model)
         {
             var user = await _userManager.FindByIdAsync(model.UserId);
-            if (user == null)
+            if (user == null || user.IsDeleted || !user.IsActive)
             {
-                ModelState.AddModelError("", "کاربر مورد نظر یافت نشد.");
+                ModelState.AddModelError("", "کاربر مورد نظر یافت نشد یا حساب غیرفعال است.");
                 return View(model);
             }
 

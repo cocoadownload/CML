@@ -87,7 +87,7 @@
                                     @itemType.Type_Description
                                 </td>
                                 <td>
-                                    @item.CreaterLetter.User.FirstName  @item.CreaterLetter.User.LastName
+                                    @(item.CreaterLetter?.User != null ? $"{item.CreaterLetter.User.FirstName} {item.CreaterLetter.User.LastName}" : "کاربر بایگانی‌شده")
                                 </td>
                                 <td>
                                     @if (item.Send_Receive == "Sender")

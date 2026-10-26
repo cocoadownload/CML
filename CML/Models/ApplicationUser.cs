@@ -10,6 +10,8 @@ namespace CML.Models
         public required string LastName { get; set; }
         public string? NationalCode { get; set; }
         public string? ProfilePicture { get; set; }
+        public bool IsActive { get; set; } = true;
+        public bool IsDeleted { get; set; } = false;
         public List<Letter>? Letters { get; set; }
         public ICollection<CreaterLetter> CreaterLetters { get; set; } = new List<CreaterLetter>();
     }
@@ -23,6 +25,12 @@ namespace CML.Models
 
             builder.Property(u => u.ProfilePicture)
                 .HasMaxLength(500);
+
+            builder.Property(u => u.IsActive)
+                .HasDefaultValue(true);
+
+            builder.Property(u => u.IsDeleted)
+                .HasDefaultValue(false);
 
             builder.HasMany(x => x.Letters).WithMany(x => x.Users);
 

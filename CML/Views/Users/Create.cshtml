@@ -1,0 +1,141 @@
+@using CML.ViewModels
+@model RegisterVM
+@{
+    ViewData["Title"] = "افزودن کاربر جدید";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var roles = (List<SelectListItem>)ViewBag.Roles;
+}
+
+<div class="page-content-wrapper px-4 py-3 h-100 overflow-auto">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-user-plus fa-2x text-warning"></i>
+            <div>
+                <h4 class="mb-0 fw-bold">افزودن کاربر جدید</h4>
+                <small class="text-muted">ایجاد حساب کاربری جدید و انتساب نقش و دسترسی در سامانه</small>
+            </div>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-right me-1"></i>
+            بازگشت به فهرست کاربران
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="row g-3">
+                            <!-- اطلاعات هویتی -->
+                            <div class="col-12">
+                                <h6 class="fw-bold text-muted border-bottom pb-2">
+                                    <i class="fa-solid fa-id-badge text-warning me-1"></i> اطلاعات هویتی
+                                </h6>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="FirstName" class="form-label fw-bold">نام <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                                    <input asp-for="FirstName" class="form-control" placeholder="نام" />
+                                </div>
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="LastName" class="form-label fw-bold">نام خانوادگی <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                                    <input asp-for="LastName" class="form-control" placeholder="نام خانوادگی" />
+                                </div>
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="NationalCode" class="form-label fw-bold">کد ملی <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-id-card"></i></span>
+                                    <input asp-for="NationalCode" class="form-control" maxlength="10" placeholder="۱۰ رقم بدون خط تیره" />
+                                </div>
+                                <span asp-validation-for="NationalCode" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="RoleStr" class="form-label fw-bold">نقش کاربری <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-shield-halved"></i></span>
+                                    <select asp-for="RoleStr" class="form-select">
+                                        <option value="">-- انتخاب نقش کاربری --</option>
+                                        @if (roles != null)
+                                        {
+                                            @foreach (var r in roles)
+                                            {
+                                                <option value="@r.Value">@r.Text</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <span asp-validation-for="RoleStr" class="text-danger small"></span>
+                            </div>
+
+                            <!-- اطلاعات ورود و ارتباطی -->
+                            <div class="col-12 mt-4">
+                                <h6 class="fw-bold text-muted border-bottom pb-2">
+                                    <i class="fa-solid fa-key text-warning me-1"></i> اطلاعات دسترسی و ارتباطی
+                                </h6>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Username" class="form-label fw-bold">نام کاربری <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-at"></i></span>
+                                    <input asp-for="Username" class="form-control" placeholder="مثال: a.ahmadi" />
+                                </div>
+                                <span asp-validation-for="Username" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Password" class="form-label fw-bold">رمز عبور اولیه <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                                    <input asp-for="Password" type="password" class="form-control" placeholder="حداقل ۶ کاراکتر" />
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label fw-bold">شماره تماس همراه <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
+                                    <input asp-for="PhoneNumber" class="form-control" maxlength="11" placeholder="مثال: 09123456789" />
+                                </div>
+                                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-bold">پست الکترونیک (ایمیل) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="example@org.ir" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12 mt-4 text-center">
+                                <button type="submit" class="btn btn-warning px-5 py-2 fs-6 fw-bold" style="background-color: var(--primary-color); border-color: var(--primary-color); color: white;">
+                                    <i class="fa-solid fa-check me-1"></i>
+                                    ثبت و ایجاد کاربر
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 ms-2">انصراف</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

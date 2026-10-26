@@ -13,7 +13,7 @@ namespace CML.Models
         public int Id { get; set; }
         [Required]  
         public string User_Id { get; set; }
-        public ApplicationUser User { get; set; }
+        public ApplicationUser? User { get; set; }
         [Required]
         public int Letter_Id { get; set; }
         public Letter Letter { get; set; }
@@ -23,11 +23,11 @@ namespace CML.Models
     {
         public void Configure(EntityTypeBuilder<CreaterLetter> builder)
         {
-
             builder.HasOne(c => c.User)
-            .WithMany(u => u.CreaterLetters)
-            .HasForeignKey(c => c.User_Id)
-            .OnDelete(DeleteBehavior.Cascade);
+                .WithMany(u => u.CreaterLetters)
+                .HasForeignKey(c => c.User_Id)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasOne(c => c.Letter)
                 .WithOne(l => l.CreaterLetter)
