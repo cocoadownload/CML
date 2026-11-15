@@ -1,4 +1,4 @@
-﻿using CML.Models;
+using CML.Models;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
@@ -16,6 +16,7 @@ namespace CML.Models
         public required string Attach_Type { get; set; }
         public int Letter_Id { get; set; }
         public Letter Letters { get; set; }
+        public bool IsDeleted { get; set; } = false;
     }
 }
 public class AttachMapping : IEntityTypeConfiguration<Attach>

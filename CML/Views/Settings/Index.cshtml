@@ -1,0 +1,1154 @@
+@model CML.ViewModels.SettingsIndexVM
+
+@{
+    ViewData["Title"] = "تنظیمات سامانه";
+}
+
+<div class="container-fluid p-4" style="background-color: #f8f9fa; min-height: 100%;">
+    <!-- هدر صفحه تنظیمات -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h3 class="fw-bold mb-1" style="color: #2c3e50;">
+                <i class="fa-duotone fa-gears text-primary ms-2"></i>تنظیمات و مدیریت یکپارچه سامانه
+            </h3>
+            <p class="text-muted mb-0 small">مدیریت کاربران، چارت سازمانی، نقش‌ها، میل‌سرور و درگاه پیامک</p>
+        </div>
+    </div>
+
+    <!-- پیام‌های موفقیت / خطا -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3 shadow-sm" role="alert">
+            <i class="fa-duotone fa-circle-check fs-4 me-2"></i>
+            <div>@TempData["SuccessMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-3 shadow-sm" role="alert">
+            <i class="fa-duotone fa-triangle-exclamation fs-4 me-2"></i>
+            <div>@TempData["ErrorMessage"]</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- تب‌های اصلی ناوبری -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-bottom-0 pb-0">
+            <ul class="nav nav-tabs card-header-tabs" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(Model.ActiveTab == "users" ? "active" : "") fw-bold py-3 px-4" 
+                            id="users-tab" data-bs-toggle="tab" data-bs-target="#tab-users" type="button" role="tab">
+                        <i class="fa-duotone fa-users-gear ms-2 text-primary"></i>مدیریت کاربران و سلسله‌مراتب
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(Model.ActiveTab == "orgchart" ? "active" : "") fw-bold py-3 px-4" 
+                            id="orgchart-tab" data-bs-toggle="tab" data-bs-target="#tab-orgchart" type="button" role="tab">
+                        <i class="fa-duotone fa-sitemap ms-2 text-success"></i>چارت درختی سازمان
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(Model.ActiveTab == "roles" ? "active" : "") fw-bold py-3 px-4" 
+                            id="roles-tab" data-bs-toggle="tab" data-bs-target="#tab-roles" type="button" role="tab">
+                        <i class="fa-duotone fa-shield-halved ms-2 text-warning"></i>مدیریت نقش‌ها
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(Model.ActiveTab == "email" ? "active" : "") fw-bold py-3 px-4" 
+                            id="email-tab" data-bs-toggle="tab" data-bs-target="#tab-email" type="button" role="tab">
+                        <i class="fa-duotone fa-envelope-open-text ms-2 text-info"></i>تنظیمات میل‌سرور (Email)
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link @(Model.ActiveTab == "sms" ? "active" : "") fw-bold py-3 px-4" 
+                            id="sms-tab" data-bs-toggle="tab" data-bs-target="#tab-sms" type="button" role="tab">
+                        <i class="fa-duotone fa-comments ms-2 text-danger"></i>تنظیمات سامانه پیامکی (SMS)
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="tab-content" id="settingsTabsContent">
+                
+                <!-- تب ۱: کاربران و سلسله‌مراتب -->
+                <div class="tab-pane fade @(Model.ActiveTab == "users" ? "show active" : "")" id="tab-users" role="tabpanel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <h5 class="fw-bold mb-0 text-dark">
+                            <i class="fa-duotone fa-user-group text-primary ms-2"></i>کاربران و سرپرستان مستقیم
+                        </h5>
+                        <a asp-controller="Users" asp-action="Create" class="btn btn-primary btn-sm">
+                            <i class="fa-duotone fa-user-plus ms-1"></i>تعریف کاربر جدید
+                        </a>
+                    </div>
+
+                    <!-- نوار جستجو و فیلتر -->
+                    <form method="get" asp-action="Index" class="card card-body bg-light border-0 mb-3 p-3">
+                        <input type="hidden" name="tab" value="users" />
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white"><i class="fa-duotone fa-magnifying-glass"></i></span>
+                                    <input type="text" name="search" class="form-control" placeholder="جستجو بر اساس نام، نام کاربری، کد ملی، شماره موبایل یا سمت..." value="@ViewBag.Search" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select name="statusFilter" class="form-select form-select-sm">
+                                    <option value="">همه وضعیت‌ها (فعال و غیرفعال)</option>
+                                    <option value="active" selected="@(ViewBag.StatusFilter == "active")">فقط کاربران فعال</option>
+                                    <option value="inactive" selected="@(ViewBag.StatusFilter == "inactive")">فقط کاربران غیرفعال</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">
+                                    <i class="fa-duotone fa-filter ms-1"></i>اعمال فیلتر
+                                </button>
+                            </div>
+                            <div class="col-md-2">
+                                <a asp-action="Index" asp-route-tab="users" class="btn btn-outline-secondary btn-sm w-100">
+                                    <i class="fa-duotone fa-eraser ms-1"></i>پاکسازی
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive shadow-sm rounded border bg-white mb-3" style="overflow-x: auto; max-width: 100%;">
+                        <table class="table table-hover align-middle mb-0" id="usersHierarchyTable" style="min-width: 800px;">
+                            <thead class="table-light text-nowrap">
+                                <tr>
+                                    <th>کاربر</th>
+                                    <th>نام کاربری / همراه</th>
+                                    <th>نقش‌های سیستمی</th>
+                                    <th>تعداد زیرمجموعه‌ها</th>
+                                    <th class="text-center">وضعیت</th>
+                                    <th class="text-center">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var u in Model.Users)
+                                {
+                                    var isAdmin = u.UserName == "admin";
+                                    <tr class="@(!u.IsActive ? "table-secondary text-muted" : "") @(isAdmin ? "table-primary-subtle" : "")">
+                                        <td>
+                                            <div class="fw-bold text-dark">
+                                                @u.FullName
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(u.NationalCode))
+                                            {
+                                                <small class="text-muted">کد ملی: @u.NationalCode</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div>@u.UserName</div>
+                                            <small class="text-muted">@u.PhoneNumber</small>
+                                        </td>
+                                        <td>
+                                            @foreach (var r in u.Roles)
+                                            {
+                                                <span class="badge bg-secondary me-1">@r</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (u.SubordinatesCount > 0)
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success px-2 py-1">
+                                                    <i class="fa-duotone fa-sitemap ms-1"></i>@u.SubordinatesCount کاربر زیرمجموعه
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">بدون زیرمجموعه</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (u.IsActive)
+                                            {
+                                                <span class="badge bg-success">فعال</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">غیرفعال</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (!isAdmin)
+                                            {
+                                                <a asp-controller="Users" asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-secondary btn-sm ms-1" title="ویرایش اطلاعات کاربر">
+                                                    <i class="fa-duotone fa-user-pen ms-1"></i>ویرایش
+                                                </a>
+                                                <form asp-action="ToggleUserStatus" method="post" class="d-inline" onsubmit="return confirm('آیا از تغییر وضعیت این کاربر مطمئن هستید؟');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@u.Id" />
+                                                    <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-warning" : "btn-outline-success") ms-1" title="@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")">
+                                                        <i class="fa-duotone @(u.IsActive ? "fa-user-slash" : "fa-user-check") ms-1"></i>@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (u.UserName.Equals(User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <a asp-controller="Users" asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-secondary btn-sm" title="ویرایش مشخصات حساب کاربری من">
+                                                    <i class="fa-duotone fa-user-pen ms-1"></i>ویرایش مشخصات
+                                                </a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- تب ۲: چارت درختی سازمان -->
+                <div class="tab-pane fade @(Model.ActiveTab == "orgchart" ? "show active" : "")" id="tab-orgchart" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">
+                            <i class="fa-duotone fa-sitemap text-success ms-2"></i>نمای چارت سازمانی
+                        </h5>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="location.reload();">
+                            <i class="fa-duotone fa-rotate ms-1"></i>به‌روزرسانی چارت
+                        </button>
+                    </div>
+
+                    <div class="org-tree-container p-4 bg-light rounded border">
+                        @if (Model.RoleHierarchyTree.Any())
+                        {
+                            <ul class="org-tree">
+                                @foreach (var rootNode in Model.RoleHierarchyTree)
+                                {
+                                    @await Html.PartialAsync("_OrgTreeNode", rootNode)
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 text-muted">
+                                <i class="fa-duotone fa-network-wired fa-3x mb-3 text-secondary"></i>
+                                <p>هنوز ساختار درختی تعریف نشده است.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- تب ۳: مدیریت نقش‌ها -->
+                <div class="tab-pane fade @(Model.ActiveTab == "roles" ? "show active" : "")" id="tab-roles" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">
+                                <i class="fa-duotone fa-shield-halved text-warning ms-2"></i>نقش‌های کاربری و رده‌بندی سازمانی
+                            </h5>
+                            <small class="text-muted">سلسله‌مراتب سازمانی بر پایه نقش‌ها تعریف می‌شود. هر نقش می‌تواند زیرمجموعه یک نقش بالادست باشد.</small>
+                        </div>
+                        <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#createRoleModal">
+                            <i class="fa-duotone fa-plus ms-1"></i>افزودن نقش جدید
+                        </button>
+                    </div>
+
+                    <div class="row">
+                        @foreach (var r in Model.Roles)
+                        {
+                            var isSystemRole = r.Name == "مدیر کل" || r.Name == "مدیر سایت" || r.Name == "مدیر" || r.Name == "اداری" || r.Name == "کاربر";
+                            <div class="col-md-4 mb-3">
+                                <div class="card border shadow-sm h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 class="fw-bold mb-0 text-primary">
+                                                <i class="fa-duotone fa-shield-check ms-1 @(isSystemRole ? "text-danger" : "text-warning")"></i>@r.Name
+                                            </h6>
+                                            <span class="badge @(r.UsersCount > 0 ? "bg-primary" : "bg-secondary")">@r.UsersCount کاربر</span>
+                                        </div>
+                                        <div class="mb-2">
+                                            @if (r.Name == "مدیر کل")
+                                            {
+                                                <span class="badge bg-light text-dark border">نقش اصلی سامانه</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-primary border">
+                                                    <i class="fa-duotone fa-sitemap ms-1"></i>نقش بالادست: @(r.ParentRoleName ?? "مدیر کل (پیش‌فرض)")
+                                                </span>
+                                            }
+                                        </div>
+                                        <p class="text-muted small mb-3">
+                                            @if (isSystemRole)
+                                            {
+                                                <span class="badge bg-light text-dark border">نقش سیستمی پیش‌فرض</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-light text-primary border">نقش سفارشی</span>
+                                            }
+                                        </p>
+                                        <div class="d-flex justify-content-end gap-1 border-top pt-2">
+                                            @if (!isSystemRole)
+                                            {
+                                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                                        onclick="openEditRoleModal('@r.Id', '@r.Name', '@(r.ParentRoleId ?? "")')">
+                                                    <i class="fa-duotone fa-pen-to-square ms-1"></i>ویرایش
+                                                </button>
+                                                <form asp-action="DeleteRole" method="post" class="d-inline" onsubmit="return confirm('آیا از حذف این نقش مطمئن هستید؟');">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@r.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" @(r.UsersCount > 0 ? "disabled" : "") title="@(r.UsersCount > 0 ? "دارای کاربر منتسب" : "حذف نقش")">
+                                                        <i class="fa-duotone fa-trash-can ms-1"></i>حذف
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <span class="small text-muted py-1">نقش غیرقابل حذف</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- تب ۴: تنظیمات میل‌سرور -->
+                <div class="tab-pane fade @(Model.ActiveTab == "email" ? "show active" : "")" id="tab-email" role="tabpanel">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <div class="card border shadow-sm">
+                                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0 text-dark">
+                                        <i class="fa-duotone fa-envelope-circle-check text-info ms-2"></i>پیکربندی سرور ایمیل (SMTP)
+                                    </h6>
+                                    <div>
+                                        @if (Model.EmailSettings.IsVerified)
+                                        {
+                                            <span class="badge bg-success py-2 px-3" id="emailStatusBadge">
+                                                <i class="fa-duotone fa-badge-check ms-1"></i>تایید شده
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger py-2 px-3" id="emailStatusBadge">
+                                                <i class="fa-duotone fa-circle-xmark ms-1"></i>تایید نشده
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="alert alert-info py-2 px-3 small mb-3">
+                                        <i class="fa-duotone fa-shield-check ms-1"></i>
+                                        <strong>فرآیند اعتبارسنجی:</strong> برای ذخیره‌سازی، ابتدا باید <strong>تست ارتباط</strong> با سرور موفقیت‌آمیز باشد، سپس با کلیک روی <strong>«درخواست کد تایید»</strong>، کد ۶ رقمی ارسالی به ایمیل مدیر را وارد کرده و دکمه <strong>«تایید کد»</strong> را بزنید. مهلت کد ۳ دقیقه است.
+                                    </div>
+
+                                    <form asp-action="SaveEmailSettings" method="post" id="emailSettingsForm" onsubmit="return validateEmailFormBeforeSubmit();">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" id="emailIsVerifiedHidden" value="@(Model.EmailSettings.IsVerified ? "true" : "false")" />
+                                        
+                                        <div class="form-check form-switch mb-4 p-3 bg-light rounded border">
+                                            <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" 
+                                                   id="EmailIsEnabled" name="IsEnabled" value="true" @(Model.EmailSettings.IsEnabled ? "checked" : "") />
+                                            <input type="hidden" name="IsEnabled" value="false" />
+                                            <label class="form-check-label fw-bold" for="EmailIsEnabled">
+                                                فعال‌سازی ارسال ایمیل در سامانه
+                                            </label>
+                                            <div class="text-muted small mt-1">با فعال بودن این گزینه، اعلان‌ها و مکاتبات مهم از طریق ایمیل ارسال خواهند شد.</div>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-8">
+                                                <label class="form-label fw-bold">آدرس سرور SMTP (Host)</label>
+                                                <input type="text" name="Host" id="emailHost" class="form-control text-start email-input" dir="ltr" 
+                                                       value="@Model.EmailSettings.Host" placeholder="e.g. smtp.gmail.com" required />
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label fw-bold">پورت سرور (Port)</label>
+                                                <input type="number" name="Port" id="emailPort" class="form-control text-start email-input" dir="ltr" 
+                                                       value="@Model.EmailSettings.Port" placeholder="587" required />
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <div class="form-check">
+                                                    <input class="form-check-input email-input" type="checkbox" id="EnableSsl" name="EnableSsl" value="true" @(Model.EmailSettings.EnableSsl ? "checked" : "") />
+                                                    <input type="hidden" name="EnableSsl" value="false" />
+                                                    <label class="form-check-label" for="EnableSsl">
+                                                        استفاده از پروتکل امن SSL / TLS
+                                                    </label>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">نام کاربری SMTP (UserName)</label>
+                                                <input type="text" name="UserName" id="emailUserName" class="form-control text-start email-input" dir="ltr" 
+                                                       value="@Model.EmailSettings.UserName" placeholder="email@yourdomain.com" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">کلمه عبور SMTP (Password)</label>
+                                                <input type="password" name="Password" id="emailPassword" class="form-control text-start email-input" dir="ltr" 
+                                                       value="@Model.EmailSettings.Password" placeholder="••••••••" />
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">آدرس ایمیل فرستنده (Sender Email)</label>
+                                                <input type="email" name="SenderEmail" id="emailSenderEmail" class="form-control text-start email-input" dir="ltr" 
+                                                       value="@Model.EmailSettings.SenderEmail" placeholder="noreply@cml.local" required />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">نام نمایشی فرستنده (Sender Name)</label>
+                                                <input type="text" name="SenderName" id="emailSenderName" class="form-control" 
+                                                       value="@Model.EmailSettings.SenderName" placeholder="سامانه مدیریت نامه‌ها" />
+                                            </div>
+                                        </div>
+
+                                        <!-- بخش تست ارتباط و تایید سرویس -->
+                                        <div class="card bg-light border p-3 mt-4">
+                                            <h6 class="fw-bold mb-3 text-dark">
+                                                <i class="fa-duotone fa-shield-check text-primary ms-1"></i>مرحله ۱: تست ارتباط و مرحله ۲: تایید سرویس
+                                            </h6>
+                                            
+                                            <div id="emailTestAlert" class="alert d-none py-2 px-3 small mb-3"></div>
+
+                                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                                <button type="button" class="btn btn-outline-primary btn-sm" id="btnTestEmailConnection" onclick="testEmailConnectionAjax()">
+                                                    <span id="spinnerTestEmail" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                    <i class="fa-duotone fa-network-wired ms-1"></i>تست ارتباط
+                                                </button>
+                                                
+                                                <button type="button" class="btn btn-outline-success btn-sm" id="btnSendEmailOtp" onclick="sendEmailOtpAjax()">
+                                                    <span id="spinnerSendEmailOtp" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                    <i class="fa-duotone fa-paper-plane ms-1"></i>ارسال کد تایید ۶ رقمی به ایمیل (@ViewBag.CurrentUserEmail)
+                                                </button>
+                                            </div>
+
+                                            <!-- باکس ورود کد تایید -->
+                                            <div id="emailOtpSection" class="p-3 bg-white rounded border d-none">
+                                                <label class="form-label fw-bold small text-dark">کد تایید ۶ رقمی ارسال شده به ایمیل را وارد نمایید:</label>
+                                                <div class="row g-2 align-items-center">
+                                                    <div class="col-md-4">
+                                                        <input type="text" id="emailInputOtp" class="form-control text-center fw-bold fs-5 text-success" 
+                                                                maxlength="6" placeholder="______" dir="ltr" />
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <button type="button" class="btn btn-success btn-sm w-100" id="btnVerifyEmailCode" onclick="verifyEmailCodeAjax()">
+                                                            <span id="spinnerVerifyEmail" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                            <i class="fa-duotone fa-circle-check ms-1"></i>تایید کد
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-4 text-start">
+                                                        <span class="badge bg-warning text-dark py-2 px-3" id="emailOtpTimerBadge">
+                                                            <i class="fa-duotone fa-stopwatch ms-1"></i>اعتبار: <span id="emailOtpTimer">03:00</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end align-items-center mt-4 pt-3 border-top">
+                                            <button type="submit" class="btn btn-primary px-4" id="btnSaveEmail">
+                                                <i class="fa-duotone fa-floppy-disk ms-1"></i>ذخیره تنظیمات ایمیل
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تب ۵: تنظیمات سامانه پیامکی -->
+                <div class="tab-pane fade @(Model.ActiveTab == "sms" ? "show active" : "")" id="tab-sms" role="tabpanel">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <div class="card border shadow-sm">
+                                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0 text-dark">
+                                        <i class="fa-duotone fa-comments text-danger ms-2"></i>پیکربندی درگاه پیامک (SMS Gateway)
+                                    </h6>
+                                    <div>
+                                        @if (Model.SmsSettings.IsVerified)
+                                        {
+                                            <span class="badge bg-success py-2 px-3" id="smsStatusBadge">
+                                                <i class="fa-duotone fa-badge-check ms-1"></i>تایید شده
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger py-2 px-3" id="smsStatusBadge">
+                                                <i class="fa-duotone fa-circle-xmark ms-1"></i>تایید نشده
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="alert alert-info py-2 px-3 small mb-3">
+                                        <i class="fa-duotone fa-shield-check ms-1"></i>
+                                        <strong>فرآیند اعتبارسنجی:</strong> جهت ذخیره‌سازی درگاه پیامک، ابتدا باید <strong>تست ارتباط</strong> با وب‌سرویس موفقیت‌آمیز باشد و سپس با دریافت کد ۶ رقمی ارسالی به شماره موبایل مدیر، درگاه را تایید نمایید. مهلت کد ۳ دقیقه است.
+                                    </div>
+
+                                    <form asp-action="SaveSmsSettings" method="post" id="smsSettingsForm" onsubmit="return validateSmsFormBeforeSubmit();">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" id="smsIsVerifiedHidden" value="@(Model.SmsSettings.IsVerified ? "true" : "false")" />
+
+                                        <div class="form-check form-switch mb-4 p-3 bg-light rounded border">
+                                            <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" 
+                                                   id="SmsIsEnabled" name="IsEnabled" value="true" @(Model.SmsSettings.IsEnabled ? "checked" : "") />
+                                            <input type="hidden" name="IsEnabled" value="false" />
+                                            <label class="form-check-label fw-bold" for="SmsIsEnabled">
+                                                فعال‌سازی ارسال پیامک در سامانه
+                                            </label>
+                                            <div class="text-muted small mt-1">با فعال بودن این سرویس، پیامک‌های رمز یکبار مصرف و هشدارهای فوری ارسال می‌شوند.</div>
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">سامانه / ارائه‌دهنده وب‌سرویس (Provider)</label>
+                                                <select name="Provider" class="form-select sms-input" id="smsProviderSelect">
+                                                    <option value="RayganSms" selected="@(Model.SmsSettings.Provider == "RayganSms")">رایگان اس‌ام‌اس (RayganSms.com)</option>
+                                                    <option value="SmsIr" selected="@(Model.SmsSettings.Provider == "SmsIr")">سامانه پیامک (sms.ir)</option>
+                                                    <option value="Kavenegar" selected="@(Model.SmsSettings.Provider == "Kavenegar")">کاوه‌نگار (Kavenegar)</option>
+                                                    <option value="FarazSMS" selected="@(Model.SmsSettings.Provider == "FarazSMS")">فراز اس‌ام‌اس (FarazSMS / IPPanel)</option>
+                                                    <option value="Ghasedak" selected="@(Model.SmsSettings.Provider == "Ghasedak")">قاصدک (Ghasedak)</option>
+                                                    <option value="MelliPayamak" selected="@(Model.SmsSettings.Provider == "MelliPayamak")">ملی پیامک (MelliPayamak)</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-md-6">
+                                                <label class="form-label fw-bold">شماره خط اختصاصی ارسال‌کننده</label>
+                                                <input type="text" name="SenderNumber" id="smsSenderNumber" class="form-control text-start sms-input" dir="ltr" 
+                                                       value="@Model.SmsSettings.SenderNumber" placeholder="مثلاً: 3000xxxx یا 1000xxxx" required />
+                                            </div>
+
+                                            <div class="col-md-12">
+                                                <label class="form-label fw-bold">کلید وب‌سرویس / توکن امنیتی (API Key)</label>
+                                                <input type="text" name="ApiKey" id="smsApiKey" class="form-control text-start sms-input" dir="ltr" 
+                                                       value="@Model.SmsSettings.ApiKey" placeholder="API Key یا توکن دریافتی از پنل پیامک" required />
+                                            </div>
+                                        </div>
+
+                                        <!-- بخش تست ارتباط و تایید کد ۶ رقمی پیامک -->
+                                        <div class="card bg-light border p-3 mt-4">
+                                            <h6 class="fw-bold mb-3 text-dark">
+                                                <i class="fa-duotone fa-shield-check text-danger ms-1"></i>مرحله ۱: تست ارتباط و مرحله ۲: تایید سرویس
+                                            </h6>
+                                            
+                                            <div id="smsTestAlert" class="alert d-none py-2 px-3 small mb-3"></div>
+
+                                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                                <button type="button" class="btn btn-outline-danger btn-sm" id="btnTestSmsConnection" onclick="testSmsConnectionAjax()">
+                                                    <span id="spinnerTestSms" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                    <i class="fa-duotone fa-network-wired ms-1"></i>تست ارتباط
+                                                </button>
+                                                
+                                                <button type="button" class="btn btn-outline-success btn-sm" id="btnSendSmsOtp" onclick="sendSmsOtpAjax()">
+                                                    <span id="spinnerSendSmsOtp" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                    <i class="fa-duotone fa-paper-plane ms-1"></i>ارسال کد تایید ۶ رقمی به شماره (@ViewBag.CurrentUserPhone)
+                                                </button>
+                                            </div>
+
+                                            <!-- باکس ورود کد تایید پیامک -->
+                                            <div id="smsOtpSection" class="p-3 bg-white rounded border d-none">
+                                                <label class="form-label fw-bold small text-dark">کد تایید ۶ رقمی ارسال شده به شماره موبایل را وارد نمایید:</label>
+                                                <div class="row g-2 align-items-center">
+                                                    <div class="col-md-4">
+                                                        <input type="text" id="smsInputOtp" class="form-control text-center fw-bold fs-5 text-success" 
+                                                               maxlength="6" placeholder="______" dir="ltr" />
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <button type="button" class="btn btn-success btn-sm w-100" id="btnVerifySmsCode" onclick="verifySmsCodeAjax()">
+                                                            <span id="spinnerVerifySms" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
+                                                            <i class="fa-duotone fa-circle-check ms-1"></i>تایید کد
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-4 text-start">
+                                                        <span class="badge bg-warning text-dark py-2 px-3" id="smsOtpTimerBadge">
+                                                            <i class="fa-duotone fa-stopwatch ms-1"></i>اعتبار: <span id="smsOtpTimer">03:00</span>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex justify-content-end align-items-center mt-4 pt-3 border-top">
+                                            <button type="submit" class="btn btn-danger px-4" id="btnSaveSms">
+                                                <i class="fa-duotone fa-floppy-disk ms-1"></i>ذخیره تنظیمات پیامک
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مدال تعریف نقش جدید -->
+<div class="modal fade" id="createRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="CreateRole" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-duotone fa-plus ms-2"></i>افزودن نقش جدید به سامانه
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">نام نقش</label>
+                        <input type="text" name="roleName" class="form-control" placeholder="مثال: پشتیبان، حسابدار، کارشناس فنی" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">نقش بالادست (سرپرست سازمانی)</label>
+                        <select name="parentRoleId" class="form-select">
+                            <option value="">-- مدیر کل (پیش‌فرض) --</option>
+                            @foreach (var role in Model.Roles)
+                            {
+                                <option value="@role.Id">@role.Name</option>
+                            }
+                        </select>
+                        <div class="form-text small">کاربران دارای این نقش، زیرمجموعه کاربران نقش بالادست محسوب می‌شوند. اگر نقشی انتخاب نشود، به صورت خودکار زیرمجموعه مدیر کل خواهد بود.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-warning fw-bold">ایجاد نقش</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- مدال ویرایش نقش -->
+<div class="modal fade" id="editRoleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="EditRole" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editRoleId" name="id" />
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-duotone fa-pen-to-square ms-2"></i>ویرایش نقش و سلسله‌مراتب
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">نام نقش</label>
+                        <input type="text" id="editRoleName" name="roleName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">نقش بالادست (سرپرست سازمانی)</label>
+                        <select id="editRoleParentSelect" name="parentRoleId" class="form-select">
+                            <option value="">-- مدیر کل (پیش‌فرض) --</option>
+                        </select>
+                        <div class="form-text small">اگر خالی بماند، زیرمجموعه مدیر کل خواهد بود. نقش نمی‌تواند زیرمجموعه خودش یا زیرمجموعه‌های خودش قرار گیرد.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* استایل چارت درختی سازمانی */
+    .org-tree, .org-tree ul {
+        list-style-type: none;
+        padding-right: 25px;
+        position: relative;
+    }
+    .org-tree ul {
+        margin-top: 10px;
+    }
+    .org-tree li {
+        margin: 10px 0;
+        position: relative;
+    }
+    .org-tree li::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        right: -20px;
+        width: 20px;
+        height: 1px;
+        border-top: 2px dashed #0d6efd;
+    }
+    .org-tree li::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -20px;
+        height: 100%;
+        border-right: 2px dashed #0d6efd;
+    }
+    .org-tree > li:last-child::after {
+        height: 20px;
+    }
+    .org-node-card {
+        display: inline-flex;
+        align-items: center;
+        background: #fff;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        transition: all 0.2s ease;
+    }
+    .org-node-card:hover {
+        border-color: #0d6efd;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+        transform: translateY(-2px);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        let emailTimerInterval = null;
+        let smsTimerInterval = null;
+        const initialEmailEnabled = @(Model.EmailSettings.IsEnabled ? "true" : "false");
+        const initialSmsEnabled = @(Model.SmsSettings.IsEnabled ? "true" : "false");
+
+        // وقتی کاربر تغییری در فیلدهای ایمیل داد، تایید ریست می‌شود
+        $('.email-input').on('change input', function () {
+            $('#emailIsVerifiedHidden').val('false');
+            $('#emailStatusBadge')
+                .removeClass('bg-success')
+                .addClass('bg-danger')
+                .html('<i class="fa-duotone fa-circle-xmark ms-1"></i>تغییر اعمال شد (نیازمند تایید مجدد)');
+        });
+
+        $('#EmailIsEnabled').on('change', function () {
+            if ($(this).is(':checked') && !initialEmailEnabled) {
+                $('#emailIsVerifiedHidden').val('false');
+                $('#emailStatusBadge')
+                    .removeClass('bg-success')
+                    .addClass('bg-danger')
+                    .html('<i class="fa-duotone fa-circle-xmark ms-1"></i>فعال‌سازی مجدد (نیازمند تایید)');
+            }
+        });
+
+        // وقتی کاربر تغییری در فیلدهای پیامک داد، تایید ریست می‌شود
+        $('.sms-input').on('change input', function () {
+            $('#smsIsVerifiedHidden').val('false');
+            $('#smsStatusBadge')
+                .removeClass('bg-success')
+                .addClass('bg-danger')
+                .html('<i class="fa-duotone fa-circle-xmark ms-1"></i>تغییر اعمال شد (نیازمند تایید مجدد)');
+        });
+
+        $('#SmsIsEnabled').on('change', function () {
+            if ($(this).is(':checked') && !initialSmsEnabled) {
+                $('#smsIsVerifiedHidden').val('false');
+                $('#smsStatusBadge')
+                    .removeClass('bg-success')
+                    .addClass('bg-danger')
+                    .html('<i class="fa-duotone fa-circle-xmark ms-1"></i>فعال‌سازی مجدد (نیازمند تایید)');
+            }
+        });
+
+        function validateEmailFormBeforeSubmit() {
+            const isEnabled = $('#EmailIsEnabled').is(':checked');
+            if (!isEnabled) {
+                return true; // غیرفعال‌سازی سرویس نیاز به کد تایید ندارد
+            }
+            const isVerified = $('#emailIsVerifiedHidden').val() === 'true';
+            if (!isVerified) {
+                alert('خطا: سرویس ایمیل هنوز تایید نشده است یا تنظیمات آن تغییر کرده است.\n\nبرای فعال‌سازی و ذخیره، ابتدا باید تست ارتباط را انجام داده و با کد تایید ۶ رقمی، سرویس را تایید نمایید.');
+                return false;
+            }
+            return true;
+        }
+
+        function validateSmsFormBeforeSubmit() {
+            const isEnabled = $('#SmsIsEnabled').is(':checked');
+            if (!isEnabled) {
+                return true; // غیرفعال‌سازی سرویس نیاز به کد تایید ندارد
+            }
+            const isVerified = $('#smsIsVerifiedHidden').val() === 'true';
+            if (!isVerified) {
+                alert('خطا: درگاه پیامک هنوز تایید نشده است یا تنظیمات آن تغییر کرده است.\n\nبرای فعال‌سازی و ذخیره، ابتدا باید تست ارتباط را انجام داده و با کد تایید ۶ رقمی، درگاه را تایید نمایید.');
+                return false;
+            }
+            return true;
+        }
+
+        // --- توابع اعتبارسنجی ایمیل ---
+
+        function testEmailConnectionAjax() {
+            const host = $('#emailHost').val();
+            const port = $('#emailPort').val();
+            const sender = $('#emailSenderEmail').val();
+
+            if (!host || !port || !sender) {
+                alert('لطفاً ابتدا آدرس هاست، پورت و ایمیل فرستنده را تکمیل فرمایید.');
+                return;
+            }
+
+            const alertBox = $('#emailTestAlert');
+            const spinner = $('#spinnerTestEmail');
+            const btn = $('#btnTestEmailConnection');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("TestEmailConnection", "Settings")',
+                type: 'POST',
+                data: {
+                    Host: host,
+                    Port: port,
+                    EnableSsl: $('#EnableSsl').is(':checked'),
+                    UserName: $('#emailUserName').val(),
+                    Password: $('#emailPassword').val(),
+                    SenderEmail: sender,
+                    SenderName: $('#emailSenderName').val(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-circle-check ms-1"></i>' + res.message);
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در برقراری ارتباط با سرور.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        function sendEmailOtpAjax() {
+            const host = $('#emailHost').val();
+            const port = $('#emailPort').val();
+            const sender = $('#emailSenderEmail').val();
+
+            if (!host || !port || !sender) {
+                alert('لطفاً فیلدهای سرور SMTP و ایمیل فرستنده را تکمیل فرمایید.');
+                return;
+            }
+
+            const alertBox = $('#emailTestAlert');
+            const spinner = $('#spinnerSendEmailOtp');
+            const btn = $('#btnSendEmailOtp');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("SendEmailVerificationCode", "Settings")',
+                type: 'POST',
+                data: {
+                    Host: host,
+                    Port: port,
+                    EnableSsl: $('#EnableSsl').is(':checked'),
+                    UserName: $('#emailUserName').val(),
+                    Password: $('#emailPassword').val(),
+                    SenderEmail: sender,
+                    SenderName: $('#emailSenderName').val(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-envelope-circle-check ms-1"></i>' + res.message);
+                        $('#emailOtpSection').removeClass('d-none');
+                        startEmailTimer(180); // 3 minutes
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در ارسال کد تایید.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        function startEmailTimer(durationSeconds) {
+            clearInterval(emailTimerInterval);
+            let timer = durationSeconds;
+            const display = $('#emailOtpTimer');
+            const btnVerify = $('#btnVerifyEmailCode');
+            btnVerify.prop('disabled', false);
+
+            emailTimerInterval = setInterval(function () {
+                const minutes = parseInt(timer / 60, 10);
+                const seconds = parseInt(timer % 60, 10);
+
+                const mStr = minutes < 10 ? "0" + minutes : minutes;
+                const sStr = seconds < 10 ? "0" + seconds : seconds;
+                display.text(mStr + ":" + sStr);
+
+                if (--timer < 0) {
+                    clearInterval(emailTimerInterval);
+                    display.text("منقضی شد");
+                    btnVerify.prop('disabled', true);
+                    alert('مهلت ۳ دقیقه‌ای کد تایید ایمیل به پایان رسید. لطفاً مجدداً دکمه «ارسال کد تایید» را بزنید.');
+                }
+            }, 1000);
+        }
+
+        function verifyEmailCodeAjax() {
+            const code = $('#emailInputOtp').val();
+            if (!code || code.length !== 6) {
+                alert('لطفاً کد تایید ۶ رقمی را به طور کامل وارد نمایید.');
+                return;
+            }
+
+            const alertBox = $('#emailTestAlert');
+            const spinner = $('#spinnerVerifyEmail');
+            const btn = $('#btnVerifyEmailCode');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("VerifyEmailCode", "Settings")',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                data: JSON.stringify({ Code: code }),
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        clearInterval(emailTimerInterval);
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-badge-check ms-1"></i>' + res.message);
+                        $('#emailIsVerifiedHidden').val('true');
+                        $('#emailStatusBadge')
+                            .removeClass('bg-danger')
+                            .addClass('bg-success')
+                            .html('<i class="fa-duotone fa-badge-check ms-1"></i>تایید شده');
+                        $('#emailOtpSection').addClass('d-none');
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در تایید کد.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        // --- توابع اعتبارسنجی پیامک ---
+
+        function testSmsConnectionAjax() {
+            const provider = $('#smsProviderSelect').val();
+            const sender = $('#smsSenderNumber').val();
+            const apiKey = $('#smsApiKey').val();
+
+            if (!apiKey || !sender) {
+                alert('لطفاً شماره خط اختصاصی و کلید وب‌سرویس را وارد فرمایید.');
+                return;
+            }
+
+            const alertBox = $('#smsTestAlert');
+            const spinner = $('#spinnerTestSms');
+            const btn = $('#btnTestSmsConnection');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("TestSmsConnection", "Settings")',
+                type: 'POST',
+                data: {
+                    Provider: provider,
+                    SenderNumber: sender,
+                    ApiKey: apiKey,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-circle-check ms-1"></i>' + res.message);
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در برقراری ارتباط با وب‌سرویس.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        function sendSmsOtpAjax() {
+            const provider = $('#smsProviderSelect').val();
+            const sender = $('#smsSenderNumber').val();
+            const apiKey = $('#smsApiKey').val();
+
+            if (!apiKey || !sender) {
+                alert('لطفاً شماره خط اختصاصی و کلید وب‌سرویس را تکمیل فرمایید.');
+                return;
+            }
+
+            const alertBox = $('#smsTestAlert');
+            const spinner = $('#spinnerSendSmsOtp');
+            const btn = $('#btnSendSmsOtp');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("SendSmsVerificationCode", "Settings")',
+                type: 'POST',
+                data: {
+                    Provider: provider,
+                    SenderNumber: sender,
+                    ApiKey: apiKey,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-comments ms-1"></i>' + res.message);
+                        $('#smsOtpSection').removeClass('d-none');
+                        startSmsTimer(180); // 3 minutes
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در ارسال پیامک کد تایید.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        function startSmsTimer(durationSeconds) {
+            clearInterval(smsTimerInterval);
+            let timer = durationSeconds;
+            const display = $('#smsOtpTimer');
+            const btnVerify = $('#btnVerifySmsCode');
+            btnVerify.prop('disabled', false);
+
+            smsTimerInterval = setInterval(function () {
+                const minutes = parseInt(timer / 60, 10);
+                const seconds = parseInt(timer % 60, 10);
+
+                const mStr = minutes < 10 ? "0" + minutes : minutes;
+                const sStr = seconds < 10 ? "0" + seconds : seconds;
+                display.text(mStr + ":" + sStr);
+
+                if (--timer < 0) {
+                    clearInterval(smsTimerInterval);
+                    display.text("منقضی شد");
+                    btnVerify.prop('disabled', true);
+                    alert('مهلت ۳ دقیقه‌ای کد تایید پیامک به پایان رسید. لطفاً مجدداً دکمه «ارسال کد تایید» را بزنید.');
+                }
+            }, 1000);
+        }
+
+        function verifySmsCodeAjax() {
+            const code = $('#smsInputOtp').val();
+            if (!code || code.length !== 6) {
+                alert('لطفاً کد تایید ۶ رقمی را به طور کامل وارد نمایید.');
+                return;
+            }
+
+            const alertBox = $('#smsTestAlert');
+            const spinner = $('#spinnerVerifySms');
+            const btn = $('#btnVerifySmsCode');
+
+            alertBox.addClass('d-none').removeClass('alert-success alert-danger');
+            spinner.removeClass('d-none');
+            btn.prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("VerifySmsCode", "Settings")',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                data: JSON.stringify({ Code: code }),
+                success: function (res) {
+                    alertBox.removeClass('d-none');
+                    if (res.success) {
+                        clearInterval(smsTimerInterval);
+                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-badge-check ms-1"></i>' + res.message);
+                        $('#smsIsVerifiedHidden').val('true');
+                        $('#smsStatusBadge')
+                            .removeClass('bg-danger')
+                            .addClass('bg-success')
+                            .html('<i class="fa-duotone fa-badge-check ms-1"></i>تایید شده');
+                        $('#smsOtpSection').addClass('d-none');
+                    } else {
+                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                    }
+                },
+                error: function () {
+                    alertBox.removeClass('d-none').addClass('alert-danger').text('خطا در تایید کد پیامک.');
+                },
+                complete: function () {
+                    spinner.addClass('d-none');
+                    btn.prop('disabled', false);
+                }
+            });
+        }
+
+        function openEditRoleModal(id, name, parentRoleId) {
+            $('#editRoleId').val(id);
+            $('#editRoleName').val(name);
+            const select = $('#editRoleParentSelect');
+            select.empty().append('<option value="">در حال بارگذاری لیست نقش‌ها...</option>');
+
+            $.ajax({
+                url: '@Url.Action("GetPotentialParentRoles", "Settings")',
+                type: 'GET',
+                data: { roleId: id },
+                success: function (data) {
+                    select.empty().append('<option value="">-- مدیر کل (پیش‌فرض) --</option>');
+                    data.forEach(function (r) {
+                        const isSelected = (r.id === parentRoleId) ? 'selected' : '';
+                        select.append(`<option value="${r.id}" ${isSelected}>${r.name}</option>`);
+                    });
+                },
+                error: function () {
+                    select.empty().append('<option value="">-- مدیر کل (پیش‌فرض) --</option>');
+                }
+            });
+
+            const modal = new bootstrap.Modal(document.getElementById('editRoleModal'));
+            modal.show();
+        }
+
+        $(document).ready(function () {
+            initDynamicTablePagination('#usersHierarchyTable');
+            $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+                if ($(e.target).data('bs-target') === '#tab-users') {
+                    initDynamicTablePagination('#usersHierarchyTable');
+                }
+            });
+        });
+    </script>
+}

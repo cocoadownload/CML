@@ -130,20 +130,96 @@
                                 <span asp-validation-for="NationalCode" class="text-danger"></span>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label asp-for="Email" class="form-label fw-bold">ایمیل</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label asp-for="Email" class="form-label fw-bold mb-0">ایمیل</label>
+                                    @if (Model.EmailConfirmed)
+                                    {
+                                        <span id="emailStatusBadge" class="badge bg-success-subtle text-success border border-success">
+                                            <i class="fa-solid fa-circle-check me-1"></i>تایید شده
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span id="emailStatusBadge" class="badge bg-danger-subtle text-danger border border-danger">
+                                            <i class="fa-solid fa-circle-xmark me-1"></i>تایید نشده
+                                        </span>
+                                    }
+                                </div>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fa-solid fa-envelope"></i></span>
-                                    <input asp-for="Email" type="email" class="form-control" />
+                                    <input asp-for="Email" type="email" id="profileEmailInput" class="form-control" />
                                 </div>
                                 <span asp-validation-for="Email" class="text-danger"></span>
+
+                                @if (!Model.EmailConfirmed)
+                                {
+                                    <div id="emailVerifyWrapper" class="mt-2">
+                                        <button type="button" class="btn btn-outline-primary btn-sm w-100" id="btnSendEmailOtp" onclick="sendProfileEmailOtpAjax()">
+                                            <span id="spinnerSendEmail" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                                            <i class="fa-solid fa-paper-plane me-1"></i>ارسال کد تایید ایمیل
+                                        </button>
+                                        <div id="emailOtpBox" class="p-2 border rounded bg-white mt-2 d-none">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-muted fw-bold">کد ۶ رقمی ارسال‌شده:</small>
+                                                <span class="badge bg-warning text-dark" id="emailTimerDisplay">03:00</span>
+                                            </div>
+                                            <div class="input-group input-group-sm mb-1">
+                                                <input type="text" id="emailOtpInput" maxlength="6" class="form-control text-center fw-bold fs-6" placeholder="______" dir="ltr" />
+                                                <button type="button" class="btn btn-success" id="btnVerifyEmail" onclick="verifyProfileEmailOtpAjax()">
+                                                    <span id="spinnerVerifyEmail" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                                                    تایید
+                                                </button>
+                                            </div>
+                                            <div id="emailAlertMsg" class="small d-none mt-1"></div>
+                                        </div>
+                                    </div>
+                                }
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label asp-for="PhoneNumber" class="form-label fw-bold">شماره تماس</label>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label asp-for="PhoneNumber" class="form-label fw-bold mb-0">شماره تماس</label>
+                                    @if (Model.PhoneNumberConfirmed)
+                                    {
+                                        <span id="phoneStatusBadge" class="badge bg-success-subtle text-success border border-success">
+                                            <i class="fa-solid fa-circle-check me-1"></i>تایید شده
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span id="phoneStatusBadge" class="badge bg-danger-subtle text-danger border border-danger">
+                                            <i class="fa-solid fa-circle-xmark me-1"></i>تایید نشده
+                                        </span>
+                                    }
+                                </div>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
-                                    <input asp-for="PhoneNumber" maxlength="11" class="form-control" />
+                                    <input asp-for="PhoneNumber" maxlength="11" id="profilePhoneInput" class="form-control" />
                                 </div>
                                 <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+
+                                @if (!Model.PhoneNumberConfirmed)
+                                {
+                                    <div id="phoneVerifyWrapper" class="mt-2">
+                                        <button type="button" class="btn btn-outline-success btn-sm w-100" id="btnSendPhoneOtp" onclick="sendProfilePhoneOtpAjax()">
+                                            <span id="spinnerSendPhone" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                                            <i class="fa-solid fa-paper-plane me-1"></i>ارسال کد تایید پیامکی
+                                        </button>
+                                        <div id="phoneOtpBox" class="p-2 border rounded bg-white mt-2 d-none">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-muted fw-bold">کد ۶ رقمی ارسال‌شده:</small>
+                                                <span class="badge bg-warning text-dark" id="phoneTimerDisplay">03:00</span>
+                                            </div>
+                                            <div class="input-group input-group-sm mb-1">
+                                                <input type="text" id="phoneOtpInput" maxlength="6" class="form-control text-center fw-bold fs-6" placeholder="______" dir="ltr" />
+                                                <button type="button" class="btn btn-success" id="btnVerifyPhone" onclick="verifyProfilePhoneOtpAjax()">
+                                                    <span id="spinnerVerifyPhone" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                                                    تایید
+                                                </button>
+                                            </div>
+                                            <div id="phoneAlertMsg" class="small d-none mt-1"></div>
+                                        </div>
+                                    </div>
+                                }
                             </div>
                         </div>
 
@@ -230,6 +306,207 @@
                 icon.classList.remove("fa-eye-slash");
                 icon.classList.add("fa-eye");
             }
+        }
+
+        let pEmailTimer = null;
+        let pPhoneTimer = null;
+
+        function startProfileTimer(type, seconds) {
+            const display = document.getElementById(type + 'TimerDisplay');
+            const btnVerify = document.getElementById('btnVerify' + (type === 'email' ? 'Email' : 'Phone'));
+            let remaining = seconds;
+            if (btnVerify) btnVerify.disabled = false;
+
+            if (type === 'email' && pEmailTimer) clearInterval(pEmailTimer);
+            if (type === 'phone' && pPhoneTimer) clearInterval(pPhoneTimer);
+
+            const interval = setInterval(function () {
+                const m = Math.floor(remaining / 60);
+                const s = remaining % 60;
+                display.innerText = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+                if (--remaining < 0) {
+                    clearInterval(interval);
+                    display.innerText = 'منقضی شد';
+                    if (btnVerify) btnVerify.disabled = true;
+                }
+            }, 1000);
+
+            if (type === 'email') pEmailTimer = interval;
+            else pPhoneTimer = interval;
+        }
+
+        function sendProfileEmailOtpAjax() {
+            const btn = document.getElementById('btnSendEmailOtp');
+            const spinner = document.getElementById('spinnerSendEmail');
+            const box = document.getElementById('emailOtpBox');
+            const alertMsg = document.getElementById('emailAlertMsg');
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            alertMsg.className = 'small d-none mt-1';
+
+            $.ajax({
+                url: '@Url.Action("SendEmailOtp", "Profile")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        box.classList.remove('d-none');
+                        startProfileTimer('email', 180);
+                        alertMsg.className = 'small text-success mt-1';
+                        alertMsg.innerText = res.message;
+                    } else {
+                        alertMsg.className = 'small text-danger mt-1';
+                        alertMsg.innerText = res.message;
+                    }
+                },
+                error: function () {
+                    alertMsg.className = 'small text-danger mt-1';
+                    alertMsg.innerText = 'خطا در ارتباط با سرور.';
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                }
+            });
+        }
+
+        function verifyProfileEmailOtpAjax() {
+            const code = document.getElementById('emailOtpInput').value.trim();
+            const alertMsg = document.getElementById('emailAlertMsg');
+            const btn = document.getElementById('btnVerifyEmail');
+            const spinner = document.getElementById('spinnerVerifyEmail');
+
+            if (!code || code.length !== 6) {
+                alertMsg.className = 'small text-danger mt-1';
+                alertMsg.innerText = 'لطفاً کد ۶ رقمی را وارد نمایید.';
+                return;
+            }
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            $.ajax({
+                url: '@Url.Action("VerifyEmailOtp", "Profile")',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                data: JSON.stringify({ Code: code }),
+                success: function (res) {
+                    if (res.success) {
+                        if (pEmailTimer) clearInterval(pEmailTimer);
+                        const badge = document.getElementById('emailStatusBadge');
+                        if (badge) {
+                            badge.className = 'badge bg-success-subtle text-success border border-success';
+                            badge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>تایید شده';
+                        }
+                        const wrapper = document.getElementById('emailVerifyWrapper');
+                        if (wrapper) wrapper.innerHTML = '<div class="alert alert-success py-1 px-2 small mt-2 mb-0"><i class="fa-solid fa-check me-1"></i>ایمیل با موفقیت تایید شد.</div>';
+                    } else {
+                        alertMsg.className = 'small text-danger mt-1';
+                        alertMsg.innerText = res.message;
+                    }
+                },
+                error: function () {
+                    alertMsg.className = 'small text-danger mt-1';
+                    alertMsg.innerText = 'خطا در تایید کد.';
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                }
+            });
+        }
+
+        function sendProfilePhoneOtpAjax() {
+            const btn = document.getElementById('btnSendPhoneOtp');
+            const spinner = document.getElementById('spinnerSendPhone');
+            const box = document.getElementById('phoneOtpBox');
+            const alertMsg = document.getElementById('phoneAlertMsg');
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+            alertMsg.className = 'small d-none mt-1';
+
+            $.ajax({
+                url: '@Url.Action("SendPhoneOtp", "Profile")',
+                type: 'POST',
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                success: function (res) {
+                    if (res.success) {
+                        box.classList.remove('d-none');
+                        startProfileTimer('phone', 180);
+                        alertMsg.className = 'small text-success mt-1';
+                        alertMsg.innerText = res.message;
+                    } else {
+                        alertMsg.className = 'small text-danger mt-1';
+                        alertMsg.innerText = res.message;
+                    }
+                },
+                error: function () {
+                    alertMsg.className = 'small text-danger mt-1';
+                    alertMsg.innerText = 'خطا در ارتباط با سرور.';
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                }
+            });
+        }
+
+        function verifyProfilePhoneOtpAjax() {
+            const code = document.getElementById('phoneOtpInput').value.trim();
+            const alertMsg = document.getElementById('phoneAlertMsg');
+            const btn = document.getElementById('btnVerifyPhone');
+            const spinner = document.getElementById('spinnerVerifyPhone');
+
+            if (!code || code.length !== 6) {
+                alertMsg.className = 'small text-danger mt-1';
+                alertMsg.innerText = 'لطفاً کد ۶ رقمی را وارد نمایید.';
+                return;
+            }
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            $.ajax({
+                url: '@Url.Action("VerifyPhoneOtp", "Profile")',
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').first().val()
+                },
+                data: JSON.stringify({ Code: code }),
+                success: function (res) {
+                    if (res.success) {
+                        if (pPhoneTimer) clearInterval(pPhoneTimer);
+                        const badge = document.getElementById('phoneStatusBadge');
+                        if (badge) {
+                            badge.className = 'badge bg-success-subtle text-success border border-success';
+                            badge.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>تایید شده';
+                        }
+                        const wrapper = document.getElementById('phoneVerifyWrapper');
+                        if (wrapper) wrapper.innerHTML = '<div class="alert alert-success py-1 px-2 small mt-2 mb-0"><i class="fa-solid fa-check me-1"></i>شماره تماس با موفقیت تایید شد.</div>';
+                    } else {
+                        alertMsg.className = 'small text-danger mt-1';
+                        alertMsg.innerText = res.message;
+                    }
+                },
+                error: function () {
+                    alertMsg.className = 'small text-danger mt-1';
+                    alertMsg.innerText = 'خطا در تایید کد.';
+                },
+                complete: function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                }
+            });
         }
     </script>
 }

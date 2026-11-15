@@ -14,6 +14,8 @@ namespace CML.ViewModels
         public string? ProfilePicture { get; set; }
         public string RoleName { get; set; } = "کاربر";
         public bool IsActive { get; set; } = true;
+        public bool IsCurrentLoggedInUser { get; set; } = false;
+        public bool IsAdminUser { get; set; } = false;
     }
 
     public class UserEditVM
@@ -46,6 +48,18 @@ namespace CML.ViewModels
 
         public bool IsActive { get; set; } = true;
 
+        public bool IsCurrentLoggedInUser { get; set; } = false;
+
+        public bool IsAdminUser { get; set; } = false;
+
+        public bool CanEditRole { get; set; } = true;
+
+        [Display(Name = "ایمیل تایید شده است")]
+        public bool EmailConfirmed { get; set; } = false;
+
+        [Display(Name = "شماره تماس تایید شده است")]
+        public bool PhoneNumberConfirmed { get; set; } = false;
+
         [RegularExpression(@".{6,}", ErrorMessage = "رمز عبور جدید باید حداقل ۶ کاراکتر باشد")]
         public string? NewPassword { get; set; }
     }
@@ -58,5 +72,8 @@ namespace CML.ViewModels
         public string Name { get; set; } = string.Empty;
 
         public int UsersCount { get; set; }
+
+        public string? ParentRoleId { get; set; }
+        public string? ParentRoleName { get; set; }
     }
 }

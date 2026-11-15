@@ -1,0 +1,58 @@
+@model CML.ViewModels.RoleHierarchyNodeVM
+
+<li>
+    <div class="org-node-card">
+        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center me-2" style="width: 38px; height: 38px; font-size: 16px;">
+            <i class="fa-solid fa-sitemap"></i>
+        </div>
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="fw-bold text-dark" style="font-size: 15px;">نقش: @Model.RoleName</span>
+                @if (!string.IsNullOrEmpty(Model.ParentRoleName) && Model.RoleName != "مدیر کل")
+                {
+                    <span class="badge bg-light text-secondary border" style="font-size: 11px;">
+                        <i class="fa-solid fa-arrow-turn-down-left me-1"></i>زیرمجموعه: @Model.ParentRoleName
+                    </span>
+                }
+            </div>
+
+            <div class="mt-2">
+                @if (Model.Users != null && Model.Users.Any())
+                {
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="small text-muted">اعضا (@Model.Users.Count):</span>
+                        @foreach (var user in Model.Users)
+                        {
+                            <span class="badge bg-white text-dark border d-inline-flex align-items-center gap-1 py-1 px-2" style="font-size: 12px;">
+                                @if (!string.IsNullOrEmpty(user.ProfilePicture))
+                                {
+                                    <img src="@user.ProfilePicture" alt="@user.FullName" class="rounded-circle" style="width: 20px; height: 20px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-user-circle text-primary"></i>
+                                }
+                                <span>@user.FullName</span>
+                                <span class="text-muted" style="font-size: 10px;">(@user.UserName)</span>
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <span class="small text-muted fst-italic">بدون کاربر عضو</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Children != null && Model.Children.Any())
+    {
+        <ul>
+            @foreach (var child in Model.Children)
+            {
+                @await Html.PartialAsync("_OrgTreeNode", child)
+            }
+        </ul>
+    }
+</li>

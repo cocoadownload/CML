@@ -1,62 +1,77 @@
-﻿function updateDateTime() {
+function updateDateTime() {
     const now = new Date();
     let options = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' };
     document.querySelector('#datetime').textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
 }
 
 setInterval(updateDateTime, 1000);
+let dtAttachIndex = -1;
+let dtDescIndex = -1;
+let dtRespIndex = -1;
+
 $(document).ready(function () {
-    //$('#myTable thead th').attr('width', '10%');
-    //$('#myTable tbody td').attr('width', '10%');
-    //$('#myTable tfoot th').attr('width', '10%');
+    if ($.fn.dataTable) {
+        $.fn.dataTable.ext.errMode = 'console';
+    }
+
+    let $table = $('#myTable');
+    if (!$table.length) return;
+
+    let hiddenCols = [];
+    let dtControlIndex = -1;
+    let typeColumnIndex = 1;
+
+    $table.find('thead th').each(function (index) {
+        let text = $(this).text().trim();
+        if ($(this).find('#selectAllCheckbox').length > 0) {
+            // Checkbox column, not dt-control
+        } else if (text === '' && dtControlIndex === -1) {
+            dtControlIndex = index;
+        } else if (text === 'نوع سند') {
+            typeColumnIndex = index;
+        } else if (text === 'فایل پیوست') {
+            hiddenCols.push(index);
+            dtAttachIndex = index;
+        } else if (text === 'توضیحات') {
+            hiddenCols.push(index);
+            dtDescIndex = index;
+        } else if (text === 'پاسخ') {
+            hiddenCols.push(index);
+            dtRespIndex = index;
+        }
+    });
+
+    let columnDefs = [];
+    if (hiddenCols.length > 0) {
+        columnDefs.push({
+            targets: hiddenCols,
+            visible: false,
+            searchable: false
+        });
+    }
+    if (dtControlIndex !== -1) {
+        columnDefs.push({
+            targets: dtControlIndex,
+            className: 'dt-control',
+            orderable: false
+        });
+    }
 
     let table = new DataTable('#myTable', {
         searching: false,
-        ordering:false,
+        ordering: false,
         paging: false,
         info: false,
-        columnDefs: [
-            {
-                targets: [8, 11, 12],
-                visible: false,
-                searchable: false
-            }
-        ],
-        columns: [
-            {
-                className: 'dt-control',
-                orderable: false,
-                data: null,
-                defaultContent: ''
-            },
-            { data: 'TypeLetter' },
-            { data: 'CreaterLetter' },
-            { data: 'Send' },
-            { data: 'Receive' },
-            { data: 'Letter_Title' },
-            { data: 'Letter_Num' },
-            { data: 'Persian_Date', name: 'Persian_Date' },
-            { data: 'Attach_Name' },
-            { data: 'Refrence' },
-            { data: 'UserName' },
-            { data: 'Description' },
-            { data: 'Desc_Assign' },
-            { data: 'del_edit' },
-        ],
-        rowId: 'Letter_Id',
-        paging: false,
+        columnDefs: columnDefs,
         autoWidth: false,
         fixedHeader: {
             header: true,
-            footer: true
+            footer: false
         },
         scrollX: '100%',
         scrollCollapse: false,
-        scrollY: '72vh',
-        //  order: [[6, 'desc']]
+        scrollY: '72vh'
     });
-    //$('.dt-search label').text('جستجو');
-    //$('.dt-length label').text('تعداد هر صفحه');
 
     table.on('requestChild', function (e, row) {
         row.child(format(row.data())).show();
@@ -76,8 +91,7 @@ $(document).ready(function () {
     $('#typeFilter').on('change', function () {
         var typeFilter = $(this).val();
         $('tbody tr').each(function () {
-
-            var typeColumn = $(this).find('td:eq(1)').text();
+            var typeColumn = $(this).find('td:eq(' + typeColumnIndex + ')').text();
             if (typeFilter === '' || typeColumn.includes(typeFilter)) {
                 $(this).show();
             } else {
@@ -88,6 +102,20 @@ $(document).ready(function () {
 
 });
 function format(d) {
+    let desc = '';
+    let attach = '';
+    let descAssign = '';
+
+    if (Array.isArray(d)) {
+        if (dtDescIndex !== -1 && d[dtDescIndex]) desc = d[dtDescIndex];
+        if (dtAttachIndex !== -1 && d[dtAttachIndex]) attach = d[dtAttachIndex];
+        if (dtRespIndex !== -1 && d[dtRespIndex]) descAssign = d[dtRespIndex];
+    } else if (d) {
+        desc = d.Description || '';
+        attach = d.Attach_Name || '';
+        descAssign = d.Desc_Assign || '';
+    }
+
     return (
         '<div class="me-4 ms-4 mt-2 mb-2">' +
         '<div class="content_file">' +
@@ -97,11 +125,11 @@ function format(d) {
         '<div class="col-md-9">' +
         '<h6 class="title">توضیحات سند:</h6>' +
         '<p>' +
-        d.Description +
+        desc +
         '</p>' +
         '</div>' +
         '<div class="col-md-3">' +
-        d.Attach_Name +
+        attach +
         '</div>' +
         '</div>' +
         '</fieldset>' +
@@ -110,7 +138,7 @@ function format(d) {
         '<fieldset class="fieldset_comment">' +
         '<legend>پاسخ ها</legend>' +
         '<div class="content">' +
-        d.Desc_Assign +
+        descAssign +
         '</div>' +
         '</fieldset>' +
         '</div>' +

@@ -1,4 +1,4 @@
-﻿using CML.Models;
+using CML.Models;
 using CML.Services;
 using CML.ViewModels;
 using Microsoft.AspNetCore.Identity;
@@ -44,8 +44,22 @@ namespace CML.Controllers
             if (ModelState.IsValid)
             {
                 var existUser = await _userManager.FindByNameAsync(loginVM.Username);
-                if (existUser != null && !existUser.IsDeleted)
+                if (existUser != null)
                 {
+                    var isAdmin = string.Equals(existUser.UserName, "admin", StringComparison.OrdinalIgnoreCase);
+                    if (isAdmin && (!existUser.IsActive || existUser.IsDeleted))
+                    {
+                        existUser.IsActive = true;
+                        existUser.IsDeleted = false;
+                        await _userManager.UpdateAsync(existUser);
+                    }
+
+                    if (existUser.IsDeleted)
+                    {
+                        ModelState.AddModelError("Username", "حساب کاربری موجود نیست");
+                        return View("Index", loginVM);
+                    }
+
                     if (!existUser.IsActive)
                     {
                         ModelState.AddModelError("Username", "حساب کاربری شما غیرفعال شده است. لطفاً با مدیر سیستم تماس بگیرید.");
@@ -103,7 +117,21 @@ namespace CML.Controllers
             }
 
             var user = await _userManager.FindByNameAsync(model.Username);
-            if (user == null || user.IsDeleted || !string.Equals(user.NationalCode, model.NationalCode, StringComparison.OrdinalIgnoreCase))
+            if (user == null)
+            {
+                ModelState.AddModelError("", "کاربری با این مشخصات (نام کاربری و کد ملی) یافت نشد.");
+                return View(model);
+            }
+
+            var isAdmin = string.Equals(user.UserName, "admin", StringComparison.OrdinalIgnoreCase);
+            if (isAdmin && (!user.IsActive || user.IsDeleted))
+            {
+                user.IsActive = true;
+                user.IsDeleted = false;
+                await _userManager.UpdateAsync(user);
+            }
+
+            if (user.IsDeleted || !string.Equals(user.NationalCode, model.NationalCode, StringComparison.OrdinalIgnoreCase))
             {
                 ModelState.AddModelError("", "کاربری با این مشخصات (نام کاربری و کد ملی) یافت نشد.");
                 return View(model);
@@ -129,8 +157,14 @@ namespace CML.Controllers
                     return View(model);
                 }
 
+                if (!user.EmailConfirmed)
+                {
+                    ModelState.AddModelError("", "آدرس ایمیل این حساب کاربری تایید نشده است. برای استفاده از امکان بازیابی رمز از طریق ایمیل، باید ابتدا ایمیل حساب خود را تایید نمایید یا از مدیر سیستم بخواهید آن را تایید کند.");
+                    return View(model);
+                }
+
                 var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
-                _memoryCache.Set($"pwd_reset_code_{user.Id}", code, TimeSpan.FromMinutes(10));
+                _memoryCache.Set($"pwd_reset_code_{user.Id}", code, TimeSpan.FromMinutes(3));
 
                 var emailBody = $@"
                     <div dir='rtl' style='font-family: Tahoma, Arial, sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;'>
@@ -138,7 +172,7 @@ namespace CML.Controllers
                         <p>سلام {user.FirstName} {user.LastName} عزیز،</p>
                         <p>کد یک‌بار مصرف شما جهت بازیابی رمز عبور:</p>
                         <div style='font-size: 26px; font-weight: bold; letter-spacing: 5px; color: #ff9b24; padding: 10px 0;'>{code}</div>
-                        <p style='color: #777; font-size: 13px;'>این کد به مدت ۱۰ دقیقه معتبر می‌باشد. اگر شما این درخواست را نداده‌اید، این پیام را نادیده بگیرید.</p>
+                        <p style='color: #777; font-size: 13px;'>این کد به مدت ۳ دقیقه معتبر می‌باشد. اگر شما این درخواست را نداده‌اید، این پیام را نادیده بگیرید.</p>
                     </div>";
 
                 var sent = await _emailService.SendEmailAsync(user.Email, "بازیابی رمز عبور سامانه CML", emailBody);
@@ -164,10 +198,16 @@ namespace CML.Controllers
                     return View(model);
                 }
 
-                var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
-                _memoryCache.Set($"pwd_reset_code_{user.Id}", code, TimeSpan.FromMinutes(10));
+                if (!user.PhoneNumberConfirmed)
+                {
+                    ModelState.AddModelError("", "شماره تماس این حساب کاربری تایید نشده است. برای استفاده از امکان بازیابی رمز از طریق پیامک، باید ابتدا شماره همراه خود را تایید نمایید یا از مدیر سیستم بخواهید آن را تایید کند.");
+                    return View(model);
+                }
 
-                var smsMessage = $"کد بازیابی رمز عبور سامانه CML:\n{code}\nاعتبار: ۱۰ دقیقه";
+                var code = RandomNumberGenerator.GetInt32(100000, 999999).ToString();
+                _memoryCache.Set($"pwd_reset_code_{user.Id}", code, TimeSpan.FromMinutes(3));
+
+                var smsMessage = $"کد بازیابی رمز عبور سامانه CML:\n{code}\nاعتبار: ۳ دقیقه";
                 var sent = await _smsService.SendSmsAsync(user.PhoneNumber, smsMessage);
                 if (!sent)
                 {

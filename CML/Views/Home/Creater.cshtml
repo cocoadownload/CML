@@ -1,4 +1,4 @@
-﻿@using CML.Lib
+@using CML.Lib
 @using CML.ViewModels
 @model PagedList<CML.Models.Letter>
 @{
@@ -51,7 +51,7 @@
 
             @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
         </div>
-        <div class="flex-grow-1">
+        <div class="flex-grow-1" style="@(Model.PageSize >= Model.TotalCount ? "overflow-y: auto; max-height: 550px;" : "")">
             <table id="myTable" class=" table table-striped table-bordered cell-border" style="width:100%">
                 <thead>
                     <tr class="header-table">
@@ -249,58 +249,80 @@
                 </tbody>
             </table>
         </div>
-        <div class="footerTable">
-            <div class="d-flex justify-content-center align-items-center gap-4">
-                <div class="d-flex justify-content-center align-items-center gap-3">
-                    @if (Model.Page != 1)
-                    {
-                        filters.PageNumber = 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Creater", filters)">1</a>
-                    }
-
-                    @if (Model.HasPreviousPage)
-                    {
-                        filters.PageNumber = Model.Page - 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Creater",filters)"><i class="fa-regular fa-angles-right"></i></a>
-                    }
-                    <span>@Model.Page </span>
-                    @if (Model.HasNextPage)
-                    {
-                        filters.PageNumber = Model.Page + 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Creater", filters)"><i class="fa-regular fa-angles-left"></i></a>
-                    }
-
-                    @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
-                    {
-                        filters.PageNumber = Model.TotalPages;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Creater",filters)">@Model.TotalPages</a>
-                    }
-                </div>
-                <form id="paginationForm" method="get" action="@Url.Action("Creater")">
-                    <div class="input-group">
-                        <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
-                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
-                        <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
+        @if (Model.TotalCount > 25)
+        {
+            <div class="footerTable">
+                <div class="d-flex justify-content-center align-items-center gap-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0">تعداد در صفحه:</label>
+                        <select class="form-select form-select-sm" style="width: auto;" onchange="changePageSize(this.value)">
+                            <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                            @if (Model.TotalCount >= 50)
+                            {
+                                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                            }
+                            @if (Model.TotalCount >= 75)
+                            {
+                                <option value="75" selected="@(Model.PageSize == 75)">75</option>
+                            }
+                            @if (Model.TotalCount >= 100)
+                            {
+                                <option value="100" selected="@(Model.PageSize == 100)">100</option>
+                            }
+                            <option value="@Model.TotalCount" selected="@(Model.PageSize >= Model.TotalCount)">همه (@Model.TotalCount)</option>
+                        </select>
                     </div>
-                </form>
-            </div>
 
+                    <div class="d-flex justify-content-center align-items-center gap-3">
+                        @if (Model.Page != 1)
+                        {
+                            filters.PageNumber = 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Creater", filters)">1</a>
+                        }
 
-            <div class="d-flex justify-content-center align-items-center">
-                @{
-                    int startItem = (Model.Page - 1) * Model.PageSize + 1;
-                    int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
-                }
-                <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
+                        @if (Model.HasPreviousPage)
+                        {
+                            filters.PageNumber = Model.Page - 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Creater",filters)"><i class="fa-regular fa-angles-right"></i></a>
+                        }
+                        <span>@Model.Page </span>
+                        @if (Model.HasNextPage)
+                        {
+                            filters.PageNumber = Model.Page + 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Creater", filters)"><i class="fa-regular fa-angles-left"></i></a>
+                        }
+
+                        @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
+                        {
+                            filters.PageNumber = Model.TotalPages;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Creater",filters)">@Model.TotalPages</a>
+                        }
+                    </div>
+                    <form id="paginationForm" method="get" action="@Url.Action("Creater", filters)">
+                        <div class="input-group">
+                            <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
+                            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                            <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="d-flex justify-content-center align-items-center">
+                    @{
+                        int startItem = (Model.Page - 1) * Model.PageSize + 1;
+                        int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+                    }
+                    <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
+                </div>
             </div>
-        </div>
+        }
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/Home.js"></script>
+    <script src="~/js/Home.js" asp-append-version="true"></script>
 }

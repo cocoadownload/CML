@@ -1,4 +1,4 @@
-﻿using CML.Context;
+using CML.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using CML.Models;
@@ -14,6 +14,8 @@ builder.Services.AddMemoryCache();
 // Settings & Notification Services
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.Configure<SmsSettings>(builder.Configuration.GetSection("SmsSettings"));
+builder.Services.AddScoped<ISystemSettingsService, SystemSettingsService>();
+builder.Services.AddScoped<IUserHierarchyService, UserHierarchyService>();
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<ISmsService, PluginSmsService>();
 
@@ -47,13 +49,71 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    string[] defaultRoles = ["مدیر", "اداری", "کاربر"];
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    string[] defaultRoles = ["مدیر کل", "مدیر سایت", "مدیر", "اداری", "کاربر"];
     foreach (var r in defaultRoles)
     {
         if (!await roleManager.RoleExistsAsync(r))
         {
             await roleManager.CreateAsync(new IdentityRole(r));
         }
+    }
+
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // اطمینان از فعال بودن دائمی و حذف نشدن حساب کاربری اصلی مدیر کل (admin) در دیتابیس
+    await dbContext.Database.ExecuteSqlRawAsync("UPDATE \"AspNetUsers\" SET \"IsActive\" = true, \"IsDeleted\" = false WHERE LOWER(\"UserName\") = 'admin';");
+
+    var admin = await userManager.FindByNameAsync("admin");
+    if (admin != null)
+    {
+        bool updated = false;
+        if (!admin.IsActive)
+        {
+            admin.IsActive = true;
+            updated = true;
+        }
+        if (admin.IsDeleted)
+        {
+            admin.IsDeleted = false;
+            updated = true;
+        }
+        if (admin.JobTitle != "مدیر کل")
+        {
+            admin.JobTitle = "مدیر کل";
+            updated = true;
+        }
+        if (admin.ManagerId != admin.Id)
+        {
+            admin.ManagerId = admin.Id;
+            updated = true;
+        }
+        if (updated)
+        {
+            await userManager.UpdateAsync(admin);
+        }
+
+        // انتساب نقش اختصاصی مدیر کل به کاربر admin
+        if (!await userManager.IsInRoleAsync(admin, "مدیر کل"))
+        {
+            await userManager.AddToRoleAsync(admin, "مدیر کل");
+        }
+        if (await userManager.IsInRoleAsync(admin, "مدیر"))
+        {
+            await userManager.RemoveFromRoleAsync(admin, "مدیر");
+        }
+    }
+
+    // تبدیل نقش کاربرانی که قبلاً نقش مدیر داشته‌اند به «مدیر سایت» (به جز admin)
+    var oldManagers = await userManager.GetUsersInRoleAsync("مدیر");
+    foreach (var managerUser in oldManagers)
+    {
+        if (admin != null && managerUser.Id == admin.Id) continue;
+
+        if (!await userManager.IsInRoleAsync(managerUser, "مدیر سایت"))
+        {
+            await userManager.AddToRoleAsync(managerUser, "مدیر سایت");
+        }
+        await userManager.RemoveFromRoleAsync(managerUser, "مدیر");
     }
 }
 

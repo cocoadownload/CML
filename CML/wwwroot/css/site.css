@@ -137,7 +137,7 @@ left-hamberger {
    
 }
 #mainContainre .page-content-wrapper {
-    height: 100%;
+    min-height: 100%;
 }
 /* Sidebar Styles */
 .sidebar-nav {

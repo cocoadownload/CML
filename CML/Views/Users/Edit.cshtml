@@ -15,7 +15,7 @@
                 <small class="text-muted">تغییر اطلاعات هویتی، انتساب نقش جدید و تنظیم وضعیت دسترسی</small>
             </div>
         </div>
-        <a asp-action="Index" class="btn btn-outline-secondary">
+        <a asp-controller="Settings" asp-action="Index" asp-route-tab="users" class="btn btn-outline-secondary">
             <i class="fa-solid fa-arrow-right me-1"></i>
             بازگشت به فهرست کاربران
         </a>
@@ -67,21 +67,41 @@
 
                             <div class="col-md-6">
                                 <label asp-for="SelectedRole" class="form-label fw-bold">نقش کاربری <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="fa-solid fa-shield-halved text-warning"></i></span>
-                                    <select asp-for="SelectedRole" class="form-select border-warning">
-                                        <option value="">-- انتخاب نقش کاربری --</option>
-                                        @if (roles != null)
+                                @if (!Model.CanEditRole)
+                                {
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="fa-solid fa-shield-halved text-muted"></i></span>
+                                        <input type="text" class="form-control bg-light text-muted fw-bold" value="@Model.SelectedRole" readonly />
+                                        <input type="hidden" asp-for="SelectedRole" />
+                                    </div>
+                                    <small class="text-danger d-block mt-1">
+                                        @if (Model.IsAdminUser)
                                         {
-                                            @foreach (var r in roles)
-                                            {
-                                                <option value="@r.Value" selected="@(Model.SelectedRole == r.Value)">@r.Text</option>
-                                            }
+                                            <i class="fa-solid fa-lock me-1"></i><span>نقش مدیر کل برای کاربر admin ثابت بوده و توسط هیچ‌کس قابل تغییر نیست.</span>
                                         }
-                                    </select>
-                                </div>
-                                <span asp-validation-for="SelectedRole" class="text-danger small"></span>
-                                <small class="text-muted">مدیر می‌تواند نقش کاربر را تغییر دهد.</small>
+                                        else if (Model.IsCurrentLoggedInUser)
+                                        {
+                                            <i class="fa-solid fa-user-lock me-1"></i><span>شما نمی‌توانید نقش حساب کاربری جاری خود را ویرایش نمایید.</span>
+                                        }
+                                    </small>
+                                }
+                                else
+                                {
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-shield-halved text-warning"></i></span>
+                                        <select asp-for="SelectedRole" class="form-select border-warning">
+                                            <option value="">-- انتخاب نقش کاربری --</option>
+                                            @if (roles != null)
+                                            {
+                                                @foreach (var r in roles)
+                                                {
+                                                    <option value="@r.Value" selected="@(Model.SelectedRole == r.Value)">@r.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <span asp-validation-for="SelectedRole" class="text-danger small"></span>
+                                }
                             </div>
 
                             <!-- اطلاعات ورود و ارتباطی -->
@@ -127,14 +147,56 @@
                                 <span asp-validation-for="Email" class="text-danger small"></span>
                             </div>
 
+                            <!-- تایید دستی ایمیل و شماره همراه توسط مدیران -->
+                            <div class="col-md-6 mt-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="form-check form-switch p-0 d-flex align-items-center gap-2">
+                                        <input asp-for="EmailConfirmed" class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="emailConfirmedSwitch" style="width: 2.5em; height: 1.25em;">
+                                        <label class="form-check-label fw-bold" for="emailConfirmedSwitch">
+                                            ایمیل تایید شده است (مجاز جهت بازیابی رمز)
+                                        </label>
+                                    </div>
+                                    <small class="text-muted d-block mt-1">با تایید ایمیل، کاربر می‌تواند از طریق ایمیل رمز عبور خود را بازیابی کند.</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="form-check form-switch p-0 d-flex align-items-center gap-2">
+                                        <input asp-for="PhoneNumberConfirmed" class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="phoneConfirmedSwitch" style="width: 2.5em; height: 1.25em;">
+                                        <label class="form-check-label fw-bold" for="phoneConfirmedSwitch">
+                                            شماره همراه تایید شده است (مجاز جهت بازیابی رمز)
+                                        </label>
+                                    </div>
+                                    <small class="text-muted d-block mt-1">با تایید شماره تماس، کاربر می‌تواند از طریق پیامک رمز عبور خود را بازیابی کند.</small>
+                                </div>
+                            </div>
+
                             <!-- وضعیت حساب کاربری -->
                             <div class="col-12 mt-3">
-                                <div class="form-check form-switch p-0 d-flex align-items-center gap-2">
-                                    <input asp-for="IsActive" class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="isActiveSwitch" style="width: 2.5em; height: 1.25em;">
-                                    <label class="form-check-label fw-bold" for="isActiveSwitch">
-                                        حساب کاربری فعال باشد (در صورت غیرفعال بودن، کاربر اجازه ورود به سامانه را نخواهد داشت)
-                                    </label>
-                                </div>
+                                @if (Model.IsAdminUser)
+                                {
+                                    <input type="hidden" asp-for="IsActive" value="true" />
+                                }
+                                else if (Model.IsCurrentLoggedInUser)
+                                {
+                                    <div class="alert alert-info py-2 d-flex align-items-center mb-0 border-0 shadow-sm">
+                                        <i class="fa-solid fa-user-shield me-2 fs-5 text-primary"></i>
+                                        <div>
+                                            <strong>حساب کاربری شما:</strong>
+                                            شما نمی‌توانید حساب کاربری جاری خود را غیرفعال یا حذف کنید.
+                                        </div>
+                                    </div>
+                                    <input type="hidden" asp-for="IsActive" value="true" />
+                                }
+                                else
+                                {
+                                    <div class="form-check form-switch p-0 d-flex align-items-center gap-2">
+                                        <input asp-for="IsActive" class="form-check-input ms-0 me-2" type="checkbox" role="switch" id="isActiveSwitch" style="width: 2.5em; height: 1.25em;">
+                                        <label class="form-check-label fw-bold" for="isActiveSwitch">
+                                            حساب کاربری فعال باشد (در صورت غیرفعال بودن، کاربر اجازه ورود به سامانه را نخواهد داشت)
+                                        </label>
+                                    </div>
+                                }
                             </div>
 
                             <div class="col-12 mt-4 text-center">
@@ -142,7 +204,7 @@
                                     <i class="fa-solid fa-save me-1"></i>
                                     ذخیره تغییرات
                                 </button>
-                                <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 ms-2">انصراف</a>
+                                <a asp-controller="Settings" asp-action="Index" asp-route-tab="users" class="btn btn-outline-secondary px-4 py-2 ms-2">انصراف</a>
                             </div>
                         </div>
                     </form>

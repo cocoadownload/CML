@@ -1,4 +1,4 @@
-﻿using CML.Models;
+using CML.Models;
 using CML.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace CML.Controllers
 {
-    [Authorize(Roles = "مدیر")]
+    [Authorize(Roles = "مدیر کل,مدیر سایت,مدیر")]
     public class RegisterController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;

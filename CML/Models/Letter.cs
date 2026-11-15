@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +31,7 @@ namespace CML.Models
         public CreaterLetter CreaterLetter { get; set; }
 
         public List<Responsives> Responsives { get; set; }
+        public bool IsDeleted { get; set; } = false;
         public Letter()
         {
             Users = new List<ApplicationUser>();

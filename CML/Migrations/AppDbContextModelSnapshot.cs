@@ -17,7 +17,7 @@ namespace CML.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -35,6 +35,37 @@ namespace CML.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("ApplicationUserLetter");
+                });
+
+            modelBuilder.Entity("CML.Models.AppSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("AppSettings", (string)null);
                 });
 
             modelBuilder.Entity("CML.Models.ApplicationUser", b =>
@@ -70,6 +101,10 @@ namespace CML.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -79,6 +114,9 @@ namespace CML.Migrations
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ManagerId")
+                        .HasColumnType("text");
 
                     b.Property<string>("NationalCode")
                         .HasMaxLength(10)
@@ -117,6 +155,8 @@ namespace CML.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ManagerId");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -142,6 +182,9 @@ namespace CML.Migrations
                     b.Property<string>("Attach_Type")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("Letter_Id")
                         .HasColumnType("integer");
@@ -191,6 +234,9 @@ namespace CML.Migrations
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("Letter_Date")
                         .HasColumnType("timestamp without time zone")
@@ -251,6 +297,19 @@ namespace CML.Migrations
                     b.HasIndex("Letter_Id");
 
                     b.ToTable("Responsives", "public");
+                });
+
+            modelBuilder.Entity("CML.Models.RoleHierarchy", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ParentRoleId")
+                        .HasColumnType("text");
+
+                    b.HasKey("RoleId");
+
+                    b.ToTable("RoleHierarchy", "public");
                 });
 
             modelBuilder.Entity("CML.Models.SeenLetter", b =>
@@ -444,6 +503,16 @@ namespace CML.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CML.Models.ApplicationUser", b =>
+                {
+                    b.HasOne("CML.Models.ApplicationUser", "Manager")
+                        .WithMany("Subordinates")
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Manager");
+                });
+
             modelBuilder.Entity("CML.Models.Attach", b =>
                 {
                     b.HasOne("CML.Models.Letter", "Letters")
@@ -538,6 +607,8 @@ namespace CML.Migrations
             modelBuilder.Entity("CML.Models.ApplicationUser", b =>
                 {
                     b.Navigation("CreaterLetters");
+
+                    b.Navigation("Subordinates");
                 });
 
             modelBuilder.Entity("CML.Models.Letter", b =>

@@ -32,6 +32,10 @@ namespace CML.ViewModels
 
         public string? ProfilePictureUrl { get; set; }
 
+        public bool EmailConfirmed { get; set; } = false;
+
+        public bool PhoneNumberConfirmed { get; set; } = false;
+
         public IFormFile? NewProfilePicture { get; set; }
     }
 }

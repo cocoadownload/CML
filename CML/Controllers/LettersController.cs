@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CML.Context;
 using CML.Models;
@@ -18,17 +18,32 @@ namespace CML.Controllers
         private readonly IWebHostEnvironment _hostingEnvironment;
         private readonly ILogger<LettersController> _logger;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly Services.IUserHierarchyService _hierarchyService;
 
         public LettersController(AppDbContext context,
             IWebHostEnvironment hostingEnvironment ,
             ILogger<LettersController> logger ,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            Services.IUserHierarchyService hierarchyService)
             
         {
             _context = context;
             _hostingEnvironment = hostingEnvironment;
             _logger = logger;
             _userManager = userManager;
+            _hierarchyService = hierarchyService;
+        }
+
+        private async Task<bool> CanAccessLetterAsync(Letter letter, ApplicationUser currentUser)
+        {
+            if (User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر")) return true;
+            var accessibleIds = await _hierarchyService.GetAllSubordinateUserIdsAsync(currentUser.Id);
+            accessibleIds.Add(currentUser.Id);
+
+            var isRecipient = letter.Users.Any(u => accessibleIds.Contains(u.Id));
+            var isCreator = await _context.createrLetter.AnyAsync(cl => accessibleIds.Contains(cl.User_Id) && cl.Letter_Id == letter.Letter_Id);
+
+            return isRecipient || isCreator;
         }
         private string changePersianNumbersToEnglish(string input)
         {
@@ -169,6 +184,13 @@ namespace CML.Controllers
                 return NotFound();
             }
 
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null) return Unauthorized();
+            if (!await CanAccessLetterAsync(letter, currentUser))
+            {
+                return Forbid();
+            }
+
             var letterEditVM = new LetterEditVM
             {
                 Letter_Id = letter.Letter_Id,
@@ -209,11 +231,18 @@ namespace CML.Controllers
             if (ModelState.IsValid)
             {
                 var currentUser = await _userManager.GetUserAsync(User);
+                if (currentUser == null) return Unauthorized();
+
                 var letter = await _context.letter.Include(x => x.Users)
                     .FirstOrDefaultAsync(x => x.Letter_Id == id);
                 if (letter == null)
                 {
                     return NotFound();
+                }
+
+                if (!await CanAccessLetterAsync(letter, currentUser))
+                {
+                    return Forbid();
                 }
                 if (!string.IsNullOrEmpty(letterVM.PersianDate))
                 {
@@ -306,15 +335,31 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var letter = await _context.letter.FindAsync(id);
+            var letter = await _context.letter.Include(x => x.Users).FirstOrDefaultAsync(x => x.Letter_Id == id);
             if (letter == null)
             {
                 return NotFound();
             }
 
-            _context.letter.Remove(letter);
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null) return Unauthorized();
+            if (!await CanAccessLetterAsync(letter, currentUser))
+            {
+                return Forbid();
+            }
+
+            letter.IsDeleted = true;
             await _context.SaveChangesAsync();
 
+            var referer = Request.Headers["Referer"].ToString();
+            if (!string.IsNullOrEmpty(referer) && referer.Contains("Assigned"))
+            {
+                return RedirectToAction("Assigned", "Home");
+            }
+            if (!string.IsNullOrEmpty(referer) && referer.Contains("Creater"))
+            {
+                return RedirectToAction("Creater", "Home");
+            }
             return RedirectToAction("Index", "Home");
         }
         
@@ -349,7 +394,7 @@ namespace CML.Controllers
                     var attachToRemove = letter.Attachs.FirstOrDefault(a => a.Attach_Name == fileName);
                     if (attachToRemove != null)
                     {
-                        _context.attach.Remove(attachToRemove);
+                        attachToRemove.IsDeleted = true;
                         await _context.SaveChangesAsync();
                     }
                 }

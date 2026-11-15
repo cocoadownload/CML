@@ -10,5 +10,7 @@ namespace CML.Services
         public string Password { get; set; } = string.Empty;
         public string SenderEmail { get; set; } = string.Empty;
         public string SenderName { get; set; } = "سامانه CML";
+        public bool IsVerified { get; set; } = false;
+        public DateTime? VerifiedAt { get; set; }
     }
 }

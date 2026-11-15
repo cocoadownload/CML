@@ -1,4 +1,4 @@
-﻿@using CML.Lib
+@using CML.Lib
 @using CML.ViewModels
 @using Microsoft.AspNetCore.Identity
 @model PagedList<CML.Models.Letter>
@@ -13,30 +13,70 @@
     var filters = (FilterVM)ViewBag.filters;
     var ThisAction = ViewBag.ThisAction;
     var user = await UserManager.FindByNameAsync(User.Identity.Name);
+    var unreadInboxCount = (int?)ViewBag.UnreadInboxCount ?? 0;
 }
 <div class="page-content-wrapper px-2">
     <div class="d-flex flex-column h-100 ">
-        <div class="d-flex w-100 p-2">
-            <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                <i class="fa-solid fa-filter"></i>
-                جستجو
-            </button>
-            @if (filters.Type_Id != null ||
-            !string.IsNullOrEmpty(filters.Send_Receive) ||
-            !string.IsNullOrEmpty(filters.Letter_Title) ||
-            !string.IsNullOrEmpty(filters.Receiver) ||
-            !string.IsNullOrEmpty(filters.Sender) ||
-            !string.IsNullOrEmpty(filters.Letter_Num) ||
-            !string.IsNullOrEmpty(filters.PersianDate) ||
-            !string.IsNullOrEmpty(filters.Refrence) ||
-            !string.IsNullOrEmpty(filters.Mention_id) ||
-            !string.IsNullOrEmpty(filters.CreatorUser))
-            {
-                <form asp-action="@ThisAction" method="get">
-                    <input type="hidden" name="clearFilters" value="true" />
-                    <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
-                </form>
-            }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show m-2" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show m-2" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        <div class="d-flex w-100 p-2 align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                    <i class="fa-solid fa-filter"></i>
+                    جستجو
+                </button>
+                <a href="@Url.Action("Assigned", new { OnlyUnread = filters.OnlyUnread == true ? (bool?)null : true })" 
+                   class="btn btn-sm @(filters.OnlyUnread == true ? "btn-danger" : "btn-outline-danger") unread-filter-btn @(unreadInboxCount > 0 || filters.OnlyUnread == true ? "" : "d-none")"
+                   title="@(filters.OnlyUnread == true ? "نمایش همه نامه‌ها" : "نمایش فقط نامه‌های خوانده نشده")">
+                    <i class="fa-solid fa-envelope@(filters.OnlyUnread == true ? "-open" : "") me-1"></i>
+                    <span>خوانده نشده: <strong id="pageUnreadCount">@unreadInboxCount</strong></span>
+                </a>
+                
+                <div class="d-flex align-items-center gap-1 border-start ps-2 ms-1">
+                    <select id="bulkActionSelect" class="form-select form-select-sm" style="width: auto; min-width: 140px;">
+                        <option value="">عملیات گروهی...</option>
+                        <option value="markAsRead">علامت‌گذاری به عنوان خوانده شده</option>
+                        <option value="markAsUnread">علامت‌گذاری به عنوان خوانده نشده</option>
+                        <option value="delete">حذف نامه‌های انتخاب شده</option>
+                    </select>
+                    <button type="button" id="btnExecuteBulk" class="btn btn-sm btn-outline-primary" disabled>
+                        اعمال
+                    </button>
+                    <span id="selectedCountBadge" class="badge bg-secondary ms-1 d-none">0 مورد انتخاب شده</span>
+                </div>
+
+                @if (filters.Type_Id != null ||
+                !string.IsNullOrEmpty(filters.Send_Receive) ||
+                !string.IsNullOrEmpty(filters.Letter_Title) ||
+                !string.IsNullOrEmpty(filters.Receiver) ||
+                !string.IsNullOrEmpty(filters.Sender) ||
+                !string.IsNullOrEmpty(filters.Letter_Num) ||
+                !string.IsNullOrEmpty(filters.PersianDate) ||
+                !string.IsNullOrEmpty(filters.Refrence) ||
+                !string.IsNullOrEmpty(filters.Mention_id) ||
+                !string.IsNullOrEmpty(filters.CreatorUser) ||
+                filters.OnlyUnread == true)
+                {
+                    <form asp-action="@ThisAction" method="get">
+                        <input type="hidden" name="clearFilters" value="true" />
+                        <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
+                    </form>
+                }
+            </div>
 
             <!-- Modal -->
             @{
@@ -53,10 +93,15 @@
 
             @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
         </div>
-        <div class="flex-grow-1">
+        <form id="bulkActionForm" asp-action="BulkAction" method="post" class="d-none">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="actionType" id="bulkActionType" />
+        </form>
+        <div class="flex-grow-1" style="@(Model.PageSize >= Model.TotalCount ? "overflow-y: auto; max-height: 550px;" : "")">
             <table id="myTable" class=" table table-striped table-bordered cell-border" style="width:100%">
                 <thead>
                     <tr class="header-table">
+                        <th style="width: 35px; text-align: center;"><input type="checkbox" id="selectAllCheckbox" class="form-check-input" title="انتخاب همه" /></th>
                         <th></th>
                         <th>نوع سند</th>
                         <th>ایجاد کننده</th>
@@ -80,6 +125,9 @@
                         if (itemType != null)
                         {
                             <tr id="letter_@item.Letter_Id" class="@(SeenLetters.Any(sl => sl.User_Id == @user.Id && sl.Letter_Id == item.Letter_Id) ? "table-success" : "table-danger")">
+                                <td class="text-center" style="width: 35px;">
+                                    <input type="checkbox" class="form-check-input letter-select-check" value="@item.Letter_Id" />
+                                </td>
                                 <td></td>
                                 <td>
                                     @itemType.Type_Description
@@ -270,61 +318,107 @@
                 </tfoot> *@
             </table>
         </div>
-        <div class="footerTable">
-            <div class="d-flex justify-content-center align-items-center gap-4">
-                <div class="d-flex justify-content-center align-items-center gap-3">
-                    @if (Model.Page != 1)
-                    {
-                        filters.PageNumber = 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Assigned", filters)">1</a>
-                    }
-
-                    @if (Model.HasPreviousPage)
-                    {
-                        filters.PageNumber = Model.Page - 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Assigned",filters)"><i class="fa-regular fa-angles-right"></i></a>
-                    }
-                    <span>@Model.Page </span>
-                    @if (Model.HasNextPage)
-                    {
-                        //pageNumber = Model.Page + 1, pageSize = Model.PageSize
-                        filters.PageNumber = Model.Page + 1;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Assigned", filters)"><i class="fa-regular fa-angles-left"></i></a>
-                    }
-
-                    @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
-                    {
-                        filters.PageNumber = Model.TotalPages;
-                        filters.PageSize = Model.PageSize;
-                        <a class="color-primary" href="@Url.Action("Assigned",filters)">@Model.TotalPages</a>
-                    }
-                </div>
-                <form id="paginationForm" method="get" action="@Url.Action("Assigned")">
-                    <div class="input-group">
-                        <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
-                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
-                        <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
+        @if (Model.TotalCount > 25)
+        {
+            <div class="footerTable">
+                <div class="d-flex justify-content-center align-items-center gap-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="small text-muted mb-0">تعداد در صفحه:</label>
+                        <select class="form-select form-select-sm" style="width: auto;" onchange="changePageSize(this.value)">
+                            <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                            @if (Model.TotalCount >= 50)
+                            {
+                                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                            }
+                            @if (Model.TotalCount >= 75)
+                            {
+                                <option value="75" selected="@(Model.PageSize == 75)">75</option>
+                            }
+                            @if (Model.TotalCount >= 100)
+                            {
+                                <option value="100" selected="@(Model.PageSize == 100)">100</option>
+                            }
+                            <option value="@Model.TotalCount" selected="@(Model.PageSize >= Model.TotalCount)">همه (@Model.TotalCount)</option>
+                        </select>
                     </div>
-                </form>
+
+                    <div class="d-flex justify-content-center align-items-center gap-3">
+                        @if (Model.Page != 1)
+                        {
+                            filters.PageNumber = 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Assigned", filters)">1</a>
+                        }
+
+                        @if (Model.HasPreviousPage)
+                        {
+                            filters.PageNumber = Model.Page - 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Assigned",filters)"><i class="fa-regular fa-angles-right"></i></a>
+                        }
+                        <span>@Model.Page </span>
+                        @if (Model.HasNextPage)
+                        {
+                            filters.PageNumber = Model.Page + 1;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Assigned", filters)"><i class="fa-regular fa-angles-left"></i></a>
+                        }
+
+                        @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
+                        {
+                            filters.PageNumber = Model.TotalPages;
+                            filters.PageSize = Model.PageSize;
+                            <a class="color-primary" href="@Url.Action("Assigned",filters)">@Model.TotalPages</a>
+                        }
+                    </div>
+                    <form id="paginationForm" method="get" action="@Url.Action("Assigned", filters)">
+                        <div class="input-group">
+                            <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
+                            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                            <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="d-flex justify-content-center align-items-center">
+                    @{
+                        int startItem = (Model.Page - 1) * Model.PageSize + 1;
+                        int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+                    }
+                    <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
+                </div>
             </div>
-            <div class="d-flex justify-content-center align-items-center">
-                @{
-                    int startItem = (Model.Page - 1) * Model.PageSize + 1;
-                    int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
-                }
-                <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
-            </div>
-            
-        </div>
+        }
     </div>
 </div>
 @section Scripts {
-    <script src="~/js/Home.js"></script>
+    <script src="~/js/Home.js" asp-append-version="true"></script>
     <script>
         var seenLetters = @Html.Raw(Json.Serialize(ViewBag.SeenLetters));
+        function updateUnreadCounters() {
+            var $badge = $("#unreadInboxBadge");
+            if ($badge.length) {
+                var count = parseInt($badge.text().trim(), 10);
+                if (!isNaN(count) && count > 0) {
+                    count--;
+                    $badge.text(count);
+                    if (count <= 0) {
+                        $badge.addClass("d-none");
+                    }
+                }
+            }
+            var $pBadge = $("#pageUnreadCount");
+            if ($pBadge.length) {
+                var pCount = parseInt($pBadge.text().trim(), 10);
+                if (!isNaN(pCount) && pCount > 0) {
+                    pCount--;
+                    $pBadge.text(pCount);
+                    if (pCount <= 0) {
+                        $(".unread-filter-btn").addClass("d-none");
+                    }
+                }
+            }
+        }
+
         function SeenFunction(Id) {
             var flag = true;
             for (var i = 0; i < seenLetters.length; i++) {
@@ -343,6 +437,7 @@
                         seenLetters.push(newSeenLetter);
                         $("#letter_" + Id).removeClass("table-danger").addClass("table-success");
                         $("#letter_" + Id + " input#user_@User.Identity.Name").prop('checked', 'checked');
+                        updateUnreadCounters();
                     },
                     error: function (xhr, status, error) {
                         console.log("Error: " + error);
@@ -350,5 +445,84 @@
                 });
             }
         }
+
+        $(document).ready(function () {
+            function updateBulkUi() {
+                var selectedCount = $('.letter-select-check:checked').length;
+                var totalCount = $('.letter-select-check').length;
+                var actionSelected = $('#bulkActionSelect').val();
+
+                if (selectedCount > 0) {
+                    $('#selectedCountBadge').text(selectedCount + ' مورد انتخاب شده').removeClass('d-none');
+                    $('#btnExecuteBulk').prop('disabled', !actionSelected);
+                } else {
+                    $('#selectedCountBadge').addClass('d-none');
+                    $('#btnExecuteBulk').prop('disabled', true);
+                }
+
+                if (totalCount > 0 && selectedCount === totalCount) {
+                    $('#selectAllCheckbox').prop('checked', true).prop('indeterminate', false);
+                } else if (selectedCount > 0) {
+                    $('#selectAllCheckbox').prop('checked', false).prop('indeterminate', true);
+                } else {
+                    $('#selectAllCheckbox').prop('checked', false).prop('indeterminate', false);
+                }
+            }
+
+            $('#selectAllCheckbox').on('change', function () {
+                var isChecked = $(this).is(':checked');
+                $('.letter-select-check').prop('checked', isChecked);
+                updateBulkUi();
+            });
+
+            $(document).on('change', '.letter-select-check', function () {
+                updateBulkUi();
+            });
+
+            $('#bulkActionSelect').on('change', function () {
+                updateBulkUi();
+            });
+
+            $('#btnExecuteBulk').on('click', function () {
+                var action = $('#bulkActionSelect').val();
+                var selectedChecks = $('.letter-select-check:checked');
+                if (!action) {
+                    alert('لطفاً نوع عملیات را انتخاب نمایید.');
+                    return;
+                }
+                if (selectedChecks.length === 0) {
+                    alert('هیچ نامه‌ای انتخاب نشده است.');
+                    return;
+                }
+
+                if (action === 'delete') {
+                    if (!confirm('آیا از حذف ' + selectedChecks.length + ' نامه انتخاب شده اطمینان دارید؟\n(نامه‌ها پنهان شده و اطلاعات در سامانه محفوظ خواهد ماند)')) {
+                        return;
+                    }
+                }
+
+                var $form = $('#bulkActionForm');
+                $form.find('input[name="selectedLetterIds"]').remove();
+                $('#bulkActionType').val(action);
+
+                selectedChecks.each(function () {
+                    $form.append('<input type="hidden" name="selectedLetterIds" value="' + $(this).val() + '" />');
+                });
+
+                $form.submit();
+            });
+
+            $('#myTable').on('click', 'tbody tr', function (e) {
+                if ($(e.target).closest('a, button, form, input').length === 0) {
+                    var trId = $(this).attr('id');
+                    if (trId && trId.startsWith('letter_')) {
+                        var letterId = parseInt(trId.replace('letter_', ''), 10);
+                        if (!isNaN(letterId)) {
+                            SeenFunction(letterId);
+                        }
+                    }
+                }
+            });
+        });
     </script>
 }

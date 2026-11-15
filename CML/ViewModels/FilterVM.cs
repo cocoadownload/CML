@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -16,6 +16,7 @@ namespace CML.ViewModels
         public string? Refrence { get; set; }
         public string? Mention_id { get; set; }
         public string? CreatorUser { get; set; }
+        public bool? OnlyUnread { get; set; }
     }
 
 }
