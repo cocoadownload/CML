@@ -383,3 +383,10 @@ graphify-out/
 
 # Visual Studio Code
 .vscode/
+
+# AI & Skills
+skills/
+.gemini/
+.claude/
+.cursor/
+
