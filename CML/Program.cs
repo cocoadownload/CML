@@ -48,20 +48,28 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    string[] defaultRoles = ["مدیر کل", "مدیر سایت", "مدیر", "اداری", "کاربر"];
-    foreach (var r in defaultRoles)
-    {
-        if (!await roleManager.RoleExistsAsync(r))
-        {
-            await roleManager.CreateAsync(new IdentityRole(r));
-        }
-    }
+    var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
 
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    // اطمینان از فعال بودن دائمی و حذف نشدن حساب کاربری اصلی مدیر کل (admin) در دیتابیس
-    await dbContext.Database.ExecuteSqlRawAsync("UPDATE \"AspNetUsers\" SET \"IsActive\" = true, \"IsDeleted\" = false WHERE LOWER(\"UserName\") = 'admin';");
+    try
+    {
+        var dbContext = services.GetRequiredService<AppDbContext>();
+        // اعمال خودکار کلیه مایگریشن‌های جدید در هر بار اجرای برنامه
+        await dbContext.Database.MigrateAsync();
+
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        string[] defaultRoles = ["مدیر کل", "مدیر سایت", "مدیر", "اداری", "کاربر"];
+        foreach (var r in defaultRoles)
+        {
+            if (!await roleManager.RoleExistsAsync(r))
+            {
+                await roleManager.CreateAsync(new IdentityRole(r));
+            }
+        }
+
+        // اطمینان از فعال بودن دائمی و حذف نشدن حساب کاربری اصلی مدیر کل (admin) در دیتابیس
+        await dbContext.Database.ExecuteSqlRawAsync("UPDATE \"AspNetUsers\" SET \"IsActive\" = true, \"IsDeleted\" = false WHERE LOWER(\"UserName\") = 'admin';");
 
     var admin = await userManager.FindByNameAsync("admin");
     if (admin != null)
@@ -103,17 +111,23 @@ using (var scope = app.Services.CreateScope())
         }
     }
 
-    // تبدیل نقش کاربرانی که قبلاً نقش مدیر داشته‌اند به «مدیر سایت» (به جز admin)
-    var oldManagers = await userManager.GetUsersInRoleAsync("مدیر");
-    foreach (var managerUser in oldManagers)
-    {
-        if (admin != null && managerUser.Id == admin.Id) continue;
-
-        if (!await userManager.IsInRoleAsync(managerUser, "مدیر سایت"))
+        // تبدیل نقش کاربرانی که قبلاً نقش مدیر داشته‌اند به «مدیر سایت» (به جز admin)
+        var oldManagers = await userManager.GetUsersInRoleAsync("مدیر");
+        foreach (var managerUser in oldManagers)
         {
-            await userManager.AddToRoleAsync(managerUser, "مدیر سایت");
+            if (admin != null && managerUser.Id == admin.Id) continue;
+
+            if (!await userManager.IsInRoleAsync(managerUser, "مدیر سایت"))
+            {
+                await userManager.AddToRoleAsync(managerUser, "مدیر سایت");
+            }
+            await userManager.RemoveFromRoleAsync(managerUser, "مدیر");
         }
-        await userManager.RemoveFromRoleAsync(managerUser, "مدیر");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "خطایی در اعمال مایگریشن‌ها یا مقداردهی اولیه پایگاه داده رخ داده است.");
+        throw;
     }
 }
 
