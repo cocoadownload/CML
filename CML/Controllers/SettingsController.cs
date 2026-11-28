@@ -10,7 +10,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace CML.Controllers
 {
-    [Authorize(Roles = "مدیر کل,مدیر سایت,مدیر")]
+    [Authorize(Roles = "مدیر کل,مدیر سایت")]
     public class SettingsController : Controller
     {
         private readonly AppDbContext _context;
@@ -586,16 +586,17 @@ namespace CML.Controllers
                 return RedirectToAction(nameof(Index), new { tab = "roles" });
             }
 
-            if (string.Equals(role.Name, "مدیر کل", StringComparison.OrdinalIgnoreCase))
+            string[] protectedRoles = ["مدیر کل", "مدیر سایت"];
+            if (protectedRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
             {
-                TempData["ErrorMessage"] = "نقش مدیر کل برای اکانت اصلی سامانه ثابت بوده و توسط هیچ‌کس قابل ویرایش نمی‌باشد.";
+                TempData["ErrorMessage"] = $"نقش سیستمی «{role.Name}» ثابت بوده و توسط هیچ‌کس قابل ویرایش نمی‌باشد.";
                 return RedirectToAction(nameof(Index), new { tab = "roles" });
             }
 
             roleName = roleName.Trim();
-            if (roleName == "مدیر کل")
+            if (protectedRoles.Contains(roleName, StringComparer.OrdinalIgnoreCase))
             {
-                TempData["ErrorMessage"] = "نام «مدیر کل» به عنوان نقش اختصاصی سامانه محفوظ است.";
+                TempData["ErrorMessage"] = $"نام «{roleName}» به عنوان نقش اختصاصی سامانه محفوظ است.";
                 return RedirectToAction(nameof(Index), new { tab = "roles" });
             }
 
@@ -632,8 +633,8 @@ namespace CML.Controllers
                 return RedirectToAction(nameof(Index), new { tab = "roles" });
             }
 
-            string[] protectedRoles = ["مدیر کل", "مدیر سایت", "مدیر", "اداری", "کاربر"];
-            if (protectedRoles.Contains(role.Name))
+            string[] protectedRoles = ["مدیر کل", "مدیر سایت"];
+            if (protectedRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
             {
                 TempData["ErrorMessage"] = $"حذف نقش پیش‌فرض سیستم («{role.Name}») مجاز نیست.";
                 return RedirectToAction(nameof(Index), new { tab = "roles" });

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace CML.Controllers
 {
-    [Authorize(Roles = "مدیر کل,مدیر سایت,مدیر")]
+    [Authorize(Roles = "مدیر کل,مدیر سایت")]
     public class RegisterController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;

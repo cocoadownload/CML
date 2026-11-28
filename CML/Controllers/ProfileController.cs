@@ -58,7 +58,7 @@ namespace CML.Controllers
                 PhoneNumber = user.PhoneNumber,
                 EmailConfirmed = user.EmailConfirmed,
                 PhoneNumberConfirmed = user.PhoneNumberConfirmed,
-                RoleName = roles.FirstOrDefault() ?? "کاربر",
+                RoleName = roles.Any() ? string.Join("، ", roles) : "بدون نقش",
                 ProfilePictureUrl = user.ProfilePicture
             };
 
@@ -83,7 +83,7 @@ namespace CML.Controllers
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            model.RoleName = roles.FirstOrDefault() ?? "کاربر";
+            model.RoleName = roles.Any() ? string.Join("، ", roles) : "بدون نقش";
             model.ProfilePictureUrl = user.ProfilePicture;
             ViewBag.ActiveTab = "info";
             ViewBag.ChangePasswordModel = new ChangePasswordVM();
@@ -217,7 +217,7 @@ namespace CML.Controllers
                 PhoneNumber = user.PhoneNumber,
                 EmailConfirmed = user.EmailConfirmed,
                 PhoneNumberConfirmed = user.PhoneNumberConfirmed,
-                RoleName = roles.FirstOrDefault() ?? "کاربر",
+                RoleName = roles.Any() ? string.Join("، ", roles) : "بدون نقش",
                 ProfilePictureUrl = user.ProfilePicture
             };
 

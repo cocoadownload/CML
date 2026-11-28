@@ -172,19 +172,35 @@
                                                 <span class="badge bg-secondary">غیرفعال</span>
                                             }
                                         </td>
-                                        <td class="text-center">
+                                        <td class="text-center text-nowrap">
                                             @if (!isAdmin)
                                             {
+                                                var isCurrentUserRow = string.Equals(u.UserName, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+                                                if (!isCurrentUserRow)
+                                                {
+                                                    <button type="button"
+                                                            class="btn btn-outline-primary btn-sm ms-1"
+                                                            data-user-id="@u.Id"
+                                                            data-user-name="@u.FullName"
+                                                            data-user-roles="@System.Text.Json.JsonSerializer.Serialize(u.Roles)"
+                                                            onclick="openEditUserRolesModal(this)"
+                                                            title="تغییر سریع نقش‌های کاربر">
+                                                        <i class="fa-duotone fa-shield-halved ms-1"></i>تغییر نقش
+                                                    </button>
+                                                }
                                                 <a asp-controller="Users" asp-action="Edit" asp-route-id="@u.Id" class="btn btn-outline-secondary btn-sm ms-1" title="ویرایش اطلاعات کاربر">
                                                     <i class="fa-duotone fa-user-pen ms-1"></i>ویرایش
                                                 </a>
-                                                <form asp-action="ToggleUserStatus" method="post" class="d-inline" onsubmit="return confirm('آیا از تغییر وضعیت این کاربر مطمئن هستید؟');">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="id" value="@u.Id" />
-                                                    <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-warning" : "btn-outline-success") ms-1" title="@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")">
-                                                        <i class="fa-duotone @(u.IsActive ? "fa-user-slash" : "fa-user-check") ms-1"></i>@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
-                                                    </button>
-                                                </form>
+                                                @if (!isCurrentUserRow)
+                                                {
+                                                    <form asp-action="ToggleUserStatus" method="post" class="d-inline" onsubmit="return confirm('آیا از تغییر وضعیت این کاربر مطمئن هستید؟');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@u.Id" />
+                                                        <button type="submit" class="btn btn-sm @(u.IsActive ? "btn-outline-warning" : "btn-outline-success") ms-1" title="@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")">
+                                                            <i class="fa-duotone @(u.IsActive ? "fa-user-slash" : "fa-user-check") ms-1"></i>@(u.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")
+                                                        </button>
+                                                    </form>
+                                                }
                                             }
                                             else if (u.UserName.Equals(User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
                                             {
@@ -248,7 +264,7 @@
                     <div class="row">
                         @foreach (var r in Model.Roles)
                         {
-                            var isSystemRole = r.Name == "مدیر کل" || r.Name == "مدیر سایت" || r.Name == "مدیر" || r.Name == "اداری" || r.Name == "کاربر";
+                            var isSystemRole = r.Name == "مدیر کل" || r.Name == "مدیر سایت";
                             <div class="col-md-4 mb-3">
                                 <div class="card border shadow-sm h-100">
                                     <div class="card-body">
@@ -648,6 +664,65 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
                     <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- مدال تغییر سریع نقش‌های کاربر -->
+<div class="modal fade" id="editUserRolesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editUserRolesForm" asp-controller="Users" asp-action="UpdateRoles" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="editUserRolesUserId" name="userId" />
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fa-duotone fa-shield-halved ms-2"></i>تغییر نقش‌های کاربر
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <span class="text-muted small">کاربر انتخاب‌شده:</span>
+                        <div id="editUserRolesUserName" class="fw-bold text-dark fs-6 mt-1"></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">انتخاب نقش‌ها <span class="text-danger">*</span></label>
+                        <div class="border rounded p-3 bg-light" style="max-height: 240px; overflow-y: auto;">
+                            @{
+                                var assignableRolesList = Model.Roles.Where(r => r.Name != "مدیر کل").ToList();
+                            }
+                            @if (assignableRolesList.Any())
+                            {
+                                <div class="row g-2">
+                                    @for (int i = 0; i < assignableRolesList.Count; i++)
+                                    {
+                                        var r = assignableRolesList[i];
+                                        <div class="col-sm-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input user-role-checkbox" type="checkbox" name="selectedRoles" value="@r.Name" id="quick_user_role_@i" />
+                                                <label class="form-check-label fw-semibold" for="quick_user_role_@i">@r.Name</label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">هیچ نقشی برای انتساب یافت نشد.</span>
+                            }
+                        </div>
+                        <small class="text-muted d-block mt-2">تغییر نقش در این بخش بدون نیاز به وارد کردن کد ملی، ایمیل یا شماره موبایل کاربر ذخیره می‌شود.</small>
+                    </div>
+                    <div id="editUserRolesValidationAlert" class="alert alert-danger py-2 small d-none mb-0">
+                        انتخاب حداقل یک نقش کاربری الزامی است.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary fw-bold">ذخیره نقش‌ها</button>
                 </div>
             </form>
         </div>
@@ -1142,7 +1217,40 @@
             modal.show();
         }
 
+        function openEditUserRolesModal(btn) {
+            const $btn = $(btn);
+            const userId = $btn.attr('data-user-id') || '';
+            const userName = $btn.attr('data-user-name') || '';
+            let userRoles = [];
+            try {
+                userRoles = JSON.parse($btn.attr('data-user-roles') || '[]');
+            } catch (e) {
+                userRoles = [];
+            }
+
+            $('#editUserRolesUserId').val(userId);
+            $('#editUserRolesUserName').text(userName);
+            $('#editUserRolesValidationAlert').addClass('d-none');
+
+            $('.user-role-checkbox').each(function () {
+                const roleVal = $(this).val();
+                $(this).prop('checked', Array.isArray(userRoles) && userRoles.includes(roleVal));
+            });
+
+            const modal = new bootstrap.Modal(document.getElementById('editUserRolesModal'));
+            modal.show();
+        }
+
         $(document).ready(function () {
+            $('#editUserRolesForm').on('submit', function (e) {
+                if ($('.user-role-checkbox:checked').length === 0) {
+                    e.preventDefault();
+                    $('#editUserRolesValidationAlert').removeClass('d-none');
+                } else {
+                    $('#editUserRolesValidationAlert').addClass('d-none');
+                }
+            });
+
             initDynamicTablePagination('#usersHierarchyTable');
             $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
                 if ($(e.target).data('bs-target') === '#tab-users') {

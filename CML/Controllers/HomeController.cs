@@ -130,7 +130,7 @@ namespace CML.Controllers
                 .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
                 .ToList();
 
-                var isManager = User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر");
+                var isManager = User.IsInRole("مدیر کل");
                 var accessibleUserIds = new List<string> { currentUser.Id };
                 if (!isManager)
                 {
@@ -184,7 +184,7 @@ namespace CML.Controllers
                .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
                .ToList();
 
-                var isManager = User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر");
+                var isManager = User.IsInRole("مدیر کل");
                 var accessibleUserIds = new List<string> { currentUser.Id };
                 if (!isManager)
                 {
@@ -237,7 +237,7 @@ namespace CML.Controllers
                .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
                .ToList();
 
-                var isManager = User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر");
+                var isManager = User.IsInRole("مدیر کل");
                 var accessibleUserIds = new List<string> { currentUser.Id };
                 if (!isManager)
                 {
@@ -290,7 +290,7 @@ namespace CML.Controllers
                 return RedirectToAction("Assigned");
             }
 
-            var isManager = User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر");
+            var isManager = User.IsInRole("مدیر کل");
             var accessibleUserIds = new List<string> { currentUser.Id };
             if (!isManager)
             {

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace CML.ViewModels
 {
@@ -29,7 +29,8 @@ namespace CML.ViewModels
         [RegularExpression(@"^09\d{9}$", ErrorMessage = "شماره تماس باید با 09 شروع شده و ۱۱ رقم باشد")]
         public required string PhoneNumber { get; set; }
 
-        [Required(ErrorMessage = "نقش الزامی است")]
-        public required string RoleStr { get; set; } = "کاربر";
+        [Required(ErrorMessage = "انتخاب حداقل یک نقش الزامی است")]
+        [MinLength(1, ErrorMessage = "انتخاب حداقل یک نقش الزامی است")]
+        public List<string> SelectedRoles { get; set; } = new();
     }
 }

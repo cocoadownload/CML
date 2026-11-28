@@ -12,7 +12,7 @@ namespace CML.ViewModels
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
         public string? ProfilePicture { get; set; }
-        public string RoleName { get; set; } = "کاربر";
+        public string RoleName { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
         public bool IsCurrentLoggedInUser { get; set; } = false;
         public bool IsAdminUser { get; set; } = false;
@@ -43,8 +43,7 @@ namespace CML.ViewModels
         [RegularExpression(@"^09\d{9}$", ErrorMessage = "شماره تماس باید با 09 شروع شده و ۱۱ رقم باشد")]
         public string? PhoneNumber { get; set; }
 
-        [Required(ErrorMessage = "انتخاب نقش الزامی است")]
-        public string SelectedRole { get; set; } = string.Empty;
+        public List<string> SelectedRoles { get; set; } = new();
 
         public bool IsActive { get; set; } = true;
 

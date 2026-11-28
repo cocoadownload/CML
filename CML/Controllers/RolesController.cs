@@ -1,3 +1,4 @@
+using CML.Context;
 using CML.Models;
 using CML.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -7,14 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CML.Controllers
 {
-    [Authorize(Roles = "مدیر کل,مدیر سایت,مدیر")]
+    [Authorize(Roles = "مدیر کل,مدیر سایت")]
     public class RolesController : Controller
     {
+        private static readonly string[] ProtectedSystemRoles = ["مدیر کل", "مدیر سایت"];
+
+        private readonly AppDbContext _context;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        public RolesController(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
+        public RolesController(
+            AppDbContext context,
+            RoleManager<IdentityRole> roleManager,
+            UserManager<ApplicationUser> userManager)
         {
+            _context = context;
             _roleManager = roleManager;
             _userManager = userManager;
         }
@@ -72,16 +80,16 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
             }
 
-            if (string.Equals(role.Name, "مدیر کل", StringComparison.OrdinalIgnoreCase))
+            if (ProtectedSystemRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
             {
-                TempData["ErrorMessage"] = "نقش مدیر کل برای اکانت اصلی سامانه ثابت بوده و قابل ویرایش نمی‌باشد.";
+                TempData["ErrorMessage"] = $"نقش سیستمی «{role.Name}» ثابت بوده و قابل ویرایش نمی‌باشد.";
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
             }
 
             roleName = roleName.Trim();
-            if (roleName == "مدیر کل")
+            if (ProtectedSystemRoles.Contains(roleName, StringComparer.OrdinalIgnoreCase))
             {
-                TempData["ErrorMessage"] = "نام «مدیر کل» به عنوان نقش اختصاصی سامانه محفوظ است.";
+                TempData["ErrorMessage"] = $"نام «{roleName}» به عنوان نقش اختصاصی سامانه محفوظ است.";
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
             }
 
@@ -125,8 +133,7 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
             }
 
-            string[] systemRoles = ["مدیر کل", "مدیر سایت", "مدیر", "اداری", "کاربر"];
-            if (systemRoles.Contains(role.Name))
+            if (ProtectedSystemRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
             {
                 TempData["ErrorMessage"] = $"نقش سیستمی «{role.Name}» قابل حذف نمی‌باشد.";
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
@@ -138,6 +145,8 @@ namespace CML.Controllers
                 TempData["ErrorMessage"] = $"امکان حذف نقش «{role.Name}» وجود ندارد زیرا {usersInRole.Count} کاربر به این نقش منتسب هستند. لطفاً ابتدا نقش این کاربران را تغییر دهید.";
                 return RedirectToAction("Index", "Settings", new { tab = "roles" });
             }
+
+            await CleanupRoleHierarchyAsync(id);
 
             var result = await _roleManager.DeleteAsync(role);
             if (result.Succeeded)
@@ -168,7 +177,7 @@ namespace CML.Controllers
 
             foreach (var role in roles)
             {
-                if (string.Equals(role.Name, "مدیر", StringComparison.OrdinalIgnoreCase))
+                if (ProtectedSystemRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
                 {
                     skippedRoles.Add($"«{role.Name}» (نقش سیستمی)");
                     continue;
@@ -180,6 +189,8 @@ namespace CML.Controllers
                     skippedRoles.Add($"«{role.Name}» ({usersInRole.Count} کاربر منتسب)");
                     continue;
                 }
+
+                await CleanupRoleHierarchyAsync(role.Id);
 
                 var result = await _roleManager.DeleteAsync(role);
                 if (result.Succeeded)
@@ -200,6 +211,23 @@ namespace CML.Controllers
             }
 
             return RedirectToAction("Index", "Settings", new { tab = "roles" });
+        }
+
+        private async Task CleanupRoleHierarchyAsync(string roleId)
+        {
+            var rh = await _context.RoleHierarchies.FirstOrDefaultAsync(r => r.RoleId == roleId);
+            if (rh != null) _context.RoleHierarchies.Remove(rh);
+
+            var childHierarchies = await _context.RoleHierarchies.Where(r => r.ParentRoleId == roleId).ToListAsync();
+            foreach (var ch in childHierarchies)
+            {
+                ch.ParentRoleId = null;
+            }
+
+            if (rh != null || childHierarchies.Count > 0)
+            {
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }

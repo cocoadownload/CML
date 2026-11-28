@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CML.Controllers
 {
-    [Authorize(Roles = "مدیر کل,مدیر سایت,مدیر")]
+    [Authorize(Roles = "مدیر کل,مدیر سایت")]
     public class UsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -18,6 +18,23 @@ namespace CML.Controllers
         {
             _userManager = userManager;
             _roleManager = roleManager;
+        }
+
+        private async Task<List<string>> GetAssignableRoleNamesAsync()
+        {
+            return await _roleManager.Roles
+                .Where(r => r.Name != null && r.Name != "مدیر کل")
+                .OrderBy(r => r.Name)
+                .Select(r => r.Name!)
+                .ToListAsync();
+        }
+
+        private async Task PopulateRolesViewBagAsync()
+        {
+            var roleNames = await GetAssignableRoleNamesAsync();
+            ViewBag.Roles = roleNames
+                .Select(name => new SelectListItem { Value = name, Text = name })
+                .ToList();
         }
 
         [HttpGet]
@@ -30,28 +47,49 @@ namespace CML.Controllers
         public async Task<IActionResult> Create()
         {
             ViewBag.Active = "active_users";
-            var roles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
-            ViewBag.Roles = roles
-                .Where(r => r.Name != "مدیر کل" && r.Name != "مدیر")
-                .Select(r => new SelectListItem { Value = r.Name, Text = r.Name })
-                .ToList();
-            return View(new RegisterVM { Username = "", Password = "", FirstName = "", LastName = "", NationalCode = "", Email = "", PhoneNumber = "", RoleStr = "" });
+            await PopulateRolesViewBagAsync();
+            return View(new RegisterVM
+            {
+                Username = "",
+                Password = "",
+                FirstName = "",
+                LastName = "",
+                NationalCode = "",
+                Email = "",
+                PhoneNumber = "",
+                SelectedRoles = new List<string>()
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RegisterVM model)
         {
+            var assignableRoles = await GetAssignableRoleNamesAsync();
+            var selectedRoles = (model.SelectedRoles ?? new List<string>())
+                .Select(r => r?.Trim())
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .Select(r => assignableRoles.FirstOrDefault(ar => string.Equals(ar, r, StringComparison.OrdinalIgnoreCase)))
+                .Where(r => r != null)
+                .Distinct()
+                .Cast<string>()
+                .ToList();
+
+            if (selectedRoles.Count == 0)
+            {
+                ModelState.AddModelError("SelectedRoles", "انتخاب حداقل یک نقش کاربری الزامی است.");
+            }
+
             if (ModelState.IsValid)
             {
-                var existUser = await _userManager.FindByNameAsync(model.Username);
+                var existUser = await _userManager.FindByNameAsync(model.Username.Trim());
                 if (existUser != null)
                 {
                     ModelState.AddModelError("Username", "این نام کاربری از قبل در سامانه ثبت شده است.");
                 }
                 else
                 {
-                    var existNationalCode = await _userManager.Users.AnyAsync(u => u.NationalCode == model.NationalCode);
+                    var existNationalCode = await _userManager.Users.AnyAsync(u => u.NationalCode == model.NationalCode.Trim());
                     if (existNationalCode)
                     {
                         ModelState.AddModelError("NationalCode", "این کد ملی از قبل در سامانه ثبت شده است.");
@@ -74,14 +112,7 @@ namespace CML.Controllers
                         if (result.Succeeded)
                         {
                             // نقش «مدیر کل» به هیچ کاربر جدیدی داده نمی‌شود (مخصوص کاربر admin)
-                            var targetRole = (!string.IsNullOrWhiteSpace(model.RoleStr) && model.RoleStr != "مدیر کل" && model.RoleStr != "مدیر")
-                                ? model.RoleStr
-                                : "کاربر";
-
-                            if (await _roleManager.RoleExistsAsync(targetRole))
-                            {
-                                await _userManager.AddToRoleAsync(user, targetRole);
-                            }
+                            await _userManager.AddToRolesAsync(user, selectedRoles);
                             TempData["SuccessMessage"] = $"کاربر «{user.FirstName} {user.LastName}» با موفقیت افزوده شد.";
                             return RedirectToAction("Index", "Settings", new { tab = "users" });
                         }
@@ -95,11 +126,8 @@ namespace CML.Controllers
             }
 
             ViewBag.Active = "active_users";
-            var allRoles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
-            ViewBag.Roles = allRoles
-                .Where(r => r.Name != "مدیر کل" && r.Name != "مدیر")
-                .Select(r => new SelectListItem { Value = r.Name, Text = r.Name })
-                .ToList();
+            await PopulateRolesViewBagAsync();
+            model.SelectedRoles = selectedRoles;
             return View(model);
         }
 
@@ -140,7 +168,7 @@ namespace CML.Controllers
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            var currentRole = isAdminUser ? "مدیر کل" : (roles.FirstOrDefault() ?? "");
+            var currentRoles = isAdminUser ? new List<string> { "مدیر کل" } : roles.ToList();
 
             var model = new UserEditVM
             {
@@ -151,7 +179,7 @@ namespace CML.Controllers
                 NationalCode = user.NationalCode,
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
-                SelectedRole = currentRole,
+                SelectedRoles = currentRoles,
                 IsActive = isAdminUser ? true : user.IsActive,
                 IsCurrentLoggedInUser = isCurrentLoggedInUser,
                 IsAdminUser = isAdminUser,
@@ -162,11 +190,7 @@ namespace CML.Controllers
 
             ViewBag.Active = "active_users";
             // نقش «مدیر کل» تنها برای admin است و برای سایر کاربران قابل انتخاب نیست
-            var allRoles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
-            ViewBag.Roles = allRoles
-                .Where(r => r.Name != "مدیر کل" && r.Name != "مدیر")
-                .Select(r => new SelectListItem { Value = r.Name, Text = r.Name })
-                .ToList();
+            await PopulateRolesViewBagAsync();
 
             return View(model);
         }
@@ -198,6 +222,31 @@ namespace CML.Controllers
             model.IsCurrentLoggedInUser = isCurrentLoggedInUser;
             model.IsAdminUser = isAdminUser;
             model.CanEditRole = canEditRole;
+
+            var assignableRoles = await GetAssignableRoleNamesAsync();
+            var selectedRoles = new List<string>();
+            if (canEditRole)
+            {
+                selectedRoles = (model.SelectedRoles ?? new List<string>())
+                    .Select(r => r?.Trim())
+                    .Where(r => !string.IsNullOrWhiteSpace(r))
+                    .Select(r => assignableRoles.FirstOrDefault(ar => string.Equals(ar, r, StringComparison.OrdinalIgnoreCase)))
+                    .Where(r => r != null)
+                    .Distinct()
+                    .Cast<string>()
+                    .ToList();
+
+                if (selectedRoles.Count == 0)
+                {
+                    ModelState.AddModelError("SelectedRoles", "انتخاب حداقل یک نقش کاربری الزامی است.");
+                }
+            }
+            else
+            {
+                var existingUserRoles = await _userManager.GetRolesAsync(user);
+                selectedRoles = isAdminUser ? new List<string> { "مدیر کل" } : existingUserRoles.ToList();
+                model.SelectedRoles = selectedRoles;
+            }
 
             if (ModelState.IsValid)
             {
@@ -248,20 +297,20 @@ namespace CML.Controllers
                         // مدیریت نقش:
                         // ۱. کاربر جاری نباید بتواند نقش خود را تغییر دهد
                         // ۲. نقش مدیر کل برای admin توسط هیچ‌کس قابل ویرایش نیست
-                        // ۳. سایر کاربران می‌توانند نقشی به جز مدیر کل دریافت کنند
-                        if (!isCurrentLoggedInUser && !isAdminUser)
+                        // ۳. سایر کاربران می‌توانند یک یا چند نقش به جز مدیر کل دریافت کنند
+                        if (canEditRole)
                         {
-                            if (!string.IsNullOrWhiteSpace(model.SelectedRole) && model.SelectedRole != "مدیر کل" && model.SelectedRole != "مدیر")
+                            var currentRoles = await _userManager.GetRolesAsync(user);
+                            var rolesToRemove = currentRoles.Except(selectedRoles, StringComparer.OrdinalIgnoreCase).ToList();
+                            var rolesToAdd = selectedRoles.Except(currentRoles, StringComparer.OrdinalIgnoreCase).ToList();
+
+                            if (rolesToRemove.Count > 0)
                             {
-                                var currentRoles = await _userManager.GetRolesAsync(user);
-                                if (!currentRoles.Contains(model.SelectedRole))
-                                {
-                                    await _userManager.RemoveFromRolesAsync(user, currentRoles);
-                                    if (await _roleManager.RoleExistsAsync(model.SelectedRole))
-                                    {
-                                        await _userManager.AddToRoleAsync(user, model.SelectedRole);
-                                    }
-                                }
+                                await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                            }
+                            if (rolesToAdd.Count > 0)
+                            {
+                                await _userManager.AddToRolesAsync(user, rolesToAdd);
                             }
                         }
                         else if (isAdminUser)
@@ -298,9 +347,86 @@ namespace CML.Controllers
             }
 
             ViewBag.Active = "active_users";
-            var allRoles = await _roleManager.Roles.OrderBy(r => r.Name).ToListAsync();
-            ViewBag.Roles = allRoles.Select(r => new SelectListItem { Value = r.Name, Text = r.Name }).ToList();
+            await PopulateRolesViewBagAsync();
+            if (canEditRole)
+            {
+                model.SelectedRoles = selectedRoles;
+            }
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateRoles(string userId, List<string>? selectedRoles)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                TempData["ErrorMessage"] = "شناسه کاربر نامعتبر است.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+            {
+                TempData["ErrorMessage"] = "کاربر مورد نظر یافت نشد.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            var currentLoggedInUser = await _userManager.GetUserAsync(User);
+            if (currentLoggedInUser != null && currentLoggedInUser.Id == user.Id)
+            {
+                TempData["ErrorMessage"] = "شما نمی‌توانید نقش حساب کاربری جاری خود را تغییر دهید.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            if (string.Equals(user.UserName, "admin", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = "نقش حساب کاربری اصلی مدیر کل (admin) قابل تغییر نیست.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            var assignableRoles = await GetAssignableRoleNamesAsync();
+            var validSelectedRoles = (selectedRoles ?? new List<string>())
+                .Select(r => r?.Trim())
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .Select(r => assignableRoles.FirstOrDefault(ar => string.Equals(ar, r, StringComparison.OrdinalIgnoreCase)))
+                .Where(r => r != null)
+                .Distinct()
+                .Cast<string>()
+                .ToList();
+
+            if (validSelectedRoles.Count == 0)
+            {
+                TempData["ErrorMessage"] = "انتخاب حداقل یک نقش کاربری الزامی است.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            var rolesToRemove = currentRoles.Except(validSelectedRoles, StringComparer.OrdinalIgnoreCase).ToList();
+            var rolesToAdd = validSelectedRoles.Except(currentRoles, StringComparer.OrdinalIgnoreCase).ToList();
+
+            if (rolesToRemove.Count > 0)
+            {
+                var removeResult = await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                if (!removeResult.Succeeded)
+                {
+                    TempData["ErrorMessage"] = string.Join(" | ", removeResult.Errors.Select(e => e.Description));
+                    return RedirectToAction("Index", "Settings", new { tab = "users" });
+                }
+            }
+
+            if (rolesToAdd.Count > 0)
+            {
+                var addResult = await _userManager.AddToRolesAsync(user, rolesToAdd);
+                if (!addResult.Succeeded)
+                {
+                    TempData["ErrorMessage"] = string.Join(" | ", addResult.Errors.Select(e => e.Description));
+                    return RedirectToAction("Index", "Settings", new { tab = "users" });
+                }
+            }
+
+            TempData["SuccessMessage"] = $"نقش‌های کاربر «{user.FirstName} {user.LastName}» با موفقیت به‌روزرسانی شد.";
+            return RedirectToAction("Index", "Settings", new { tab = "users" });
         }
 
         [HttpPost]

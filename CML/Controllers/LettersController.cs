@@ -36,7 +36,7 @@ namespace CML.Controllers
 
         private async Task<bool> CanAccessLetterAsync(Letter letter, ApplicationUser currentUser)
         {
-            if (User.IsInRole("مدیر کل") || User.IsInRole("مدیر سایت") || User.IsInRole("مدیر")) return true;
+            if (User.IsInRole("مدیر کل")) return true;
             var accessibleIds = await _hierarchyService.GetAllSubordinateUserIdsAsync(currentUser.Id);
             accessibleIds.Add(currentUser.Id);
 

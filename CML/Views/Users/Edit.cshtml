@@ -65,14 +65,24 @@
                                 <span asp-validation-for="NationalCode" class="text-danger small"></span>
                             </div>
 
-                            <div class="col-md-6">
-                                <label asp-for="SelectedRole" class="form-label fw-bold">نقش کاربری <span class="text-danger">*</span></label>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">نقش‌های کاربری <span class="text-danger">*</span></label>
                                 @if (!Model.CanEditRole)
                                 {
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-light"><i class="fa-solid fa-shield-halved text-muted"></i></span>
-                                        <input type="text" class="form-control bg-light text-muted fw-bold" value="@Model.SelectedRole" readonly />
-                                        <input type="hidden" asp-for="SelectedRole" />
+                                    <div class="p-3 bg-light rounded border d-flex flex-wrap align-items-center gap-2">
+                                        <i class="fa-solid fa-shield-halved text-muted"></i>
+                                        @if (Model.SelectedRoles != null && Model.SelectedRoles.Any())
+                                        {
+                                            @foreach (var roleName in Model.SelectedRoles)
+                                            {
+                                                <span class="badge bg-secondary">@roleName</span>
+                                                <input type="hidden" name="SelectedRoles" value="@roleName" />
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">بدون نقش</span>
+                                        }
                                     </div>
                                     <small class="text-danger d-block mt-1">
                                         @if (Model.IsAdminUser)
@@ -87,20 +97,30 @@
                                 }
                                 else
                                 {
-                                    <div class="input-group">
-                                        <span class="input-group-text"><i class="fa-solid fa-shield-halved text-warning"></i></span>
-                                        <select asp-for="SelectedRole" class="form-select border-warning">
-                                            <option value="">-- انتخاب نقش کاربری --</option>
-                                            @if (roles != null)
-                                            {
-                                                @foreach (var r in roles)
+                                    <div class="border rounded p-3 bg-light border-warning">
+                                        @if (roles != null && roles.Any())
+                                        {
+                                            <div class="row g-2">
+                                                @for (int i = 0; i < roles.Count; i++)
                                                 {
-                                                    <option value="@r.Value" selected="@(Model.SelectedRole == r.Value)">@r.Text</option>
+                                                    var r = roles[i];
+                                                    var isChecked = Model.SelectedRoles != null && Model.SelectedRoles.Contains(r.Value);
+                                                    <div class="col-sm-6 col-md-4">
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="checkbox" name="SelectedRoles" value="@r.Value" id="edit_role_@i" @(isChecked ? "checked" : "") />
+                                                            <label class="form-check-label fw-semibold" for="edit_role_@i">@r.Text</label>
+                                                        </div>
+                                                    </div>
                                                 }
-                                            }
-                                        </select>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">هیچ نقشی برای انتساب یافت نشد.</span>
+                                        }
                                     </div>
-                                    <span asp-validation-for="SelectedRole" class="text-danger small"></span>
+                                    <small class="text-muted d-block mt-1">می‌توانید هم‌زمان چند نقش (مثلاً نقش سازمانی و نقش «مدیر سایت») را برای کاربر انتخاب کنید.</small>
+                                    <span asp-validation-for="SelectedRoles" class="text-danger small"></span>
                                 }
                             </div>
 
