@@ -148,43 +148,43 @@
                         </div> <!-- ENd of row-->
                     </div> <!-- End of container fluid -->
                 </header>
-                <div id="mainContainre" class="flex-grow-1 overflow-auto" style="min-height: 0; min-width: 0;">
-                    @if (user != null)
-                    {
-                        var missingProfileItems = new List<string>();
-                        if (string.IsNullOrWhiteSpace(user.FirstName) || string.IsNullOrWhiteSpace(user.LastName))
-                            missingProfileItems.Add("نام و نام خانوادگی");
-                        if (string.IsNullOrWhiteSpace(user.NationalCode))
-                            missingProfileItems.Add("کد ملی");
-                        if (string.IsNullOrWhiteSpace(user.Email))
-                            missingProfileItems.Add("ایمیل");
-                        else if (!user.EmailConfirmed)
-                            missingProfileItems.Add("تایید ایمیل");
-                        if (string.IsNullOrWhiteSpace(user.PhoneNumber))
-                            missingProfileItems.Add("شماره همراه");
-                        else if (!user.PhoneNumberConfirmed)
-                            missingProfileItems.Add("تایید شماره همراه");
+                @if (user != null)
+                {
+                    var missingProfileItems = new List<string>();
+                    if (string.IsNullOrWhiteSpace(user.FirstName) || string.IsNullOrWhiteSpace(user.LastName))
+                        missingProfileItems.Add("نام و نام خانوادگی");
+                    if (string.IsNullOrWhiteSpace(user.NationalCode))
+                        missingProfileItems.Add("کد ملی");
+                    if (string.IsNullOrWhiteSpace(user.Email))
+                        missingProfileItems.Add("ایمیل");
+                    else if (!user.EmailConfirmed)
+                        missingProfileItems.Add("تایید ایمیل");
+                    if (string.IsNullOrWhiteSpace(user.PhoneNumber))
+                        missingProfileItems.Add("شماره همراه");
+                    else if (!user.PhoneNumberConfirmed)
+                        missingProfileItems.Add("تایید شماره همراه");
 
-                        if (missingProfileItems.Count > 0)
-                        {
-                            var isProfilePage = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Profile", StringComparison.OrdinalIgnoreCase);
-                            <div class="alert alert-warning border-0 border-bottom border-warning rounded-0 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm" role="alert">
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="fa-duotone fa-triangle-exclamation text-warning fs-5"></i>
-                                    <span class="small fw-semibold text-dark">
-                                        پروفایل کاربری شما کامل نیست؛ لطفاً نسبت به تکمیل و تایید موارد زیر اقدام نمایید:
-                                        <span class="badge bg-warning text-dark ms-1">@string.Join("، ", missingProfileItems)</span>
-                                    </span>
-                                </div>
-                                @if (!isProfilePage)
-                                {
-                                    <a asp-controller="Profile" asp-action="Index" class="btn btn-warning btn-sm fw-bold text-dark text-nowrap">
-                                        <i class="fa-duotone fa-user-pen ms-1"></i>تکمیل پروفایل
-                                    </a>
-                                }
+                    if (missingProfileItems.Count > 0)
+                    {
+                        var isProfilePage = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Profile", StringComparison.OrdinalIgnoreCase);
+                        <div class="alert alert-warning border-0 border-bottom border-warning rounded-0 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm flex-shrink-0" role="alert">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-duotone fa-triangle-exclamation text-warning fs-5"></i>
+                                <span class="small fw-semibold text-dark">
+                                    پروفایل کاربری شما کامل نیست؛ لطفاً نسبت به تکمیل و تایید موارد زیر اقدام نمایید:
+                                    <span class="badge bg-warning text-dark ms-1">@string.Join("، ", missingProfileItems)</span>
+                                </span>
                             </div>
-                        }
+                            @if (!isProfilePage)
+                            {
+                                <a asp-controller="Profile" asp-action="Index" class="btn btn-warning btn-sm fw-bold text-dark text-nowrap">
+                                    <i class="fa-duotone fa-user-pen ms-1"></i>تکمیل پروفایل
+                                </a>
+                            }
+                        </div>
                     }
+                }
+                <div id="mainContainre" class="flex-grow-1 overflow-auto" style="min-height: 0; min-width: 0;">
                     @RenderBody()
                 </div>
             </div>

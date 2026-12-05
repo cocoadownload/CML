@@ -85,7 +85,7 @@ function changePageSize(size) {
  * - پیش‌فرض: ۲۵ ردیف در هر صفحه
  * - اگر ردیف‌ها <= ۲۵: هیچ صفحه‌بندی و کنترلی نمایش داده نمی‌شود.
  * - اگر ردیف‌ها > ۲۵: گزینه‌های مجاز از بین [25, 50, 75, 100] که <= کل تعداد ردیف‌ها باشند و در پایان «همه».
- * - در حالت «همه»: خود جدول/کانتینر اسکرول عمودی می‌خورد (overflow-y: auto و max-height: 550px).
+ * - در حالت «همه»: ارتفاع جدول با ارتفاع صفحه هماهنگ می‌شود و صفحه فقط یک اسکرول عمودی دارد.
  */
 function initDynamicTablePagination(tableSelector, containerSelector) {
     const $table = $(tableSelector);
@@ -97,12 +97,12 @@ function initDynamicTablePagination(tableSelector, containerSelector) {
     const totalRows = $rows.length;
 
     // پاکسازی صفحه‌بندی قبلی
-    const existingPagination = $table.next('.dynamic-table-pagination');
+    const existingPagination = ($container.length ? $container : $table).next('.dynamic-table-pagination');
     if (existingPagination.length) existingPagination.remove();
 
     if (totalRows <= 25) {
         $rows.show();
-        $container.css({ 'max-height': '', 'overflow-y': '' });
+        $container.css({ 'max-height': '', 'overflow-y': 'hidden' });
         return;
     }
 
@@ -139,21 +139,17 @@ function initDynamicTablePagination(tableSelector, containerSelector) {
     }
 
     function render() {
+        $container.css({
+            'max-height': '',
+            'overflow-y': 'hidden'
+        });
+
         if (pageSize === 'all') {
             $rows.show();
-            $container.css({
-                'max-height': '550px',
-                'overflow-y': 'auto'
-            });
             $pagination.find('.dynamic-info-text').text(`نمایش همه ${totalRows} ردیف`);
             $pagination.find('.dynamic-page-buttons').empty();
             return;
         }
-
-        $container.css({
-            'max-height': '',
-            'overflow-y': ''
-        });
 
         const size = parseInt(pageSize, 10);
         const totalPages = Math.ceil(totalRows / size);

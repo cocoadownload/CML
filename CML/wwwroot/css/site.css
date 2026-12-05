@@ -343,6 +343,21 @@ tbody tr td, table.dataTable td.dt-type-date {
 .dt-scroll-headInner, table.table, .dt-scroll-footInner {
     width: 100% !important;
 }
+#myTable_wrapper .dt-scroll-body {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    height: auto !important;
+    max-height: none !important;
+}
+#myTable_wrapper .dt-scroll-head {
+    position: sticky !important;
+    top: 0;
+    z-index: 5;
+    background-color: #fff;
+}
+#myTable {
+    margin-bottom: 0 !important;
+}
 tfoot th input {
     width:100%;
     border: 1px solid #7a7a7a;

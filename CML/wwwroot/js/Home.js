@@ -64,13 +64,7 @@ $(document).ready(function () {
         info: false,
         columnDefs: columnDefs,
         autoWidth: false,
-        fixedHeader: {
-            header: true,
-            footer: false
-        },
-        scrollX: '100%',
-        scrollCollapse: false,
-        scrollY: '72vh'
+        scrollX: '100%'
     });
 
     table.on('requestChild', function (e, row) {

@@ -16,7 +16,7 @@
 }
 
 <div class="page-content-wrapper px-2">
-    <div class="d-flex flex-column h-100 ">
+    <div class="d-flex flex-column">
         <div class="d-flex w-100 p-2">
             <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
                 <i class="fa-solid fa-filter"></i>
@@ -54,8 +54,8 @@
             @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
 
         </div>
-        <div class="flex-grow-1" style="@(Model.PageSize >= Model.TotalCount ? "overflow-y: auto; max-height: 550px;" : "")">
-            <table id="myTable" class=" table table-striped table-bordered cell-border h-100">
+        <div class="flex-grow-1">
+            <table id="myTable" class="table table-striped table-bordered cell-border" style="width:100%">
 
                 <thead>
                     <tr class="header-table" style="width:100%">
@@ -75,7 +75,7 @@
                         <th>حذف / ویرایش</th>
                     </tr>
                 </thead>
-                <tbody class="flex-grow-1 overflow-auto">
+                <tbody>
                     @foreach (var item in Model.Items)
                     {
                         var itemType = TypeLetter.Find(x => x.Type_Id == item.Type_Id);
