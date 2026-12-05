@@ -15,235 +15,248 @@
     var ThisAction = ViewBag.ThisAction;
 }
 
-<div class="page-content-wrapper px-2">
+<div class="page-content-wrapper modern-page-shell">
     <div class="d-flex flex-column">
-        <div class="d-flex w-100 p-2">
-            <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                <i class="fa-solid fa-filter"></i>
-               جستجو
-            </button>
-            @if ( filters.Type_Id != null ||
-            !string.IsNullOrEmpty(filters.Send_Receive) ||
-            !string.IsNullOrEmpty(filters.Letter_Title) ||
-            !string.IsNullOrEmpty(filters.Receiver) ||
-            !string.IsNullOrEmpty(filters.Sender) ||
-            !string.IsNullOrEmpty(filters.Letter_Num) ||
-            !string.IsNullOrEmpty(filters.PersianDate) ||
-            !string.IsNullOrEmpty(filters.Refrence) ||
-            !string.IsNullOrEmpty(filters.Mention_id) ||
-            !string.IsNullOrEmpty(filters.CreatorUser))
-            {
-                <form asp-action="@ThisAction" method="get">
-                    <input type="hidden" name="clearFilters" value="true" />
-                    <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
-                </form>
-            }
-            <!-- Modal -->
-            @{
-                var viewData = new ViewDataDictionary(ViewData);
-                if (!viewData.ContainsKey("TypeLetter"))
-                {
-                    viewData["TypeLetter"] = ViewBag.TypeLetter;
-                }
-                if (!viewData.ContainsKey("UsersList"))
-                {
-                    viewData["UsersList"] = ViewBag.UsersList;
-                }
-            }
+        <div class="modern-toolbar-card">
+            <div class="modern-page-title-group">
+                <div class="modern-title-icon">
+                    <i class="fa-duotone fa-books"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">همه اسناد و مکاتبات</h5>
+                    <span class="text-muted small">مجموع @Model.TotalCount سند ثبت‌شده</span>
+                </div>
+            </div>
 
-            @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
-
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <button type="button" class="btn btnFilter btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                    <i class="fa-duotone fa-sliders ms-1"></i>
+                    جستجو و فیلتر
+                </button>
+                @if (filters.Type_Id != null ||
+                !string.IsNullOrEmpty(filters.Send_Receive) ||
+                !string.IsNullOrEmpty(filters.Letter_Title) ||
+                !string.IsNullOrEmpty(filters.Receiver) ||
+                !string.IsNullOrEmpty(filters.Sender) ||
+                !string.IsNullOrEmpty(filters.Letter_Num) ||
+                !string.IsNullOrEmpty(filters.PersianDate) ||
+                !string.IsNullOrEmpty(filters.Refrence) ||
+                !string.IsNullOrEmpty(filters.Mention_id) ||
+                !string.IsNullOrEmpty(filters.CreatorUser))
+                {
+                    <form asp-action="@ThisAction" method="get" class="d-inline">
+                        <input type="hidden" name="clearFilters" value="true" />
+                        <button type="submit" class="btn btn-outline-secondary btn-sm px-3 py-2">
+                            <i class="fa-duotone fa-filter-circle-xmark ms-1"></i>پاک کردن فیلترها
+                        </button>
+                    </form>
+                }
+                <a asp-controller="Letters" asp-action="Create" class="btn btn-outline-primary btn-sm px-3 py-2">
+                    <i class="fa-duotone fa-file-plus ms-1"></i>سند جدید
+                </a>
+            </div>
         </div>
-        <div class="flex-grow-1">
-            <table id="myTable" class="table table-striped table-bordered cell-border" style="width:100%">
 
-                <thead>
-                    <tr class="header-table" style="width:100%">
-                        <th></th>
-                        <th class="">نوع سند</th>
-                        <th>ایجاد کننده</th>
-                        <th>ارسال شده/دریافت شده</th>
-                        <th>گیرنده/فرستنده</th>
-                        <th>عنوان</th>
-                        <th>شماره</th>
-                        <th>تاریخ</th>
-                        <th>فایل پیوست</th>
-                        <th>ارجاع به سند</th>
-                        <th>قابل توجه</th>
-                        <th>توضیحات</th>
-                        <th>پاسخ</th>
-                        <th>حذف / ویرایش</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model.Items)
-                    {
-                        var itemType = TypeLetter.Find(x => x.Type_Id == item.Type_Id);
-                        if (itemType != null)
+        @{
+            var viewData = new ViewDataDictionary(ViewData);
+            if (!viewData.ContainsKey("TypeLetter"))
+            {
+                viewData["TypeLetter"] = ViewBag.TypeLetter;
+            }
+            if (!viewData.ContainsKey("UsersList"))
+            {
+                viewData["UsersList"] = ViewBag.UsersList;
+            }
+        }
+        @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
+
+        <div class="modern-table-card">
+            <div class="flex-grow-1">
+                <table id="myTable" class="table table-striped table-hover table-bordered cell-border" style="width:100%">
+                    <thead>
+                        <tr class="header-table" style="width:100%">
+                            <th></th>
+                            <th class="">نوع سند</th>
+                            <th>ایجاد کننده</th>
+                            <th>ارسال شده/دریافت شده</th>
+                            <th>گیرنده/فرستنده</th>
+                            <th>عنوان</th>
+                            <th>شماره</th>
+                            <th>تاریخ</th>
+                            <th>فایل پیوست</th>
+                            <th>ارجاع به سند</th>
+                            <th>قابل توجه</th>
+                            <th>توضیحات</th>
+                            <th>پاسخ</th>
+                            <th>حذف / ویرایش</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
                         {
-                            <tr>
-                                <td></td>
-                                <td>
-                                    @itemType.Type_Description
-                                </td>
-                                <td>
-                                    @(item.CreaterLetter?.User != null ? $"{item.CreaterLetter.User.FirstName} {item.CreaterLetter.User.LastName}" : "کاربر بایگانی‌شده")
-                                </td>
-                                <td>
-                                    @if (item.Send_Receive == "Sender")
-                                    {
-                                        <span>سند دریافت شده</span>
-                                    }
-                                    else if (item.Send_Receive == "Receiver")
-                                    {
-                                        <span>سند ارسال شده</span>
-                                    }
-
-                                    else
-                                    {
-                                        <span>----</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.Send_Receive == "Sender")
-                                    {
-                                        <span>@item.Sender</span>
-                                    }
-                                    else if (item.Send_Receive == "Receiver")
-                                    {
-                                        <span>@item.Receiver</span>
-                                    }
-
-                                    else
-                                    {
-                                        <span>----</span>
-                                    }
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Letter_Title)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Letter_Num)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Persian_Date)
-                                </td>
-                                <td>
-                                    <div id="comment_attach_container">
-                                        @if (item.Attachs != null)
+                            var itemType = TypeLetter.Find(x => x.Type_Id == item.Type_Id);
+                            if (itemType != null)
+                            {
+                                <tr>
+                                    <td></td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@itemType.Type_Description</span>
+                                    </td>
+                                    <td>
+                                        @(item.CreaterLetter?.User != null ? $"{item.CreaterLetter.User.FirstName} {item.CreaterLetter.User.LastName}" : "کاربر بایگانی‌شده")
+                                    </td>
+                                    <td>
+                                        @if (item.Send_Receive == "Sender")
                                         {
-                                            @foreach (var attachFile in item.Attachs)
-                                            {
-                                                string file = attachFile.Attach_Name;
-                                                string filePath = Url.Action("DownloadFile", "Letters", new { id = item.Letter_Id, fileName = attachFile.Attach_Name }) ?? "#";
-                                                <div class="item">
-                                                    @if (file.Contains(".jpg"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/jpg.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".xlsx"))
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img style="width:100%" src="~/images/svgiconfile/xlsx.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".doc"))
-                                                    {
-                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/doc.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".docx"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/docx.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".pdf"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/pdf.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".rar"))
-                                                    {
-                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/rar.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".zip"))
-                                                    {
-                                                        <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/zip.svg" />
-                                                        </a>
-                                                    }
-                                                    else
-                                                    {
-                                                        <a href="@filePath" title="@file">
-                                                            <img src="~/images/svgiconfile/doc.svg" />
-                                                        </a>
-                                                    }
-                                                </div>
-                                            }
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle">سند دریافت شده</span>
                                         }
-                                    </div>
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Refrence)
-                                </td>
-                                <td style="direction:ltr">
-                                    @foreach (var user1 in item.Users)
-                                    {
-                                        <span>@user1.UserName</span>
-                                        @if (SeenLetters != null)
+                                        else if (item.Send_Receive == "Receiver")
                                         {
-                                            <input id="user_@user1.UserName" type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user1.Id &&
-                                   sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">سند ارسال شده</span>
                                         }
                                         else
                                         {
-                                            <input type="checkbox" disabled />
+                                            <span class="text-muted">----</span>
                                         }
-                                    }
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Description)
-                                </td>
-                                <td>
-                                    @foreach (var res in item.Responsives)
-                                    {
-                                        <fieldset class="comment">
-                                            <legend>@res.User_Id <span>(@res.Res_Date)</span></legend>
-                                            <div class="content">@res.Res_Text</div>
-                                        </fieldset>
-
-                                    }
-                                </td>
-                                <td>
-                                    <div class="d-flex justify-content-center align-items-center;">
-                                        <form action="/Letters/Delete/@item.Letter_Id" method="post" class="delete-form">
-                                            @Html.AntiForgeryToken()
-                                            <button class="btn btn-outline-danger del-icon" title="حذف" onclick="confirmDelete(this, event)">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </form>
-                                        <form asp-controller="Letters" asp-action="Edit" asp-route-id="@item.Letter_Id" method="get">
-                                            <button type="submit" class="btn btn-outline-success" title="ویرایش">
-                                                <i class="fa-solid fa-edit"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td>
+                                        @if (item.Send_Receive == "Sender")
+                                        {
+                                            <span>@item.Sender</span>
+                                        }
+                                        else if (item.Send_Receive == "Receiver")
+                                        {
+                                            <span>@item.Receiver</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">----</span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">
+                                        @Html.DisplayFor(modelItem => item.Letter_Title)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Letter_Num)
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @Html.DisplayFor(modelItem => item.Persian_Date)
+                                    </td>
+                                    <td>
+                                        <div id="comment_attach_container">
+                                            @if (item.Attachs != null)
+                                            {
+                                                @foreach (var attachFile in item.Attachs)
+                                                {
+                                                    string file = attachFile.Attach_Name;
+                                                    string filePath = Url.Action("DownloadFile", "Letters", new { id = item.Letter_Id, fileName = attachFile.Attach_Name }) ?? "#";
+                                                    <div class="item">
+                                                        @if (file.Contains(".jpg"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" data-fancybox="gallery" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/jpg.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".xlsx"))
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img style="width:100%" src="~/images/svgiconfile/xlsx.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".doc"))
+                                                        {
+                                                            <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/doc.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".docx"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/docx.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".pdf"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/pdf.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".rar"))
+                                                        {
+                                                            <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/rar.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".zip"))
+                                                        {
+                                                            <a href="@filePath" title="@file" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/zip.svg" />
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="@filePath" title="@file">
+                                                                <img src="~/images/svgiconfile/doc.svg" />
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Refrence)
+                                    </td>
+                                    <td style="direction:ltr">
+                                        @foreach (var user1 in item.Users)
+                                        {
+                                            <span>@user1.UserName</span>
+                                            @if (SeenLetters != null)
+                                            {
+                                                <input id="user_@user1.UserName" type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user1.Id &&
+                                       sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
+                                            }
+                                            else
+                                            {
+                                                <input type="checkbox" disabled />
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Description)
+                                    </td>
+                                    <td>
+                                        @foreach (var res in item.Responsives)
+                                        {
+                                            <fieldset class="comment">
+                                                <legend>@res.User_Id <span>(@res.Res_Date)</span></legend>
+                                                <div class="content">@res.Res_Text</div>
+                                            </fieldset>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center align-items-center gap-1">
+                                            <form action="/Letters/Delete/@item.Letter_Id" method="post" class="delete-form">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-sm btn-outline-danger del-icon m-0" title="حذف" onclick="confirmDelete(this, event)">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Letters" asp-action="Edit" asp-route-id="@item.Letter_Id" method="get">
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="ویرایش">
+                                                    <i class="fa-solid fa-edit"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
                         }
-                    }
-                </tbody>
-            </table>
-        </div>
-        @if (Model.TotalCount > 25)
-        {
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalCount > 25)
+            {
             <div class="footerTable">
                 <div class="d-flex justify-content-center align-items-center gap-4">
                     <div class="d-flex align-items-center gap-2">
@@ -313,6 +326,7 @@
                 </div>
             </div>
         }
+        </div>
     </div>
 </div>
 @section Scripts {

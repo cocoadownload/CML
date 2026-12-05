@@ -1,4 +1,4 @@
-﻿@using CML.ViewModels
+@using CML.ViewModels
 @model FilterVM
 @{
     var TypeLetter = ViewData["TypeLetter"] as List<TypeOfLetter>;
@@ -6,25 +6,26 @@
     var Roles = ViewData["Roles"] as List<SelectListItem>;
 }
 
-
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">جستجو</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="exampleModalLabel">
+                    <span class="modern-title-icon" style="width:32px;height:32px;font-size:14px;">
+                        <i class="fa-duotone fa-magnifying-glass"></i>
+                    </span>
+                    <span>جستجو و فیلتر پیشرفته اسناد</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
             </div>
             <form asp-action='@ViewData["ThisAction"]' asp-controller="Home" method="get">
-
-            <div class="modal-body">
-                
-                    <div class="row">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
                         <!-- نوع سند -->
-                        <div class="col-md-6 mb-3">
-                            <label for="documentType" class="form-label">نوع سند</label>
-
+                        <div class="col-md-6">
+                            <label for="documentType" class="form-label small fw-bold">نوع سند</label>
                             <select asp-for="Type_Id" class="form-select" id="documentType">
-                                <option value=""></option>
+                                <option value="">همه انواع سند</option>
                                 @foreach (var type in TypeLetter ?? new List<TypeOfLetter>())
                                 {
                                     <option value="@type.Type_Id">@type.Type_Description</option>
@@ -33,71 +34,68 @@
                         </div>
 
                         <!-- ایجاد کننده -->
-                        <div class="col-md-6 mb-3">
-                            <label for="creator" class="form-label">ایجاد کننده</label>
+                        <div class="col-md-6">
+                            <label for="creator" class="form-label small fw-bold">ایجاد کننده</label>
                             <select asp-for="CreatorUser" class="form-select" id="creator">
-                                <option value=""></option>
+                                <option value="">همه کاربران</option>
                                 @foreach (var userCreator in UsersList ?? new List<SelectListItem>())
                                 {
                                     <option value="@userCreator.Value">@userCreator.Text</option>
                                 }
                             </select>
                         </div>
-                    </div>
-                    <div class="row">
+
                         <!-- ارسال شده / دریافت شده -->
-                        <div class="col-md-6 mb-3">
-                            <label for="sendReceive" class="form-label">ارسال شده / دریافت شده</label>
+                        <div class="col-md-6">
+                            <label for="sendReceive" class="form-label small fw-bold">ارسال شده / دریافت شده</label>
                             <select class="form-select" asp-for="Send_Receive" id="sendReceive">
-                                <option value=""></option>
+                                <option value="">همه موارد</option>
                                 <option value="Receiver">سند ارسال شده</option>
                                 <option value="Sender">سند دریافت شده</option>
                             </select>
                         </div>
+
                         <!-- عنوان -->
-                        <div class="col-md-6 mb-3">
-                            <label for="title" class="form-label">عنوان</label>
-                            <input type="text" name="Letter_Title" asp-for="Letter_Title" class="form-control">
+                        <div class="col-md-6">
+                            <label for="title" class="form-label small fw-bold">عنوان سند</label>
+                            <input type="text" name="Letter_Title" asp-for="Letter_Title" class="form-control" id="title" placeholder="بخشی از عنوان را وارد کنید..." />
                         </div>
-                    </div>
-                    <div class="row">
+
                         <!-- گیرنده -->
-                        <div class="col-md-6 mb-3">
-                            <label for="Receiver" class="form-label">گیرنده</label>
-                            <input asp-for="Receiver" type="text" class="form-control" id="Receiver">
+                        <div class="col-md-6">
+                            <label for="Receiver" class="form-label small fw-bold">گیرنده</label>
+                            <input asp-for="Receiver" type="text" class="form-control" id="Receiver" placeholder="نام گیرنده..." />
                         </div>
 
                         <!-- فرستنده -->
-                        <div class="col-md-6 mb-3">
-                            <label for="sender" class="form-label">فرستنده</label>
-                            <input asp-for="Sender" type="text" class="form-control" id="sender">
+                        <div class="col-md-6">
+                            <label for="sender" class="form-label small fw-bold">فرستنده</label>
+                            <input asp-for="Sender" type="text" class="form-control" id="sender" placeholder="نام فرستنده..." />
                         </div>
-                    </div>
-                    <div class="row">
+
                         <!-- شماره -->
-                        <div class="col-md-6 mb-3">
-                            <label for="number" class="form-label">شماره سند</label>
-                            <input asp-for="Letter_Num" type="text" class="form-control" id="number">
+                        <div class="col-md-6">
+                            <label for="number" class="form-label small fw-bold">شماره سند</label>
+                            <input asp-for="Letter_Num" type="text" class="form-control" id="number" placeholder="شماره نامه..." />
                         </div>
 
                         <!-- تاریخ -->
-                        <div class="col-md-6 mb-3">
-                            <label for="date" class="form-label">تاریخ</label>
-                            <input asp-for="PersianDate" type="text" class="observer-example form-control" id="date" />
+                        <div class="col-md-6">
+                            <label for="date" class="form-label small fw-bold">تاریخ</label>
+                            <input asp-for="PersianDate" type="text" class="observer-example form-control" id="date" placeholder="YYYY/MM/DD" />
                         </div>
-                    </div>
-                    <div class="row">
+
                         <!-- ارجاع به سند -->
-                        <div class="col-md-6 mb-3">
-                            <label for="reference" class="form-label">ارجاع به سند</label>
-                            <input asp-for="Refrence" type="text" class="form-control" id="reference">
+                        <div class="col-md-6">
+                            <label for="reference" class="form-label small fw-bold">ارجاع به سند</label>
+                            <input asp-for="Refrence" type="text" class="form-control" id="reference" placeholder="شماره یا عنوان سند مرجع..." />
                         </div>
 
                         <!-- قابل توجه -->
-                        <div class="col-md-6 mb-3">
-                            <label for="attention" class="form-label">قابل توجه</label>
+                        <div class="col-md-6">
+                            <label for="attention" class="form-label small fw-bold">قابل توجه</label>
                             <select asp-for="Mention_id" class="form-select" id="attention">
-                                <option value=""></option>
+                                <option value="">همه کاربران</option>
                                 @foreach (var userCreator in UsersList ?? new List<SelectListItem>())
                                 {
                                     <option value="@userCreator.Value">@userCreator.Text</option>
@@ -105,33 +103,14 @@
                             </select>
                         </div>
                     </div>
-                
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
-                <button type="submit" class="btn btn-danger">جستجو</button>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fa-duotone fa-magnifying-glass ms-1"></i>اعمال فیلتر و جستجو
+                    </button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-
-            $('.observer-example').persianDatepicker({
-                initialValue: false,
-                observer: true,
-                format: 'YYYY/MM/DD',
-                altField: '.observer-example-alt',
-                autoClose: true,
-                calendar: {
-                    persian: {
-                        leapYearMode: "astronomical"
-                    }
-                }
-            });
-        
-        }
-    </script>
-}

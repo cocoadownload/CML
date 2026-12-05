@@ -1,135 +1,137 @@
 @model CML.ViewModels.LetterVM
-<link rel="stylesheet" href="~/css/create.css" />
+<link rel="stylesheet" href="~/css/create.css" asp-append-version="true" />
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "ایجاد سند جدید";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<link href="~/css/Letters.css" rel="stylesheet" />
-<div class="d-flex justify-content-evenly align-items-center" id="containerCreateFile">
-    <div class="col-md-4 mb-5" id="formCreate">
-        <form asp-action="Create" enctype="multipart/form-data" class="beautiful-form">
-            <h4 class="text-center">سند جدید</h4>
-            <div class="create_content">
-            <div class="form-group">
-                <label class="control-label">نوع سند</label>
-                <select asp-for="Type_Id" class="form-select" aria-label="Default select example" id="typeSelect">
-                    <option value="">انتخاب نوع سند</option>
-                    @foreach (var type in ViewBag.TypeLetter)
-                    {
-                        <option value="@type.Value">@type.Text</option>
-                    }
-                </select>
-                <span asp-validation-for="Type_Id" class="text-danger"></span>
-            </div>
+<link href="~/css/Letters.css" rel="stylesheet" asp-append-version="true" />
 
-            <div class="form-group" id="sendReceiveOptions">
-                    <label class="control-label">ارسال شده/دریافت شده:</label>
-                <select asp-for="Send_Receive" class="form-select" aria-label="Default select example"
-                        id="ReceiverOrSender">
-                    <option value="">تعریف نشده</option>
-                    <option value="Receiver">سند ارسال شده</option>
-                    <option value="Sender">سند دریافت شده</option>
-                </select>
+<div id="containerCreateFile">
+    <div class="modern-toolbar-card mb-4">
+        <div class="modern-page-title-group">
+            <div class="modern-title-icon">
+                <i class="fa-duotone fa-file-plus"></i>
             </div>
-
-            <div class="form-group" id="receiverInput" style="display:none;">
-                <label asp-for="Receiver" class="control-label">گیرنده</label>
-                <input asp-for="Receiver" class="form-control" />
-                <span asp-validation-for="Receiver" class="text-danger"></span>
+            <div>
+                <h5 class="fw-bold mb-0">ثبت سند و نامه جدید</h5>
+                <span class="text-muted small">مشخصات نامه، مخاطبان و فایل‌های پیوست را وارد نمایید</span>
             </div>
-
-            <div class="form-group" id="senderInput" style="display:none;">
-                <label asp-for="Sender" class="control-label">فرستنده</label>
-                <input asp-for="Sender" class="form-control" />
-                <span asp-validation-for="Sender" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="Letter_Title" class="control-label">عنوان سند</label>
-                <input asp-for="Letter_Title" class="form-control" />
-                <span asp-validation-for="Letter_Title" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label class="control-label">قابل توجه</label>
-                <select asp-for="Mention_id" class="chosen-select" value=" edfefdef" multiple aria-label="Default select example">
-                    @foreach (var user in ViewBag.UsersList)
-                    {
-                        <option value="@user.Value">@user.Text</option>
-                    }
-                </select>
-                <span asp-validation-for="Mention_id" class="text-danger"></span>
-            </div>
-            <div class="groupInput">
-                <div class="form-group">
-                    <label asp-for="Letter_Num" class="control-label">شماره سند</label>
-                    <input asp-for="Letter_Num" class="form-control" />
-                    <span asp-validation-for="Letter_Num" class="text-danger"></span>
-                </div>
-
-                <div class="form-group">
-                    <label asp-for="Letter_Date" class="control-label">تاریخ سند</label>
-                    <input asp-for="PersianDate" type="text" class="observer-example form-control" />
-                        <span asp-validation-for="PersianDate" class="text-danger"></span>
-                </div>
-                <div class="form-group">
-                    <label asp-for="Refrence" class="control-label">ارجاع به سند</label>
-                    <input asp-for="Refrence" class="form-control" />
-                    <span asp-validation-for="Refrence" class="text-danger"></span>
-                </div>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label">توضیحات</label>
-                <textarea asp-for="Description" class="form-control" ></textarea>
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-             @* <div class="form-group">
-                
-                <input type="file" name="AttachFiles" id="uploader" accept=".pdf,.doc,.docx,.jpg,.zip,.rar"
-                       class="custom-file-input" multiple />
-                <a id="btn-upload" value="آپلود فایل" >
-                    <div class="typeOfUploader">
-                        <i class="fa-solid fa-file-lines"></i>
-                        <i class="fa-solid fa-file-zipper"></i>
-                        <i class="fa-solid fa-file-image"></i>
-                    </div>
-                    <p class="mt-2 mb-2">برای آپلود فایل <b>اینجا</b> کلیک کنید</p>
-                    <span id="filename"></span>
-                </a>
-            </div>
-                accept=".pdf,.doc,.docx,.jpg,.zip,.rar,.xlsx"*@
-
-
-            <div class="form-group">
-                    <input type="file" name="AttachFiles" id="uploader"
-                       class="custom-file-input" multiple />
-                    <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
-                <div id="container-upload" value="آپلود فایل">
-                    <div class="typeOfUploader">
-                        <i class="fa-solid fa-file-lines"></i>
-                        <i class="fa-solid fa-file-zipper"></i>
-                        <i class="fa-solid fa-file-image"></i>
-                    </div>
-                    <p class="mt-2 mb-2">برای آپلود فایل <b id="btn-upload">اینجا</b> کلیک کنید</p>
-                    <span id="filename"></span>
-                    <div id="attach_container"></div>
-                </div>
-            </div>
-            </div>
-            <div class="d-flex justify-content-center mt-3">
-                <div class="col-md-3">
-                    <input class="btn-submit" onclick="AddAttach()" type="submit" value="ثبت">
-                </div>
-            </div>
-        </form>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3 py-2">
+            <i class="fa-duotone fa-arrow-right ms-1"></i>بازگشت به اسناد
+        </a>
     </div>
-    <div class="col-md-5">
-        <img src="~/images/letterscreate.svg" class="w-100" />
+
+    <div class="row g-4 align-items-center justify-content-center">
+        <div class="col-12 col-lg-7 col-xl-6" id="formCreate">
+            <form asp-action="Create" enctype="multipart/form-data" class="beautiful-form">
+                <div class="create_content">
+                    <div class="form-group">
+                        <label class="control-label">نوع سند</label>
+                        <select asp-for="Type_Id" class="form-select" aria-label="نوع سند" id="typeSelect">
+                            <option value="">انتخاب نوع سند</option>
+                            @foreach (var type in ViewBag.TypeLetter)
+                            {
+                                <option value="@type.Value">@type.Text</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Type_Id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group" id="sendReceiveOptions">
+                        <label class="control-label">ارسال شده / دریافت شده</label>
+                        <select asp-for="Send_Receive" class="form-select" aria-label="وضعیت ارسال یا دریافت" id="ReceiverOrSender">
+                            <option value="">تعریف نشده</option>
+                            <option value="Receiver">سند ارسال شده</option>
+                            <option value="Sender">سند دریافت شده</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="receiverInput" style="display:none;">
+                        <label asp-for="Receiver" class="control-label">گیرنده</label>
+                        <input asp-for="Receiver" class="form-control" placeholder="نام گیرنده..." />
+                        <span asp-validation-for="Receiver" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group" id="senderInput" style="display:none;">
+                        <label asp-for="Sender" class="control-label">فرستنده</label>
+                        <input asp-for="Sender" class="form-control" placeholder="نام فرستنده..." />
+                        <span asp-validation-for="Sender" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Letter_Title" class="control-label">عنوان سند</label>
+                        <input asp-for="Letter_Title" class="form-control" placeholder="عنوان کامل سند یا نامه..." />
+                        <span asp-validation-for="Letter_Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="control-label">قابل توجه</label>
+                        <select asp-for="Mention_id" class="chosen-select" multiple aria-label="کاربران مخاطب">
+                            @foreach (var user in ViewBag.UsersList)
+                            {
+                                <option value="@user.Value">@user.Text</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Mention_id" class="text-danger small"></span>
+                    </div>
+
+                    <div class="groupInput">
+                        <div class="form-group">
+                            <label asp-for="Letter_Num" class="control-label">شماره سند</label>
+                            <input asp-for="Letter_Num" class="form-control" placeholder="شماره نامه" />
+                            <span asp-validation-for="Letter_Num" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Letter_Date" class="control-label">تاریخ سند</label>
+                            <input asp-for="PersianDate" type="text" class="observer-example form-control" placeholder="YYYY/MM/DD" />
+                            <span asp-validation-for="PersianDate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Refrence" class="control-label">ارجاع به سند</label>
+                            <input asp-for="Refrence" class="form-control" placeholder="شماره یا عنوان مرجع" />
+                            <span asp-validation-for="Refrence" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label">توضیحات</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="شرح یا خلاصه محتوای سند..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <input type="file" name="AttachFiles" id="uploader" class="custom-file-input" multiple />
+                        <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
+                        <div id="container-upload" value="آپلود فایل">
+                            <div class="typeOfUploader">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <i class="fa-solid fa-file-zipper"></i>
+                                <i class="fa-solid fa-file-image"></i>
+                            </div>
+                            <p class="mt-2 mb-1">برای آپلود فایل‌های پیوست <b id="btn-upload">اینجا</b> کلیک کنید</p>
+                            <span id="filename"></span>
+                            <div id="attach_container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2 mt-4">
+                    <div class="col-6 col-md-4">
+                        <input class="btn-submit" onclick="AddAttach()" type="submit" value="ثبت سند">
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-5 d-none d-lg-flex justify-content-center align-items-center">
+            <img src="~/images/letterscreate.svg" class="img-fluid" style="max-height: 440px;" alt="ثبت سند جدید" />
+        </div>
     </div>
 </div>
 
-
-
-
 @section Scripts {
-    <script src="~/js/create.js"></script>
+    <script src="~/js/create.js" asp-append-version="true"></script>
 }

@@ -386,7 +386,17 @@ graphify-out/
 
 # AI & Skills
 skills/
+.agent/
+.agents/
+.antigravity/
 .gemini/
 .claude/
 .cursor/
-
+.cursorrules
+.windsurf/
+.windsurfrules
+.codex/
+.aider*
+AGENTS.md
+CLAUDE.md
+GEMINI.md

@@ -34,10 +34,17 @@ if (document.readyState === 'loading') {
     setInterval(updateDateTime, 1000);
 }
 
-$("#menu-toggle").click(function (e) {
-    e.preventDefault();
-    $(".wrapper").toggleClass("toggled");
+$(function () {
+    $("#menu-toggle").on("click", function (e) {
+        e.preventDefault();
+        $(".wrapper").toggleClass("toggled");
+    });
+
+    $("#sidebarBackdrop").on("click", function () {
+        $(".wrapper").removeClass("toggled");
+    });
 });
+
 $(document).ready(function () {
     Fancybox.bind('[class="fancybox"]', {
         compact: true,

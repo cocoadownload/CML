@@ -1,61 +1,62 @@
-﻿@using CML.ViewModels
+@using CML.ViewModels
 @model LoginVM
 @{
     ViewData["Title"] = "ورود";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<link href="~/css/login.css" rel="stylesheet" />
+<link href="~/css/login.css" rel="stylesheet" asp-append-version="true" />
 <div class="container-login d-flex justify-content-center align-items-center h-100">
-    <div class="col-md-4 col-lg-3 card-login">
-        <div class="d-flex justify-content-center mb-3"><h3 class="LoginTitle">ورود</h3></div>
-        <div class="d-flex justify-content-center mb-4"><h5 class="LoginTitle text-center">سامانه مدیریت نامه‌ها (CML)</h5></div>
+    <div class="col-11 col-sm-9 col-md-6 col-lg-4 col-xl-3 card-login">
+        <div class="text-center mb-4">
+            <div class="login-brand-badge">
+                <i class="fa-duotone fa-envelopes-bulk"></i>
+            </div>
+            <h3 class="LoginTitle mb-1">ورود به سامانه</h3>
+            <p class="login-subtitle mb-0">سامانه مدیریت نامه‌ها و مکاتبات (CML)</p>
+        </div>
 
         @if (TempData["SuccessMessage"] != null)
         {
-            <div class="alert alert-success text-center py-2 mb-3" style="font-size: 14px;">
+            <div class="alert alert-success text-center py-2 mb-3 rounded-3" style="font-size: 13.5px;">
                 @TempData["SuccessMessage"]
             </div>
         }
 
-        <div class="container">
-            <div class="row">
-                <form asp-action="Login" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
 
-                    <div class="d-flex flex-column justify-content-center">
-                        <div class="mb-4">
-                            <label asp-for="@Model.Username" class="mb-2">نام کاربری</label>
-                            <input class="form-control" type="text" asp-for="@Model.Username" />
-                            <span asp-validation-for="@Model.Username" class="text-danger"></span>
-                        </div>
-                        <div class="mb-3">
-                            <label asp-for="@Model.Password" class="mb-2">رمز عبور</label>
-                            <div style="position:relative">
-                                <input class="form-control" type="password" asp-for="@Model.Password" />
-                                <i id="togglePassword" class="fa-regular fa-eye" onclick="togglePasswordVisibility()"></i>
-                            </div>
-                            <span asp-validation-for="@Model.Password" class="text-danger"></span>
-                        </div>
-
-                        <div class="d-flex justify-content-end mb-4">
-                            <a asp-action="ForgotPassword" class="forgot-password-link">
-                                <i class="fa-solid fa-key-skeleton"></i> فراموشی رمز عبور؟
-                            </a>
-                        </div>
-
-                        <div class="d-flex justify-content-center">
-                            <div class="col-12 col-md-8">
-                                <input class="btn-submit" type="submit" value="ورود">
-                            </div>
-                        </div>
+            <div class="d-flex flex-column justify-content-center">
+                <div class="mb-3">
+                    <label asp-for="@Model.Username" class="mb-2">نام کاربری</label>
+                    <input class="form-control" type="text" asp-for="@Model.Username" placeholder="نام کاربری خود را وارد کنید" autocomplete="username" />
+                    <span asp-validation-for="@Model.Username" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="@Model.Password" class="mb-2">رمز عبور</label>
+                    <div class="password-input-wrap">
+                        <input class="form-control" type="password" asp-for="@Model.Password" placeholder="رمز عبور" autocomplete="current-password" />
+                        <i id="togglePassword" class="fa-regular fa-eye password-toggle-icon" onclick="togglePasswordVisibility()"></i>
                     </div>
-                </form>
-            </div>
-        </div>
+                    <span asp-validation-for="@Model.Password" class="text-danger small"></span>
+                </div>
 
+                <div class="d-flex justify-content-end mb-4">
+                    <a asp-action="ForgotPassword" class="forgot-password-link">
+                        <i class="fa-duotone fa-key-skeleton"></i>
+                        <span>فراموشی رمز عبور؟</span>
+                    </a>
+                </div>
+
+                <div class="d-grid">
+                    <button class="btn-submit py-2" type="submit">
+                        <i class="fa-duotone fa-right-to-bracket ms-1"></i>ورود به سیستم
+                    </button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/login.js"></script>
+    <script src="~/js/login.js" asp-append-version="true"></script>
 }
