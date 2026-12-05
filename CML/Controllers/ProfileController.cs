@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using CML.Context;
 using CML.Models;
 using CML.Services;
 using CML.ViewModels;
@@ -20,6 +23,7 @@ namespace CML.Controllers
         private readonly IEmailService _emailService;
         private readonly ISmsService _smsService;
         private readonly IMemoryCache _cache;
+        private readonly AppDbContext _context;
 
         private record ProfileVerificationOtp(string Code, DateTime CreatedAt, string Target, int FailedAttempts = 0);
 
@@ -29,7 +33,8 @@ namespace CML.Controllers
             IWebHostEnvironment webHostEnvironment,
             IEmailService emailService,
             ISmsService smsService,
-            IMemoryCache cache)
+            IMemoryCache cache,
+            AppDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -37,6 +42,7 @@ namespace CML.Controllers
             _emailService = emailService;
             _smsService = smsService;
             _cache = cache;
+            _context = context;
         }
 
         private static async Task<bool> IsValidImageSignatureAsync(IFormFile file, string ext)
@@ -490,6 +496,63 @@ namespace CML.Controllers
             await _userManager.UpdateAsync(user);
 
             return Json(new { success = true, message = "شماره موبایل شما با موفقیت تایید شد." });
+        }
+
+        public class ThemePreferenceDto
+        {
+            public string? Mode { get; set; }
+            public string? Preset { get; set; }
+            public string? Accent { get; set; }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveThemePreference([FromBody] ThemePreferenceDto? model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) return Unauthorized();
+
+            var mode = string.Equals(model?.Mode, "dark", StringComparison.OrdinalIgnoreCase) ? "dark" : "light";
+            var accent = (model?.Accent ?? "#ff9b24").Trim();
+            if (!Regex.IsMatch(accent, "^#[0-9A-Fa-f]{6}$"))
+            {
+                return BadRequest(new { success = false, message = "کد رنگ نامعتبر است." });
+            }
+
+            var preset = (model?.Preset ?? "amber").Trim();
+            if (!Regex.IsMatch(preset, "^[a-zA-Z0-9_-]{1,30}$"))
+            {
+                preset = "custom";
+            }
+
+            var key = $"UserTheme_{user.Id}";
+            var payload = JsonSerializer.Serialize(new
+            {
+                mode,
+                preset,
+                accent = accent.ToLowerInvariant()
+            });
+
+            var setting = await _context.AppSettings.FirstOrDefaultAsync(s => s.Key == key);
+            if (setting == null)
+            {
+                _context.AppSettings.Add(new AppSetting
+                {
+                    Key = key,
+                    Value = payload,
+                    Description = $"تنظیمات تم شخصی کاربر {user.UserName}",
+                    UpdatedAt = DateTime.UtcNow
+                });
+            }
+            else
+            {
+                setting.Value = payload;
+                setting.UpdatedAt = DateTime.UtcNow;
+                _context.AppSettings.Update(setting);
+            }
+
+            await _context.SaveChangesAsync();
+            return Json(new { success = true, mode, preset, accent = accent.ToLowerInvariant() });
         }
     }
 }

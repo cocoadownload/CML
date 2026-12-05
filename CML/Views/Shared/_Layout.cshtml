@@ -1,12 +1,65 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.EntityFrameworkCore
+@using System.Text.Json
+@using System.Text.RegularExpressions
 @using CML.Context
 @inject UserManager<ApplicationUser> UserManager;
 @inject AppDbContext DbContext;
+@{
+    var currentUser = (User.Identity != null && User.Identity.IsAuthenticated && User.Identity.Name != null)
+        ? await UserManager.FindByNameAsync(User.Identity.Name)
+        : null;
 
+    string themeMode = "light";
+    string themePreset = "amber";
+    string themeAccent = "#f59e0b";
+    bool hasServerTheme = false;
+
+    if (currentUser != null)
+    {
+        var themeSetting = await DbContext.AppSettings.AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Key == $"UserTheme_{currentUser.Id}");
+        if (themeSetting != null && !string.IsNullOrWhiteSpace(themeSetting.Value))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(themeSetting.Value);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("mode", out var modeProp) && modeProp.GetString() == "dark")
+                {
+                    themeMode = "dark";
+                }
+                if (root.TryGetProperty("preset", out var presetProp) && !string.IsNullOrWhiteSpace(presetProp.GetString()))
+                {
+                    themePreset = presetProp.GetString()!;
+                }
+                if (root.TryGetProperty("accent", out var accentProp))
+                {
+                    var accentCandidate = accentProp.GetString()?.Trim();
+                    if (!string.IsNullOrEmpty(accentCandidate) && Regex.IsMatch(accentCandidate, "^#[0-9A-Fa-f]{6}$"))
+                    {
+                        themeAccent = accentCandidate.ToLowerInvariant();
+                    }
+                }
+                hasServerTheme = true;
+            }
+            catch
+            {
+                // Ignore malformed stored theme JSON and fall back to defaults
+            }
+        }
+    }
+}
 
 <!DOCTYPE html>
-<html lang="en" dir="rtl">
+<html lang="fa"
+      dir="rtl"
+      data-theme="@themeMode"
+      data-preset="@themePreset"
+      data-accent="@themeAccent"
+      data-user-key="@(currentUser?.Id ?? "guest")"
+      data-authenticated="@(currentUser != null ? "true" : "false")"
+      data-has-server-theme="@(hasServerTheme ? "true" : "false")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,6 +67,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CML.styles.css" asp-append-version="true" />
+    <script src="~/js/theme.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/css/persian-datepicker.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/chosen.min.css" />
     <link rel="stylesheet" href="~/css/dataTables.dataTables.min.css" />
@@ -27,7 +81,7 @@
 <body>
     @if (User.Identity != null && User.Identity.IsAuthenticated)
     {
-        var user = User.Identity?.Name != null ? await UserManager.FindByNameAsync(User.Identity.Name) : null;
+        var user = currentUser;
         int unreadInboxCount = 0;
         if (ViewData["UnreadInboxCount"] != null)
         {
@@ -40,12 +94,19 @@
                             !DbContext.seenLetter.Any(sl => sl.Letter_Id == l.Letter_Id && sl.User_Id == user.Id))
                 .CountAsync();
         }
+        <form id="globalAntiForgeryForm" class="d-none">@Html.AntiForgeryToken()</form>
         <div class="wrapper d-flex" style="height:100vh">
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
             <div class="sidebar-wrapper" id="sidebar">
-
                 <ul class="sidebar-nav">
                     <li class="sidebar-brand">
-                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">سامانه مدیریت نامه‌ها</a>
+                        <div class="sidebar-brand-icon">
+                            <i class="fa-duotone fa-envelopes-bulk"></i>
+                        </div>
+                        <div class="sidebar-brand-text">
+                            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">سامانه مدیریت نامه‌ها</a>
+                            <span class="sidebar-brand-sub">اتوماسیون مکاتبات سازمانی</span>
+                        </div>
                     </li>
                     <li>
                         <a asp-area="" asp-controller="Home" asp-action="Index" class="@(ViewBag.Active == "active1" ? "active" : "")">
@@ -56,9 +117,9 @@
                     <li>
                         <a asp-area="" asp-controller="Home" asp-action="Assigned" class="@(ViewBag.Active == "active2" ? "active" : "")">
                             <i class="fa-duotone fa-inbox-in"></i>
-                            <span class="d-flex align-items-center justify-content-between pe-2">
+                            <span class="d-flex align-items-center justify-content-between flex-grow-1">
                                 <span>صندوق ورودی</span>
-                                <span class="badge rounded-pill bg-danger @(unreadInboxCount > 0 ? "" : "d-none")" id="unreadInboxBadge" style="font-size: 0.75rem; padding: 3px 8px;">@unreadInboxCount</span>
+                                <span class="badge rounded-pill bg-danger @(unreadInboxCount > 0 ? "" : "d-none")" id="unreadInboxBadge" style="font-size: 0.72rem; padding: 3px 8px;">@unreadInboxCount</span>
                             </span>
                         </a>
                     </li>
@@ -84,69 +145,129 @@
                         </li>
                     }
                 </ul>
+                <div class="sidebar-footer">
+                    <span>پورتال مکاتبات</span>
+                    <span class="fw-bold color-primary">CML</span>
+                </div>
             </div>
+
             <div class="flex-grow-1 d-flex flex-column overflow-hidden" style="height:100vh; min-height: 0; min-width: 0;">
-                <header id="headersite" class="header navbar-light bg-faded flex-shrink-0">
-                    <div class="container-fluid">
-                        <div class="row text-center justify-content-between">
-                            <div class="col-md-5 row align-items-center">
-                                <div class="col-md-auto d-flex justify-content-center align-items-center">
-                                    <button type="button" class="fa-solid fa-bars btn" id="menu-toggle"></button>
-                                </div>
-                                <div class="col-md-auto d-flex justify-content-center align-items-center">
-                                    <span> تاریخ :</span>
-                                    <span id="datetime"></span>
+                <header id="headersite" class="header flex-shrink-0">
+                    <div class="header-inner">
+                        <div class="header-right-group">
+                            <button type="button" class="header-icon-btn" id="menu-toggle" title="باز و بسته کردن منو">
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+                            <span class="header-page-badge d-none d-sm-inline-flex">@ViewData["Title"]</span>
+                            <div class="header-date-pill">
+                                <i class="fa-duotone fa-calendar-clock"></i>
+                                <span id="datetime"></span>
+                            </div>
+                        </div>
+
+                        <div class="header-left-group">
+                            <button type="button" class="header-icon-btn" id="quickThemeModeToggle" title="تغییر سریع حالت روشن / تاریک">
+                                <i id="headerThemeModeIcon" class="fa-duotone fa-sun-bright"></i>
+                            </button>
+
+                            <div class="dropdown">
+                                <button type="button" class="header-icon-btn" id="themeCustomizerDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="شخصی‌سازی رنگ و پوسته">
+                                    <i class="fa-duotone fa-palette"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end theme-customizer-menu" id="themeCustomizerMenu" aria-labelledby="themeCustomizerDropdown">
+                                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                        <span class="fw-bold small">
+                                            <i class="fa-duotone fa-sparkles color-primary ms-1"></i>شخصی‌سازی ظاهر
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="themeResetBtn" style="font-size: 11px;">بازنشانی</button>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="theme-section-title">
+                                            <i class="fa-duotone fa-circle-half-stroke"></i>حالت نمایش
+                                        </div>
+                                        <div class="theme-mode-switch">
+                                            <button type="button" class="theme-mode-btn" id="themeModeLightBtn">
+                                                <i class="fa-duotone fa-sun-bright"></i>روشن
+                                            </button>
+                                            <button type="button" class="theme-mode-btn" id="themeModeDarkBtn">
+                                                <i class="fa-duotone fa-moon-stars"></i>تاریک
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="theme-section-title">
+                                            <i class="fa-duotone fa-swatchbook"></i>رنگ‌های پیشنهادی
+                                        </div>
+                                        <div class="theme-swatch-grid">
+                                            <button type="button" class="theme-swatch-btn" data-preset="amber" data-color="#f59e0b" style="background-color:#f59e0b;" title="کهربایی"></button>
+                                            <button type="button" class="theme-swatch-btn" data-preset="ocean" data-color="#2563eb" style="background-color:#2563eb;" title="لاجوردی"></button>
+                                            <button type="button" class="theme-swatch-btn" data-preset="emerald" data-color="#0d9488" style="background-color:#0d9488;" title="زمردی"></button>
+                                            <button type="button" class="theme-swatch-btn" data-preset="indigo" data-color="#6366f1" style="background-color:#6366f1;" title="بنفش سلطنتی"></button>
+                                            <button type="button" class="theme-swatch-btn" data-preset="rose" data-color="#e11d48" style="background-color:#e11d48;" title="یاقوتی"></button>
+                                            <button type="button" class="theme-swatch-btn" data-preset="forest" data-color="#16a34a" style="background-color:#16a34a;" title="سبز مدرن"></button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="theme-section-title">
+                                            <i class="fa-duotone fa-eyedropper"></i>انتخاب رنگ دلخواه
+                                        </div>
+                                        <div class="theme-custom-color-row">
+                                            <label for="customAccentColorInput" class="small fw-semibold mb-0">رنگ اختصاصی</label>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span id="customAccentHexLabel" class="small text-muted fw-bold" dir="ltr">#F59E0B</span>
+                                                <input type="color" id="customAccentColorInput" class="theme-color-input" value="@themeAccent" />
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="col-md-5 d-flex justify-content-end">
-                                <div class="dropdown dropdown-user">
-                                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                                        @if (user != null && !string.IsNullOrEmpty(user.ProfilePicture))
-                                        {
-                                            <img src="@user.ProfilePicture" alt="@user.FirstName @user.LastName" class="user-avatar" />
-                                        }
-                                        else
-                                        {
-                                            <div class="user-icon"><i class="fa-thin fa-user"></i></div>
-                                        }
-                                        <span class="user-name">@(user != null ? $"{user.FirstName} {user.LastName}" : User.Identity.Name)</span>
-                                    </a>
+                            <div class="dropdown dropdown-user">
+                                <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @if (user != null && !string.IsNullOrEmpty(user.ProfilePicture))
+                                    {
+                                        <img src="@user.ProfilePicture" alt="@user.FirstName @user.LastName" class="user-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="user-icon"><i class="fa-thin fa-user"></i></div>
+                                    }
+                                    <span class="user-name d-none d-md-inline">@(user != null ? $"{user.FirstName} {user.LastName}" : User.Identity.Name)</span>
+                                </a>
 
-                                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownMenuLink" style="min-width: 220px; text-align: right;">
-                                        @if (user != null)
-                                        {
-                                            <li class="px-3 py-2 border-bottom bg-light">
-                                                <div class="fw-bold text-dark" style="font-size: 14px;">@user.FirstName @user.LastName</div>
-                                                <div class="text-muted" style="font-size: 12px;">@user.UserName</div>
-                                            </li>
-                                        }
-                                        <li>
-                                            <a class="dropdown-item py-2" asp-controller="Profile" asp-action="Index">
-                                                <i class="fa-regular fa-user-pen pe-2 text-warning"></i>
-                                                <span>مشاهده و ویرایش مشخصات</span>
-                                            </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownMenuLink" style="min-width: 230px; text-align: right;">
+                                    @if (user != null)
+                                    {
+                                        <li class="px-3 py-2 border-bottom bg-light rounded-top">
+                                            <div class="fw-bold text-dark" style="font-size: 14px;">@user.FirstName @user.LastName</div>
+                                            <div class="text-muted" style="font-size: 12px;">@user.UserName</div>
                                         </li>
-                                        <li>
-                                            <a class="dropdown-item py-2" asp-controller="Profile" asp-action="ChangePassword">
-                                                <i class="fa-regular fa-key-skeleton pe-2 text-warning"></i>
-                                                <span>تغییر رمز عبور</span>
-                                            </a>
-                                        </li>
-                                        <li><hr class="dropdown-divider my-1"></li>
-                                        <li>
-                                            <form asp-controller="Login" asp-action="Logout" method="post">
-                                                <button class="dropdown-item btn text-danger py-2 w-100 text-start" type="submit">
-                                                    <i class="fa-regular fa-arrow-right-from-bracket pe-2"></i>
-                                                    <span>خروج از سیستم</span>
-                                                </button>
-                                            </form>
-                                        </li>
-                                    </ul>
-                                </div>
+                                    }
+                                    <li>
+                                        <a class="dropdown-item py-2 mt-1" asp-controller="Profile" asp-action="Index">
+                                            <i class="fa-regular fa-user-pen pe-2 color-primary"></i>
+                                            <span>مشاهده و ویرایش مشخصات</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" asp-controller="Profile" asp-action="ChangePassword">
+                                            <i class="fa-regular fa-key-skeleton pe-2 color-primary"></i>
+                                            <span>تغییر رمز عبور</span>
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <form asp-controller="Login" asp-action="Logout" method="post">
+                                            <button class="dropdown-item btn text-danger py-2 w-100 text-start" type="submit">
+                                                <i class="fa-regular fa-arrow-right-from-bracket pe-2"></i>
+                                                <span>خروج از سیستم</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </div>
-                        </div> <!-- ENd of row-->
-                    </div> <!-- End of container fluid -->
+                        </div>
+                    </div>
                 </header>
                 @if (user != null)
                 {
@@ -167,17 +288,17 @@
                     if (missingProfileItems.Count > 0)
                     {
                         var isProfilePage = string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), "Profile", StringComparison.OrdinalIgnoreCase);
-                        <div class="alert alert-warning border-0 border-bottom border-warning rounded-0 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm flex-shrink-0" role="alert">
+                        <div class="alert profile-incomplete-banner border-0 rounded-0 mb-0 py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm flex-shrink-0" role="alert">
                             <div class="d-flex align-items-center gap-2">
-                                <i class="fa-duotone fa-triangle-exclamation text-warning fs-5"></i>
-                                <span class="small fw-semibold text-dark">
+                                <i class="fa-duotone fa-triangle-exclamation color-primary fs-5"></i>
+                                <span class="small fw-semibold">
                                     پروفایل کاربری شما کامل نیست؛ لطفاً نسبت به تکمیل و تایید موارد زیر اقدام نمایید:
                                     <span class="badge bg-warning text-dark ms-1">@string.Join("، ", missingProfileItems)</span>
                                 </span>
                             </div>
                             @if (!isProfilePage)
                             {
-                                <a asp-controller="Profile" asp-action="Index" class="btn btn-warning btn-sm fw-bold text-dark text-nowrap">
+                                <a asp-controller="Profile" asp-action="Index" class="btn btn-warning btn-sm fw-bold text-nowrap">
                                     <i class="fa-duotone fa-user-pen ms-1"></i>تکمیل پروفایل
                                 </a>
                             }
@@ -200,7 +321,6 @@
             </main>
         </div>
     }
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/chosen.jquery.min.js"></script>

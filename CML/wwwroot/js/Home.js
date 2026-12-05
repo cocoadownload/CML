@@ -1,10 +1,3 @@
-function updateDateTime() {
-    const now = new Date();
-    let options = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' };
-    document.querySelector('#datetime').textContent = new Intl.DateTimeFormat('fa-IR', options).format(now);
-}
-
-setInterval(updateDateTime, 1000);
 let dtAttachIndex = -1;
 let dtDescIndex = -1;
 let dtRespIndex = -1;
@@ -94,7 +87,23 @@ $(document).ready(function () {
         });
     });
 
+    if ($('#exampleModal .observer-example').length && $.fn.persianDatepicker) {
+        $('#exampleModal .observer-example').persianDatepicker({
+            initialValue: false,
+            observer: true,
+            format: 'YYYY/MM/DD',
+            altField: '.observer-example-alt',
+            autoClose: true,
+            calendar: {
+                persian: {
+                    leapYearMode: "astronomical"
+                }
+            }
+        });
+    }
+
 });
+
 function format(d) {
     let desc = '';
     let attach = '';
@@ -110,32 +119,49 @@ function format(d) {
         descAssign = d.Desc_Assign || '';
     }
 
+    const descHtml = desc && desc.trim() !== ''
+        ? '<p class="mb-0 text-secondary" style="line-height: 1.75; white-space: pre-wrap;">' + desc + '</p>'
+        : '<span class="text-muted small">توضیحاتی برای این سند ثبت نشده است.</span>';
+
+    const attachHtml = attach && attach.trim() !== ''
+        ? attach
+        : '<span class="text-muted small">فایل پیوستی وجود ندارد.</span>';
+
+    const respHtml = descAssign && descAssign.trim() !== ''
+        ? '<div class="content">' + descAssign + '</div>'
+        : '<span class="text-muted small">هنوز پاسخی ثبت نشده است.</span>';
+
     return (
-        '<div class="me-4 ms-4 mt-2 mb-2">' +
-        '<div class="content_file">' +
-        '<fieldset class="fieldset_file">' +
-        ' <legend>مشخصات سند</legend>' +
-        '<div id="comment_content">' +
-        '<div class="col-md-9">' +
-        '<h6 class="title">توضیحات سند:</h6>' +
-        '<p>' +
-        desc +
-        '</p>' +
-        '</div>' +
-        '<div class="col-md-3">' +
-        attach +
-        '</div>' +
-        '</div>' +
-        '</fieldset>' +
-        '</div>' +
-        '<div class="mt-4">' +
-        '<fieldset class="fieldset_comment">' +
-        '<legend>پاسخ ها</legend>' +
-        '<div class="content">' +
-        descAssign +
-        '</div>' +
-        '</fieldset>' +
-        '</div>' +
+        '<div class="child-detail-card">' +
+            '<div class="row g-3 align-items-start">' +
+                '<div class="col-lg-8">' +
+                    '<div class="fieldset_file m-0 h-100">' +
+                        '<div class="child-detail-section-title">' +
+                            '<i class="fa-duotone fa-file-lines"></i>' +
+                            '<span>توضیحات سند</span>' +
+                        '</div>' +
+                        descHtml +
+                    '</div>' +
+                '</div>' +
+                '<div class="col-lg-4">' +
+                    '<div class="fieldset_file m-0 h-100">' +
+                        '<div class="child-detail-section-title">' +
+                            '<i class="fa-duotone fa-paperclip"></i>' +
+                            '<span>فایل‌های پیوست</span>' +
+                        '</div>' +
+                        attachHtml +
+                    '</div>' +
+                '</div>' +
+                '<div class="col-12">' +
+                    '<div class="fieldset_comment m-0">' +
+                        '<div class="child-detail-section-title">' +
+                            '<i class="fa-duotone fa-comments"></i>' +
+                            '<span>پاسخ‌ها و پیگیری‌ها</span>' +
+                        '</div>' +
+                        respHtml +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
         '</div>'
     );
 }

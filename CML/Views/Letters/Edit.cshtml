@@ -1,212 +1,234 @@
 @model CML.ViewModels.LetterEditVM
-<link rel="stylesheet" href="~/css/create.css" />
+<link rel="stylesheet" href="~/css/create.css" asp-append-version="true" />
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "ویرایش سند";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<link href="~/css/Letters.css" rel="stylesheet" />
-<div class="d-flex justify-content-evenly align-items-center" id="containerCreateFile">
-    <div class="col-md-7 mb-5" id="formCreate">
-        <form asp-action="Edit" enctype="multipart/form-data" class="beautiful-form">
-            <h4 class="text-center">ویرایش سند</h4>
-            <div class="edit_content">
-                <div class="col-md-6 edit_content_form">
-                    <div class="form-group">
-                        <label class="control-label">نوع سند:</label>
-                        <select asp-for="Type_Id" class="form-select" aria-label="Default select example" id="typeSelect">
-                            <option value="">انتخاب نوع سند</option>
-                            @foreach (var type in ViewBag.TypeLetter)
-                            {
-                                <option value="@type.Value">@type.Text</option>
-                            }
-                        </select>
-                        <span asp-validation-for="Type_Id" class="text-danger"></span>
-                    </div>
+<link href="~/css/Letters.css" rel="stylesheet" asp-append-version="true" />
+<div id="containerCreateFile">
+    <div class="modern-toolbar-card mb-4">
+        <div class="modern-page-title-group">
+            <div class="modern-title-icon">
+                <i class="fa-duotone fa-file-pen"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">ویرایش سند و پیگیری پاسخ‌ها</h5>
+                <span class="text-muted small">ویرایش جزئیات نامه، ثبت پاسخ جدید و مدیریت فایل‌های پیوست</span>
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-2" onclick="history.back();">
+            <i class="fa-duotone fa-arrow-right ms-1"></i>بازگشت
+        </button>
+    </div>
 
-                    <div class="form-group" id="sendReceiveOptions">
-                        <label class="control-label">ارسال شده/دریافت شده:</label>
-                        <select asp-for="Send_Receive" class="form-select" aria-label="Default select example"
-                                id="ReceiverOrSender">
-                            <option value="">تعریف نشده</option>
-                            <option value="Receiver">سند ارسال شده</option>
-                            <option value="Sender">سند دریافت شده</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" id="receiverInput" style="display:none;">
-                        <label asp-for="Receiver" class="control-label">گیرنده:</label>
-                        <input asp-for="Receiver" class="form-control" />
-                        <span asp-validation-for="Receiver" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group" id="senderInput" style="display:none;">
-                        <label asp-for="Sender" class="control-label">فرستنده:</label>
-                        <input asp-for="Sender" class="form-control" />
-                        <span asp-validation-for="Sender" class="text-danger"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <label asp-for="Letter_Title" class="control-label">عنوان سند:</label>
-                        <input asp-for="Letter_Title" class="form-control" />
-                        <span asp-validation-for="Letter_Title" class="text-danger"></span>
-                    </div>
-                    <div class="form-group">
-                        <label class="control-label">قابل توجه:</label>
-                        <select asp-for="User" asp-items="@((SelectList)ViewBag.UsersList)" class="chosen-select"
-                                multiple aria-label="Default select example">
-                        </select>
-                        <span asp-validation-for="User" class="text-danger"></span>
-
-                    </div>
-                    <div class="form-group">
-                        <p>@Html.DisplayFor(modelItem => Model.Letter_Date)</p>
-                    </div>
-                    <div class="groupInput">
+    <div class="row g-4 align-items-start justify-content-center">
+        <div class="col-12 col-xl-8" id="formCreate">
+            <form asp-action="Edit" enctype="multipart/form-data" class="beautiful-form">
+                <div class="edit_content row g-0">
+                    <div class="col-12 col-md-6 edit_content_form">
                         <div class="form-group">
-                            <label asp-for="Letter_Num" class="control-label">شماره سند:</label>
-                            <input asp-for="Letter_Num" class="form-control" />
-                            <span asp-validation-for="Letter_Num" class="text-danger"></span>
-                        </div>
-
-                        <div class="form-group">
-                            <label asp-for="PersianDate" class="control-label">ویرایش تاریخ:</label>
-                            <input asp-for="PersianDate" type="text" class="observer-example form-control" />
-                            <span asp-validation-for="Letter_Date" class="text-danger"></span>
-                        </div>
-                        <div class="form-group">
-                            <label asp-for="Refrence" class="control-label">ارجاع به سند:</label>
-                            <input asp-for="Refrence" class="form-control" />
-                            <span asp-validation-for="Refrence" class="text-danger"></span>
-                        </div>
-                    </div>
-
-
-                    <div class="form-group">
-                        <label asp-for="Description" class="control-label">توضیحات:</label>
-                        <textarea asp-for="Description" class="form-control"></textarea>
-                        <span asp-validation-for="Description" class="text-danger"></span>
-                    </div>
-
-
-
-
-                </div>
-                <div class="col-md-6 edit_content_attach">
-                    <div class="form-group">
-                        <fieldset class="container_comments">
-                            <legend><label asp-for="Responsives" class="control-label">پاسخ ها</label></legend>
-                            <div class="content">
-                                @if (Model.Responsives != null)
+                            <label class="control-label">نوع سند:</label>
+                            <select asp-for="Type_Id" class="form-select" aria-label="نوع سند" id="typeSelect">
+                                <option value="">انتخاب نوع سند</option>
+                                @foreach (var type in ViewBag.TypeLetter)
                                 {
-                                    foreach (var res in Model.Responsives)
-                                    {
-                                        <div class="container_comments_user">
-                                            <h6 class="user-name"><i class="fa-solid fa-user-large"></i>کاربر @res.User_Id پاسخ داد:</h6>
-                                            <div class="content">@res.Res_Text</div>
-                                            <div class="time"><span>@res.Res_Date</span></div>
-                                        </div>
-                                    }
+                                    <option value="@type.Value">@type.Text</option>
                                 }
-                                <div class="mt-2 mb-2">
-                                    <textarea asp-for="Desc_Assign" class="form-control" style="max-height:75px" placeholder="شما پاسخ دهید..." ></textarea>
-                                    <span asp-validation-for="Desc_Assign" class="text-danger"></span>
+                            </select>
+                            <span asp-validation-for="Type_Id" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group" id="sendReceiveOptions">
+                            <label class="control-label">ارسال شده/دریافت شده:</label>
+                            <select asp-for="Send_Receive" class="form-select" aria-label="ارسال یا دریافت" id="ReceiverOrSender">
+                                <option value="">تعریف نشده</option>
+                                <option value="Receiver">سند ارسال شده</option>
+                                <option value="Sender">سند دریافت شده</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="receiverInput" style="display:none;">
+                            <label asp-for="Receiver" class="control-label">گیرنده:</label>
+                            <input asp-for="Receiver" class="form-control" />
+                            <span asp-validation-for="Receiver" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group" id="senderInput" style="display:none;">
+                            <label asp-for="Sender" class="control-label">فرستنده:</label>
+                            <input asp-for="Sender" class="form-control" />
+                            <span asp-validation-for="Sender" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Letter_Title" class="control-label">عنوان سند:</label>
+                            <input asp-for="Letter_Title" class="form-control" />
+                            <span asp-validation-for="Letter_Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="control-label">قابل توجه:</label>
+                            <select asp-for="User" asp-items="@((SelectList)ViewBag.UsersList)" class="chosen-select"
+                                    multiple aria-label="کاربران مخاطب">
+                            </select>
+                            <span asp-validation-for="User" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <span class="badge bg-light text-dark border px-3 py-2">
+                                <i class="fa-duotone fa-calendar ms-1 color-primary"></i>
+                                تاریخ ثبت: @Html.DisplayFor(modelItem => Model.Letter_Date)
+                            </span>
+                        </div>
+
+                        <div class="groupInput">
+                            <div class="form-group">
+                                <label asp-for="Letter_Num" class="control-label">شماره سند:</label>
+                                <input asp-for="Letter_Num" class="form-control" />
+                                <span asp-validation-for="Letter_Num" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="PersianDate" class="control-label">ویرایش تاریخ:</label>
+                                <input asp-for="PersianDate" type="text" class="observer-example form-control" />
+                                <span asp-validation-for="Letter_Date" class="text-danger small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Refrence" class="control-label">ارجاع به سند:</label>
+                                <input asp-for="Refrence" class="form-control" />
+                                <span asp-validation-for="Refrence" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label asp-for="Description" class="control-label">توضیحات:</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 edit_content_attach">
+                        <div class="form-group">
+                            <fieldset class="container_comments">
+                                <legend><label asp-for="Responsives" class="control-label mb-0 p-0">پاسخ‌ها</label></legend>
+                                <div class="content">
+                                    @if (Model.Responsives != null && Model.Responsives.Any())
+                                    {
+                                        foreach (var res in Model.Responsives)
+                                        {
+                                            <div class="container_comments_user">
+                                                <h6 class="user-name"><i class="fa-solid fa-user-large"></i>کاربر @res.User_Id پاسخ داد:</h6>
+                                                <div class="content">@res.Res_Text</div>
+                                                <div class="time"><span>@res.Res_Date</span></div>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p class="small text-muted mb-2">هنوز پاسخی ثبت نشده است.</p>
+                                    }
+                                    <div class="mt-2 mb-1">
+                                        <textarea asp-for="Desc_Assign" class="form-control" style="max-height:75px" placeholder="پاسخ جدید خود را بنویسید..."></textarea>
+                                        <span asp-validation-for="Desc_Assign" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <input type="file" name="AttachFiles" id="uploader" class="custom-file-input" multiple />
+                            <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
+                            <div id="container-upload" value="آپلود فایل">
+                                <div class="typeOfUploader">
+                                    <i class="fa-solid fa-file-lines"></i>
+                                    <i class="fa-solid fa-file-zipper"></i>
+                                    <i class="fa-solid fa-file-image"></i>
+                                </div>
+                                <p class="mt-2 mb-1">برای آپلود فایل <b id="btn-upload">اینجا</b> کلیک کنید</p>
+                                <span id="filename"></span>
+                                <div id="attach_container">
+                                    @if (Model.AttachFileName != null)
+                                    {
+                                        foreach (var attachFile in Model.AttachFileName)
+                                        {
+                                            string filePath = Url.Action("DownloadFile", "Letters", new { id = Model.Letter_Id, fileName = attachFile }) ?? "#";
+                                            <div class="item">
+                                                @if (attachFile.Contains(".jpg"))
+                                                {
+                                                    <a href="@filePath" class="fancybox" data-fancybox="gallery">
+                                                        <img src="~/images/svgiconfile/jpg.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".xlsx"))
+                                                {
+                                                    <a href="@filePath">
+                                                        <img src="~/images/svgiconfile/xlsx.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".doc"))
+                                                {
+                                                    <a href="@filePath">
+                                                        <img src="~/images/svgiconfile/doc.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".docx"))
+                                                {
+                                                    <a href="@filePath" class="fancybox">
+                                                        <img src="~/images/svgiconfile/docx.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".pdf"))
+                                                {
+                                                    <a href="@filePath" class="fancybox">
+                                                        <img src="~/images/svgiconfile/pdf.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".rar"))
+                                                {
+                                                    <a href="@filePath">
+                                                        <img src="~/images/svgiconfile/rar.svg" />
+                                                    </a>
+                                                }
+                                                else if (attachFile.Contains(".zip"))
+                                                {
+                                                    <a href="@filePath">
+                                                        <img src="~/images/svgiconfile/zip.svg" />
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href="@filePath" class="fancybox">
+                                                        <img src="~/images/svgiconfile/docx.svg" />
+                                                    </a>
+                                                }
+                                                <div class="cover">
+                                                    <button type="button" class="remove-attachment" data-file="@attachFile">حذف</button>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
                                 </div>
                             </div>
-                        </fieldset>
-
-                    </div>
-                    <div class="form-group">
-                        <input type="file" name="AttachFiles" id="uploader" class="custom-file-input" multiple />
-                        <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
-                        <div id="container-upload" value="آپلود فایل">
-                            <div class="typeOfUploader">
-                                <i class="fa-solid fa-file-lines"></i>
-                                <i class="fa-solid fa-file-zipper"></i>
-                                <i class="fa-solid fa-file-image"></i>
-                            </div>
-                            <p class="mt-2 mb-2">برای آپلود فایل <b id="btn-upload">اینجا</b> کلیک کنید</p>
-                            <span id="filename"></span>
-                            <div id="attach_container">
-                                @if (Model.AttachFileName != null)
-                                {
-                                    foreach (var attachFile in Model.AttachFileName)
-                                    {
-                                        string filePath = Url.Action("DownloadFile", "Letters", new { id = Model.Letter_Id, fileName = attachFile }) ?? "#";
-                                        <div class="item">
-                                            @if (attachFile.Contains(".jpg"))
-                                            {
-                                                <a href="@filePath" class="fancybox" data-fancybox="gallery">
-                                                    <img src="~/images/svgiconfile/jpg.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".xlsx"))
-                                            {
-                                                <a href="@filePath">
-                                                    <img src="~/images/svgiconfile/xlsx.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".doc"))
-                                            {
-                                                <a href="@filePath">
-                                                    <img src="~/images/svgiconfile/doc.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".docx"))
-                                            {
-                                                <a href="@filePath" class="fancybox">
-                                                    <img src="~/images/svgiconfile/docx.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".pdf"))
-                                            {
-                                                <a href="@filePath" class="fancybox">
-                                                    <img src="~/images/svgiconfile/pdf.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".rar"))
-                                            {
-                                                <a href="@filePath">
-                                                    <img src="~/images/svgiconfile/rar.svg" />
-                                                </a>
-                                            }
-                                            else if (attachFile.Contains(".zip"))
-                                            {
-                                                <a href="@filePath">
-                                                    <img src="~/images/svgiconfile/zip.svg" />
-                                                </a>
-                                            }
-                                            else
-                                            {
-                                                <a href="@filePath" class="fancybox">
-                                                    <img src="~/images/svgiconfile/docx.svg" />
-                                                </a> 
-                                            }
-                                            <div class="cover">
-                                                <button type="button" class="remove-attachment" data-file="@attachFile">حذف</button>
-                                            </div>
-                                        </div>
-                                    }
-                                }
-                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="d-flex justify-content-evenly mt-2 mb-1">
-                <div class="col-md-3">
-                    <input class="btn-submit" type="submit" onclick="AddAttach()" value="ثبت" />
+                <div class="d-flex justify-content-center gap-3 mt-3 pt-3 border-top">
+                    <div class="col-5 col-md-3">
+                        <input class="btn-submit" type="submit" onclick="AddAttach()" value="ذخیره تغییرات" />
+                    </div>
+                    <div class="col-5 col-md-3">
+                        <button type="button" class="btn btn-outline-secondary w-100 py-2" style="border-radius: 12px;" onclick="history.back();">انصراف</button>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <button type="button" class="btn-submit" onclick="history.back();">انصراف</button>
-                </div>
-            </div>
-        </form>
-    </div>
-    <div class="col-md-4">
-        <img src="~/images/letterscreate.svg" class="w-100" />
+            </form>
+        </div>
+
+        <div class="col-xl-4 d-none d-xl-flex justify-content-center align-items-center pt-4">
+            <img src="~/images/letterscreate.svg" class="img-fluid" style="max-height: 440px;" alt="ویرایش سند" />
+        </div>
     </div>
 </div>
 @section Scripts {

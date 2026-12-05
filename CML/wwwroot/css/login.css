@@ -2,62 +2,142 @@
     width: 100%;
     min-height: 100%;
     height: auto !important;
-    padding: 1.5rem 0;
-    background-image: url('../images/bg-login.jpg');
+    padding: 2rem 1rem;
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.54)),
+        url('../images/bg-login.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: cover;
 }
+
 .card-login {
-    border: 1px solid #808080;
-    border-radius: 10px;
-    padding: 40px 25px;
-    margin-bottom: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 22px;
+    padding: 36px 28px;
+    margin-bottom: 1rem;
     height: fit-content;
-    background-color: hsl(0deg 2% 29% / 78%);
-    backdrop-filter: blur(8px);
-    color: white;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: #f8fafc;
+    box-shadow:
+        0 24px 60px -12px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(var(--primary-color-rgb), 0.18);
 }
-.LoginTitle{
-    font-family:'samim';
+
+.login-brand-badge {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-color-dark));
+    color: var(--primary-contrast);
+    font-size: 26px;
+    box-shadow: var(--primary-glow);
 }
-label {
-    padding-right: 5px;
+
+.LoginTitle {
+    font-family: 'samim', 'vazir', sans-serif;
+    font-weight: 700;
+    color: #ffffff;
 }
-#togglePassword {
+
+.login-subtitle {
+    color: #cbd5e1;
+    font-size: 13.5px;
+}
+
+.card-login label {
+    padding-right: 4px;
+    color: #e2e8f0;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.card-login .form-control {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-login .form-control::placeholder {
+    color: #64748b;
+}
+
+.card-login .form-control:focus {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.28);
+}
+
+.password-input-wrap {
+    position: relative;
+}
+
+.password-input-wrap .form-control {
+    padding-left: 42px;
+}
+
+#togglePassword,
+.password-toggle-icon {
     position: absolute;
-    left: 15px;
-    top: 15px;
-    color: black;
-    cursor:pointer;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #475569;
+    cursor: pointer;
+    font-size: 16px;
+    transition: color 0.15s ease;
+}
+
+#togglePassword:hover,
+.password-toggle-icon:hover {
+    color: var(--primary-color);
 }
 
 .forgot-password-link {
-    color: #ffb861;
-    font-size: 14px;
+    color: #e2e8f0;
+    font-size: 13.5px;
+    font-weight: 600;
     text-decoration: none;
-    transition: color 0.2s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
 }
 
 .forgot-password-link:hover {
-    color: #ffd08a;
-    text-decoration: underline !important;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    text-decoration: none !important;
 }
 
 .recovery-option {
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
-    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    padding: 12px 14px;
     margin-bottom: 10px;
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: all 0.2s ease;
+    color: #f8fafc;
 }
 
 .recovery-option:hover:not(.disabled) {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: #ff9b24;
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
 }
 
 .recovery-option.disabled {
@@ -67,10 +147,12 @@ label {
 
 .recovery-option input[type="radio"] {
     margin-left: 8px;
+    accent-color: var(--primary-color);
 }
 
 .badge-status {
     font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
 }
+

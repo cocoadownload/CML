@@ -15,11 +15,11 @@
     var user = await UserManager.FindByNameAsync(User.Identity.Name);
     var unreadInboxCount = (int?)ViewBag.UnreadInboxCount ?? 0;
 }
-<div class="page-content-wrapper px-2">
+<div class="page-content-wrapper modern-page-shell">
     <div class="d-flex flex-column">
         @if (TempData["SuccessMessage"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show m-2" role="alert">
+            <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                 <i class="fa-solid fa-circle-check me-2"></i>
                 @TempData["SuccessMessage"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -27,27 +27,37 @@
         }
         @if (TempData["ErrorMessage"] != null)
         {
-            <div class="alert alert-danger alert-dismissible fade show m-2" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
                 <i class="fa-solid fa-triangle-exclamation me-2"></i>
                 @TempData["ErrorMessage"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         }
-        <div class="d-flex w-100 p-2 align-items-center justify-content-between flex-wrap gap-2">
+        <div class="modern-toolbar-card">
+            <div class="modern-page-title-group">
+                <div class="modern-title-icon">
+                    <i class="fa-duotone fa-inbox-in"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold mb-0">صندوق اسناد دریافت شده</h5>
+                    <span class="text-muted small">مجموع @Model.TotalCount سند در صندوق شما</span>
+                </div>
+            </div>
+
             <div class="d-flex align-items-center flex-wrap gap-2">
-                <button type="button" class="btn btnFilter" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                    <i class="fa-solid fa-filter"></i>
-                    جستجو
+                <button type="button" class="btn btnFilter btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                    <i class="fa-duotone fa-sliders ms-1"></i>
+                    جستجو و فیلتر
                 </button>
-                <a href="@Url.Action("Assigned", new { OnlyUnread = filters.OnlyUnread == true ? (bool?)null : true })" 
+                <a href="@Url.Action("Assigned", new { OnlyUnread = filters.OnlyUnread == true ? (bool?)null : true })"
                    class="btn btn-sm @(filters.OnlyUnread == true ? "btn-danger" : "btn-outline-danger") unread-filter-btn @(unreadInboxCount > 0 || filters.OnlyUnread == true ? "" : "d-none")"
                    title="@(filters.OnlyUnread == true ? "نمایش همه نامه‌ها" : "نمایش فقط نامه‌های خوانده نشده")">
                     <i class="fa-solid fa-envelope@(filters.OnlyUnread == true ? "-open" : "") me-1"></i>
                     <span>خوانده نشده: <strong id="pageUnreadCount">@unreadInboxCount</strong></span>
                 </a>
-                
-                <div class="d-flex align-items-center gap-1 border-start ps-2 ms-1">
-                    <select id="bulkActionSelect" class="form-select form-select-sm" style="width: auto; min-width: 140px;">
+
+                <div class="d-flex align-items-center gap-2 border-start ps-2 ms-1">
+                    <select id="bulkActionSelect" class="form-select form-select-sm" style="width: auto; min-width: 150px;">
                         <option value="">عملیات گروهی...</option>
                         <option value="markAsRead">علامت‌گذاری به عنوان خوانده شده</option>
                         <option value="markAsUnread">علامت‌گذاری به عنوان خوانده نشده</option>
@@ -71,323 +81,292 @@
                 !string.IsNullOrEmpty(filters.CreatorUser) ||
                 filters.OnlyUnread == true)
                 {
-                    <form asp-action="@ThisAction" method="get">
+                    <form asp-action="@ThisAction" method="get" class="d-inline">
                         <input type="hidden" name="clearFilters" value="true" />
-                        <button type="submit" class="btn btn-secondary ms-2">پاک کردن فیلترها</button>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">پاک کردن فیلترها</button>
                     </form>
                 }
             </div>
-
-            <!-- Modal -->
-            @{
-                var viewData = new ViewDataDictionary(ViewData);
-                if (!viewData.ContainsKey("TypeLetter"))
-                {
-                    viewData["TypeLetter"] = ViewBag.TypeLetter;
-                }
-                if (!viewData.ContainsKey("UsersList"))
-                {
-                    viewData["UsersList"] = ViewBag.UsersList;
-                }
-            }
-
-            @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
         </div>
+
+        @{
+            var viewData = new ViewDataDictionary(ViewData);
+            if (!viewData.ContainsKey("TypeLetter"))
+            {
+                viewData["TypeLetter"] = ViewBag.TypeLetter;
+            }
+            if (!viewData.ContainsKey("UsersList"))
+            {
+                viewData["UsersList"] = ViewBag.UsersList;
+            }
+        }
+        @await Html.PartialAsync("FilterModal", new FilterVM(), viewData)
+
         <form id="bulkActionForm" asp-action="BulkAction" method="post" class="d-none">
             @Html.AntiForgeryToken()
             <input type="hidden" name="actionType" id="bulkActionType" />
         </form>
-        <div class="flex-grow-1">
-            <table id="myTable" class="table table-striped table-bordered cell-border" style="width:100%">
-                <thead>
-                    <tr class="header-table">
-                        <th style="width: 35px; text-align: center;"><input type="checkbox" id="selectAllCheckbox" class="form-check-input" title="انتخاب همه" /></th>
-                        <th></th>
-                        <th>نوع سند</th>
-                        <th>ایجاد کننده</th>
-                        <th>ارسال شده/دریافت شده</th>
-                        <th>گیرنده/فرستنده</th>
-                        <th>عنوان</th>
-                        <th>شماره</th>
-                        <th>تاریخ</th>
-                        <th>فایل پیوست</th>
-                        <th>ارجاع به سند</th>
-                        <th>قابل توجه</th>
-                        <th>توضیحات</th>
-                        <th>پاسخ</th>
-                        <th>حذف/ویرایش</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model.Items)
-                    {
-                        var itemType = TypeLetter.Find(x => x.Type_Id == item.Type_Id);
-                        if (itemType != null)
+
+        <div class="modern-table-card">
+            <div class="flex-grow-1">
+                <table id="myTable" class="table table-striped table-hover table-bordered cell-border" style="width:100%">
+                    <thead>
+                        <tr class="header-table">
+                            <th style="width: 35px; text-align: center;"><input type="checkbox" id="selectAllCheckbox" class="form-check-input" title="انتخاب همه" /></th>
+                            <th></th>
+                            <th>نوع سند</th>
+                            <th>ایجاد کننده</th>
+                            <th>ارسال شده/دریافت شده</th>
+                            <th>گیرنده/فرستنده</th>
+                            <th>عنوان</th>
+                            <th>شماره</th>
+                            <th>تاریخ</th>
+                            <th>فایل پیوست</th>
+                            <th>ارجاع به سند</th>
+                            <th>قابل توجه</th>
+                            <th>توضیحات</th>
+                            <th>پاسخ</th>
+                            <th>حذف/ویرایش</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
                         {
-                            <tr id="letter_@item.Letter_Id" class="@(SeenLetters.Any(sl => sl.User_Id == @user.Id && sl.Letter_Id == item.Letter_Id) ? "table-success" : "table-danger")">
-                                <td class="text-center" style="width: 35px;">
-                                    <input type="checkbox" class="form-check-input letter-select-check" value="@item.Letter_Id" />
-                                </td>
-                                <td></td>
-                                <td>
-                                    @itemType.Type_Description
-                                </td>
-                                <td>
-                                    @(item.CreaterLetter?.User != null ? $"{item.CreaterLetter.User.FirstName} {item.CreaterLetter.User.LastName}" : "کاربر بایگانی‌شده")
-                                </td>
-                                <td>
-                                    @if (item.Send_Receive == "Sender")
-                                    {
-                                        <span>سند دریافت شده</span>
-                                    }
-                                    else if (item.Send_Receive == "Receiver")
-                                    {
-                                        <span>سند ارسال شده</span>
-                                    }
-
-                                    else
-                                    {
-                                        <span>----</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (item.Send_Receive == "Sender")
-                                    {
-                                        <span>@item.Sender</span>
-                                    }
-                                    else if (item.Send_Receive == "Receiver")
-                                    {
-                                        <span>@item.Receiver</span>
-                                    }
-
-                                    else
-                                    {
-                                        <span>----</span>
-                                    }
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Letter_Title)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Letter_Num)
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Persian_Date)
-                                </td>
-                                <td>
-                                    @* <ul>
-                            @if (item.Attachs != null)
+                            var itemType = TypeLetter.Find(x => x.Type_Id == item.Type_Id);
+                            if (itemType != null)
                             {
-                            @foreach (var attachFile in item.Attachs)
-                            {
-                            string filePath = Url.Content("~/uploads/" + attachFile.Attach_Name);
-                            <li>hiiii</li>
-                            <li>
-                            <a href="@filePath" target="_blank" onclick="SeenFunction(@item.Letter_Id)">View File: @attachFile.Attach_Name</a>
-                            </li>
-                            }
-                            }
-                            </ul> *@
-                                    <div id="comment_attach_container">
-                                        @if (item.Attachs != null)
+                                <tr id="letter_@item.Letter_Id" class="@(SeenLetters.Any(sl => sl.User_Id == @user.Id && sl.Letter_Id == item.Letter_Id) ? "table-success" : "table-danger")">
+                                    <td class="text-center" style="width: 35px;">
+                                        <input type="checkbox" class="form-check-input letter-select-check" value="@item.Letter_Id" />
+                                    </td>
+                                    <td></td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@itemType.Type_Description</span>
+                                    </td>
+                                    <td>
+                                        @(item.CreaterLetter?.User != null ? $"{item.CreaterLetter.User.FirstName} {item.CreaterLetter.User.LastName}" : "کاربر بایگانی‌شده")
+                                    </td>
+                                    <td>
+                                        @if (item.Send_Receive == "Sender")
                                         {
-                                            @foreach (var attachFile in item.Attachs)
-                                            {
-                                                string file = attachFile.Attach_Name;
-                                                string filePath = Url.Action("DownloadFile", "Letters", new { id = item.Letter_Id, fileName = attachFile.Attach_Name }) ?? "#";
-                                                <div class="item">
-                                                    @if (file.Contains(".jpg"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" data-fancybox="gallery" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/jpg.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".xlsx"))
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img style="width:100%" src="~/images/svgiconfile/xlsx.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".doc"))
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/doc.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".docx"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/docx.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".pdf"))
-                                                    {
-                                                        <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/pdf.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".rar"))
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/rar.svg" />
-                                                        </a>
-                                                    }
-                                                    else if (file.Contains(".zip"))
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/zip.svg" />
-                                                        </a>
-                                                    }
-                                                    else
-                                                    {
-                                                        <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
-                                                            <img src="~/images/svgiconfile/doc.svg" />
-                                                        </a>
-                                                    }
-                                                </div>
-                                            }
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle">سند دریافت شده</span>
                                         }
-                                    </div>
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Refrence)
-                                </td>
-                                <td style="direction:ltr">
-                                    @foreach (var user1 in item.Users)
-                                    {
-                                        <span>@user1.UserName</span>
-                                        @if (SeenLetters != null)
+                                        else if (item.Send_Receive == "Receiver")
                                         {
-                                            <input id="user_@user1.UserName" type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user1.Id &&
-                                   sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">سند ارسال شده</span>
                                         }
                                         else
                                         {
-                                            <input type="checkbox" disabled />
+                                            <span class="text-muted">----</span>
                                         }
-                                    }
-                                </td>
-                                <td>
-                                    @Html.DisplayFor(modelItem => item.Description)
-                                </td>
-                                <td>
-                                    @foreach (var res in item.Responsives)
-                                    {
-                                        <fieldset class="comment">
-                                            <legend>@res.User_Id <span>(@res.Res_Date)</span></legend>
-                                            <div class="content">@res.Res_Text</div>
-                                        </fieldset>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="d-flex justify-content-center align-items-center;">
-                                        <form action="/Letters/Delete/@item.Letter_Id" method="post" class="delete-form">
-                                            @Html.AntiForgeryToken()
-                                            <button class="btn btn-outline-danger del-icon" title="حذف" onclick="confirmDelete(this, event)">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </form>
-                                        <form asp-controller="Letters" asp-action="Edit" asp-route-id="@item.Letter_Id" method="get">
-                                            <button type="submit" class="btn btn-outline-success" title="ویرایش">
-                                                <i class="fa-solid fa-edit"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-                @*   <tfoot class="footer-table">
-                <tr>
-                <th></th>
-                <th>نوع سند</th>
-                <th>ایجاد کننده</th>
-                <th>ارسال شده/دریافت شده</th>
-                <th>گیرنده/فرستنده</th>
-                <th>عنوان</th>
-                <th>شماره</th>
-                <th>تاریخ</th>
-                <th>فایل پیوست</th>
-                <th>ارجاع به سند</th>
-                <th>قابل توجه</th>
-                <th>توضیحات</th>
-                <th>پاسخ</th>
-                <th></th>
-                </tr>
-                </tfoot> *@
-            </table>
-        </div>
-        @if (Model.TotalCount > 25)
-        {
-            <div class="footerTable">
-                <div class="d-flex justify-content-center align-items-center gap-4">
-                    <div class="d-flex align-items-center gap-2">
-                        <label class="small text-muted mb-0">تعداد در صفحه:</label>
-                        <select class="form-select form-select-sm" style="width: auto;" onchange="changePageSize(this.value)">
-                            <option value="25" selected="@(Model.PageSize == 25)">25</option>
-                            @if (Model.TotalCount >= 50)
-                            {
-                                <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                                    </td>
+                                    <td>
+                                        @if (item.Send_Receive == "Sender")
+                                        {
+                                            <span>@item.Sender</span>
+                                        }
+                                        else if (item.Send_Receive == "Receiver")
+                                        {
+                                            <span>@item.Receiver</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">----</span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">
+                                        @Html.DisplayFor(modelItem => item.Letter_Title)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Letter_Num)
+                                    </td>
+                                    <td class="text-nowrap">
+                                        @Html.DisplayFor(modelItem => item.Persian_Date)
+                                    </td>
+                                    <td>
+                                        <div id="comment_attach_container">
+                                            @if (item.Attachs != null)
+                                            {
+                                                @foreach (var attachFile in item.Attachs)
+                                                {
+                                                    string file = attachFile.Attach_Name;
+                                                    string filePath = Url.Action("DownloadFile", "Letters", new { id = item.Letter_Id, fileName = attachFile.Attach_Name }) ?? "#";
+                                                    <div class="item">
+                                                        @if (file.Contains(".jpg"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" data-fancybox="gallery" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/jpg.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".xlsx"))
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img style="width:100%" src="~/images/svgiconfile/xlsx.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".doc"))
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/doc.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".docx"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/docx.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".pdf"))
+                                                        {
+                                                            <a href="@filePath" class="fancybox" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/pdf.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".rar"))
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/rar.svg" />
+                                                            </a>
+                                                        }
+                                                        else if (file.Contains(".zip"))
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/zip.svg" />
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href="@filePath" onclick="SeenFunction(@item.Letter_Id)">
+                                                                <img src="~/images/svgiconfile/doc.svg" />
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Refrence)
+                                    </td>
+                                    <td style="direction:ltr">
+                                        @foreach (var user1 in item.Users)
+                                        {
+                                            <span>@user1.UserName</span>
+                                            @if (SeenLetters != null)
+                                            {
+                                                <input id="user_@user1.UserName" type="checkbox" @(SeenLetters.Any(sl => sl.User_Id == user1.Id &&
+                                       sl.Letter_Id == item.Letter_Id) ? "checked" : "") disabled />
+                                            }
+                                            else
+                                            {
+                                                <input type="checkbox" disabled />
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Description)
+                                    </td>
+                                    <td>
+                                        @foreach (var res in item.Responsives)
+                                        {
+                                            <fieldset class="comment">
+                                                <legend>@res.User_Id <span>(@res.Res_Date)</span></legend>
+                                                <div class="content">@res.Res_Text</div>
+                                            </fieldset>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-content-center align-items-center gap-1">
+                                            <form action="/Letters/Delete/@item.Letter_Id" method="post" class="delete-form">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-sm btn-outline-danger del-icon m-0" title="حذف" onclick="confirmDelete(this, event)">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-controller="Letters" asp-action="Edit" asp-route-id="@item.Letter_Id" method="get">
+                                                <button type="submit" class="btn btn-sm btn-outline-success" title="ویرایش">
+                                                    <i class="fa-solid fa-edit"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
                             }
-                            @if (Model.TotalCount >= 75)
-                            {
-                                <option value="75" selected="@(Model.PageSize == 75)">75</option>
-                            }
-                            @if (Model.TotalCount >= 100)
-                            {
-                                <option value="100" selected="@(Model.PageSize == 100)">100</option>
-                            }
-                            <option value="@Model.TotalCount" selected="@(Model.PageSize >= Model.TotalCount)">همه (@Model.TotalCount)</option>
-                        </select>
-                    </div>
-
-                    <div class="d-flex justify-content-center align-items-center gap-3">
-                        @if (Model.Page != 1)
-                        {
-                            filters.PageNumber = 1;
-                            filters.PageSize = Model.PageSize;
-                            <a class="color-primary" href="@Url.Action("Assigned", filters)">1</a>
                         }
-
-                        @if (Model.HasPreviousPage)
-                        {
-                            filters.PageNumber = Model.Page - 1;
-                            filters.PageSize = Model.PageSize;
-                            <a class="color-primary" href="@Url.Action("Assigned",filters)"><i class="fa-regular fa-angles-right"></i></a>
-                        }
-                        <span>@Model.Page </span>
-                        @if (Model.HasNextPage)
-                        {
-                            filters.PageNumber = Model.Page + 1;
-                            filters.PageSize = Model.PageSize;
-                            <a class="color-primary" href="@Url.Action("Assigned", filters)"><i class="fa-regular fa-angles-left"></i></a>
-                        }
-
-                        @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
-                        {
-                            filters.PageNumber = Model.TotalPages;
-                            filters.PageSize = Model.PageSize;
-                            <a class="color-primary" href="@Url.Action("Assigned",filters)">@Model.TotalPages</a>
-                        }
-                    </div>
-                    <form id="paginationForm" method="get" action="@Url.Action("Assigned", filters)">
-                        <div class="input-group">
-                            <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
-                            <input type="hidden" name="pageSize" value="@Model.PageSize" />
-                            <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="d-flex justify-content-center align-items-center">
-                    @{
-                        int startItem = (Model.Page - 1) * Model.PageSize + 1;
-                        int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
-                    }
-                    <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
-                </div>
+                    </tbody>
+                </table>
             </div>
-        }
+            @if (Model.TotalCount > 25)
+            {
+                <div class="footerTable">
+                    <div class="d-flex justify-content-center align-items-center gap-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small text-muted mb-0">تعداد در صفحه:</label>
+                            <select class="form-select form-select-sm" style="width: auto;" onchange="changePageSize(this.value)">
+                                <option value="25" selected="@(Model.PageSize == 25)">25</option>
+                                @if (Model.TotalCount >= 50)
+                                {
+                                    <option value="50" selected="@(Model.PageSize == 50)">50</option>
+                                }
+                                @if (Model.TotalCount >= 75)
+                                {
+                                    <option value="75" selected="@(Model.PageSize == 75)">75</option>
+                                }
+                                @if (Model.TotalCount >= 100)
+                                {
+                                    <option value="100" selected="@(Model.PageSize == 100)">100</option>
+                                }
+                                <option value="@Model.TotalCount" selected="@(Model.PageSize >= Model.TotalCount)">همه (@Model.TotalCount)</option>
+                            </select>
+                        </div>
+
+                        <div class="d-flex justify-content-center align-items-center gap-3">
+                            @if (Model.Page != 1)
+                            {
+                                filters.PageNumber = 1;
+                                filters.PageSize = Model.PageSize;
+                                <a class="color-primary" href="@Url.Action("Assigned", filters)">1</a>
+                            }
+
+                            @if (Model.HasPreviousPage)
+                            {
+                                filters.PageNumber = Model.Page - 1;
+                                filters.PageSize = Model.PageSize;
+                                <a class="color-primary" href="@Url.Action("Assigned",filters)"><i class="fa-regular fa-angles-right"></i></a>
+                            }
+                            <span>@Model.Page </span>
+                            @if (Model.HasNextPage)
+                            {
+                                filters.PageNumber = Model.Page + 1;
+                                filters.PageSize = Model.PageSize;
+                                <a class="color-primary" href="@Url.Action("Assigned", filters)"><i class="fa-regular fa-angles-left"></i></a>
+                            }
+
+                            @if (Model.Page != Model.TotalPages && Model.TotalPages != 0)
+                            {
+                                filters.PageNumber = Model.TotalPages;
+                                filters.PageSize = Model.PageSize;
+                                <a class="color-primary" href="@Url.Action("Assigned",filters)">@Model.TotalPages</a>
+                            }
+                        </div>
+                        <form id="paginationForm" method="get" action="@Url.Action("Assigned", filters)">
+                            <div class="input-group">
+                                <input type="number" class="form-control" aria-describedby="button-addon1" id="pageNumberInput" name="pageNumber" min="1" max="@Model.TotalPages" value="@Model.Page" required />
+                                <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                                <button type="submit" id="button-addon1" class="btn outline-primary">برو به صفحه</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center">
+                        @{
+                            int startItem = (Model.Page - 1) * Model.PageSize + 1;
+                            int endItem = Math.Min(Model.Page * Model.PageSize, Model.TotalCount);
+                        }
+                        <span>نمایش @startItem تا @endItem از @Model.TotalCount</span>
+                    </div>
+                </div>
+            }
+        </div>
     </div>
 </div>
 @section Scripts {
