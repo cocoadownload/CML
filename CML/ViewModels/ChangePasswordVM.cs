@@ -9,7 +9,7 @@ namespace CML.ViewModels
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "رمز عبور جدید الزامی است")]
-        [RegularExpression(".{6,}", ErrorMessage = "رمز عبور جدید باید حداقل 6 کاراکتر باشد")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*\d).{8,}$", ErrorMessage = "رمز عبور جدید باید حداقل ۸ کاراکتر و شامل حروف کوچک انگلیسی و عدد باشد")]
         [DataType(DataType.Password)]
         public string NewPassword { get; set; } = string.Empty;
 

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Encodings.Web;
 using CML.Models;
 using CML.Services;
 using CML.ViewModels;
@@ -19,7 +21,7 @@ namespace CML.Controllers
         private readonly ISmsService _smsService;
         private readonly IMemoryCache _cache;
 
-        private record ProfileVerificationOtp(string Code, DateTime CreatedAt, string Target);
+        private record ProfileVerificationOtp(string Code, DateTime CreatedAt, string Target, int FailedAttempts = 0);
 
         public ProfileController(
             UserManager<ApplicationUser> userManager,
@@ -35,6 +37,21 @@ namespace CML.Controllers
             _emailService = emailService;
             _smsService = smsService;
             _cache = cache;
+        }
+
+        private static async Task<bool> IsValidImageSignatureAsync(IFormFile file, string ext)
+        {
+            byte[] header = new byte[8];
+            using var stream = file.OpenReadStream();
+            var read = await stream.ReadAsync(header.AsMemory(0, header.Length));
+
+            return ext switch
+            {
+                ".jpg" or ".jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+                ".png" => read >= 8 && header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47
+                                    && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A,
+                _ => false
+            };
         }
 
         [HttpGet]
@@ -74,6 +91,7 @@ namespace CML.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditProfile(ProfileVM model)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -93,10 +111,27 @@ namespace CML.Controllers
                 return View("Index", model);
             }
 
-            // Check if username changed and is taken by another user
-            if (!string.Equals(user.UserName, model.Username, StringComparison.OrdinalIgnoreCase))
+            var trimmedUsername = model.Username.Trim();
+
+            // Prevent renaming the built-in admin account or claiming its reserved username
+            if (string.Equals(user.UserName, "admin", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(trimmedUsername, "admin", StringComparison.OrdinalIgnoreCase))
             {
-                var existingUser = await _userManager.FindByNameAsync(model.Username);
+                ModelState.AddModelError("Username", "نام کاربری مدیر کل (admin) قابل تغییر نیست.");
+                return View("Index", model);
+            }
+
+            if (!string.Equals(user.UserName, "admin", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(trimmedUsername, "admin", StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError("Username", "استفاده از نام کاربری رزروشده admin مجاز نیست.");
+                return View("Index", model);
+            }
+
+            // Check if username changed and is taken by another user
+            if (!string.Equals(user.UserName, trimmedUsername, StringComparison.OrdinalIgnoreCase))
+            {
+                var existingUser = await _userManager.FindByNameAsync(trimmedUsername);
                 if (existingUser != null && existingUser.Id != user.Id)
                 {
                     ModelState.AddModelError("Username", "این نام کاربری توسط کاربر دیگری ثبت شده است.");
@@ -132,6 +167,12 @@ namespace CML.Controllers
                     return View("Index", model);
                 }
 
+                if (!await IsValidImageSignatureAsync(model.NewProfilePicture, ext))
+                {
+                    ModelState.AddModelError("NewProfilePicture", "محتوای فایل تصویر معتبر نیست یا با پسوند آن مطابقت ندارد.");
+                    return View("Index", model);
+                }
+
                 var profilesFolder = Path.Combine(_webHostEnvironment.WebRootPath, "uploads", "profiles");
                 if (!Directory.Exists(profilesFolder))
                 {
@@ -146,11 +187,12 @@ namespace CML.Controllers
                     await model.NewProfilePicture.CopyToAsync(stream);
                 }
 
-                // Delete old profile picture if exists
+                // Delete old profile picture if exists safely inside profilesFolder
                 if (!string.IsNullOrEmpty(user.ProfilePicture))
                 {
-                    var oldPath = Path.Combine(_webHostEnvironment.WebRootPath, user.ProfilePicture.TrimStart('/'));
-                    if (System.IO.File.Exists(oldPath))
+                    var profilesRoot = Path.GetFullPath(profilesFolder);
+                    var oldPath = Path.GetFullPath(Path.Combine(_webHostEnvironment.WebRootPath, user.ProfilePicture.TrimStart('/')));
+                    if (oldPath.StartsWith(profilesRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(oldPath))
                     {
                         try { System.IO.File.Delete(oldPath); } catch { }
                     }
@@ -162,10 +204,12 @@ namespace CML.Controllers
             if (!string.Equals(user.Email, model.Email, StringComparison.OrdinalIgnoreCase))
             {
                 user.EmailConfirmed = false;
+                _cache.Remove($"Profile_Email_OTP_{user.Id}");
             }
             if (!string.Equals(user.PhoneNumber, model.PhoneNumber, StringComparison.OrdinalIgnoreCase))
             {
                 user.PhoneNumberConfirmed = false;
+                _cache.Remove($"Profile_Phone_OTP_{user.Id}");
             }
 
             user.FirstName = model.FirstName;
@@ -174,8 +218,8 @@ namespace CML.Controllers
             user.Email = model.Email;
             user.NormalizedEmail = model.Email?.ToUpperInvariant();
             user.PhoneNumber = model.PhoneNumber;
-            user.UserName = model.Username;
-            user.NormalizedUserName = model.Username.ToUpperInvariant();
+            user.UserName = trimmedUsername;
+            user.NormalizedUserName = trimmedUsername.ToUpperInvariant();
 
             var updateResult = await _userManager.UpdateAsync(user);
             if (updateResult.Succeeded)
@@ -194,6 +238,7 @@ namespace CML.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordVM changePasswordModel)
         {
             var user = await _userManager.GetUserAsync(User);
@@ -229,6 +274,7 @@ namespace CML.Controllers
             var result = await _userManager.ChangePasswordAsync(user, changePasswordModel.CurrentPassword, changePasswordModel.NewPassword);
             if (result.Succeeded)
             {
+                await _userManager.UpdateSecurityStampAsync(user);
                 await _signInManager.RefreshSignInAsync(user);
                 TempData["PasswordSuccess"] = "رمز عبور با موفقیت تغییر یافت.";
                 return RedirectToAction("Index", new { activeTab = "password" });
@@ -263,14 +309,20 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "آدرس ایمیل برای شما ثبت نشده است." });
             }
 
-            var code = Random.Shared.Next(100000, 999999).ToString();
+            var cooldownKey = $"Profile_Email_OTP_Cooldown_{user.Id}";
+            if (_cache.TryGetValue(cooldownKey, out _))
+            {
+                return Json(new { success = false, message = "لطفاً حداقل ۶۰ ثانیه پیش از درخواست مجدد کد تایید صبر کنید." });
+            }
+
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
             var cacheKey = $"Profile_Email_OTP_{user.Id}";
-            _cache.Set(cacheKey, new ProfileVerificationOtp(code, DateTime.UtcNow, user.Email), TimeSpan.FromMinutes(3));
+            var safeFullName = HtmlEncoder.Default.Encode($"{user.FirstName} {user.LastName}".Trim());
 
             var subject = "کد تایید ایمیل در سامانه CML";
             var body = $"<div dir='rtl' style='font-family:Tahoma,sans-serif;padding:20px;border:1px solid #e0e0e0;border-radius:8px;'>" +
                        $"<h3>تایید آدرس ایمیل در سامانه CML</h3>" +
-                       $"<p>کاربر گرامی {user.FirstName} {user.LastName}،</p>" +
+                       $"<p>کاربر گرامی {safeFullName}،</p>" +
                        $"<p>کد تایید شما: <b style='font-size:22px;color:#0d6efd;letter-spacing:4px;'>{code}</b></p>" +
                        $"<p style='color:#6c757d;font-size:13px;'>این کد به مدت ۳ دقیقه دارای اعتبار است.</p>" +
                        $"</div>";
@@ -278,6 +330,8 @@ namespace CML.Controllers
             var sendResult = await _emailService.SendEmailAsync(user.Email, subject, body);
             if (sendResult)
             {
+                _cache.Set(cacheKey, new ProfileVerificationOtp(code, DateTime.UtcNow, user.Email, 0), TimeSpan.FromMinutes(3));
+                _cache.Set(cooldownKey, true, TimeSpan.FromSeconds(60));
                 return Json(new { success = true, message = $"کد تایید ۶ رقمی به ایمیل {user.Email} ارسال شد. مهلت اعتبار کد ۳ دقیقه است." });
             }
 
@@ -291,10 +345,15 @@ namespace CML.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyEmailOtp([FromBody] ProfileOtpVerifyModel model)
+        public async Task<IActionResult> VerifyEmailOtp([FromBody] ProfileOtpVerifyModel? model)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
+
+            if (model == null || string.IsNullOrWhiteSpace(model.Code))
+            {
+                return Json(new { success = false, message = "لطفاً کد تایید را وارد نمایید." });
+            }
 
             var cacheKey = $"Profile_Email_OTP_{user.Id}";
             if (!_cache.TryGetValue(cacheKey, out ProfileVerificationOtp? cachedOtp) || cachedOtp == null)
@@ -302,15 +361,37 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "کد تایید منقضی شده یا درخواستی ثبت نشده است (مهلت اعتبار کد ۳ دقیقه است)." });
             }
 
-            if (DateTime.UtcNow - cachedOtp.CreatedAt > TimeSpan.FromMinutes(3))
+            if (!string.Equals(cachedOtp.Target, user.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                _cache.Remove(cacheKey);
+                return Json(new { success = false, message = "آدرس ایمیل تغییر کرده است. لطفاً کد تایید جدید درخواست نمایید." });
+            }
+
+            var elapsed = DateTime.UtcNow - cachedOtp.CreatedAt;
+            if (elapsed > TimeSpan.FromMinutes(3))
             {
                 _cache.Remove(cacheKey);
                 return Json(new { success = false, message = "مهلت ۳ دقیقه‌ای کد به پایان رسیده است. لطفاً مجدداً درخواست ارسال کد نمایید." });
             }
 
-            if (cachedOtp.Code != model.Code?.Trim())
+            if (cachedOtp.FailedAttempts >= 5)
             {
-                return Json(new { success = false, message = "کد تایید وارد شده نادرست است." });
+                _cache.Remove(cacheKey);
+                return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+            }
+
+            if (!string.Equals(cachedOtp.Code, model.Code.Trim(), StringComparison.Ordinal))
+            {
+                var nextAttempts = cachedOtp.FailedAttempts + 1;
+                if (nextAttempts >= 5)
+                {
+                    _cache.Remove(cacheKey);
+                    return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+                }
+
+                var remainingTtl = TimeSpan.FromMinutes(3) - elapsed;
+                _cache.Set(cacheKey, cachedOtp with { FailedAttempts = nextAttempts }, remainingTtl > TimeSpan.Zero ? remainingTtl : TimeSpan.FromSeconds(1));
+                return Json(new { success = false, message = $"کد تایید وارد شده نادرست است ({5 - nextAttempts} تلاش باقی‌مانده)." });
             }
 
             _cache.Remove(cacheKey);
@@ -332,15 +413,21 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "شماره موبایل برای شما ثبت نشده است." });
             }
 
-            var code = Random.Shared.Next(100000, 999999).ToString();
-            var cacheKey = $"Profile_Phone_OTP_{user.Id}";
-            _cache.Set(cacheKey, new ProfileVerificationOtp(code, DateTime.UtcNow, user.PhoneNumber), TimeSpan.FromMinutes(3));
+            var cooldownKey = $"Profile_Phone_OTP_Cooldown_{user.Id}";
+            if (_cache.TryGetValue(cooldownKey, out _))
+            {
+                return Json(new { success = false, message = "لطفاً حداقل ۶۰ ثانیه پیش از درخواست مجدد کد تایید صبر کنید." });
+            }
 
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+            var cacheKey = $"Profile_Phone_OTP_{user.Id}";
             var message = $"کد تایید شماره موبایل در سامانه CML:\n{code}\nاعتبار: ۳ دقیقه";
             var sendResult = await _smsService.SendSmsAsync(user.PhoneNumber, message);
 
             if (sendResult)
             {
+                _cache.Set(cacheKey, new ProfileVerificationOtp(code, DateTime.UtcNow, user.PhoneNumber, 0), TimeSpan.FromMinutes(3));
+                _cache.Set(cooldownKey, true, TimeSpan.FromSeconds(60));
                 return Json(new { success = true, message = $"کد تایید ۶ رقمی به شماره {user.PhoneNumber} ارسال شد. مهلت اعتبار کد ۳ دقیقه است." });
             }
 
@@ -349,10 +436,15 @@ namespace CML.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyPhoneOtp([FromBody] ProfileOtpVerifyModel model)
+        public async Task<IActionResult> VerifyPhoneOtp([FromBody] ProfileOtpVerifyModel? model)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
+
+            if (model == null || string.IsNullOrWhiteSpace(model.Code))
+            {
+                return Json(new { success = false, message = "لطفاً کد تایید را وارد نمایید." });
+            }
 
             var cacheKey = $"Profile_Phone_OTP_{user.Id}";
             if (!_cache.TryGetValue(cacheKey, out ProfileVerificationOtp? cachedOtp) || cachedOtp == null)
@@ -360,15 +452,37 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "کد تایید منقضی شده یا درخواستی ثبت نشده است (مهلت اعتبار کد ۳ دقیقه است)." });
             }
 
-            if (DateTime.UtcNow - cachedOtp.CreatedAt > TimeSpan.FromMinutes(3))
+            if (!string.Equals(cachedOtp.Target, user.PhoneNumber, StringComparison.OrdinalIgnoreCase))
+            {
+                _cache.Remove(cacheKey);
+                return Json(new { success = false, message = "شماره موبایل تغییر کرده است. لطفاً کد تایید جدید درخواست نمایید." });
+            }
+
+            var elapsed = DateTime.UtcNow - cachedOtp.CreatedAt;
+            if (elapsed > TimeSpan.FromMinutes(3))
             {
                 _cache.Remove(cacheKey);
                 return Json(new { success = false, message = "مهلت ۳ دقیقه‌ای کد به پایان رسیده است. لطفاً مجدداً درخواست ارسال کد نمایید." });
             }
 
-            if (cachedOtp.Code != model.Code?.Trim())
+            if (cachedOtp.FailedAttempts >= 5)
             {
-                return Json(new { success = false, message = "کد تایید وارد شده نادرست است." });
+                _cache.Remove(cacheKey);
+                return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+            }
+
+            if (!string.Equals(cachedOtp.Code, model.Code.Trim(), StringComparison.Ordinal))
+            {
+                var nextAttempts = cachedOtp.FailedAttempts + 1;
+                if (nextAttempts >= 5)
+                {
+                    _cache.Remove(cacheKey);
+                    return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+                }
+
+                var remainingTtl = TimeSpan.FromMinutes(3) - elapsed;
+                _cache.Set(cacheKey, cachedOtp with { FailedAttempts = nextAttempts }, remainingTtl > TimeSpan.Zero ? remainingTtl : TimeSpan.FromSeconds(1));
+                return Json(new { success = false, message = $"کد تایید وارد شده نادرست است ({5 - nextAttempts} تلاش باقی‌مانده)." });
             }
 
             _cache.Remove(cacheKey);

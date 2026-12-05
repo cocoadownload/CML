@@ -119,6 +119,7 @@
                     </div>
                     <div class="form-group">
                         <input type="file" name="AttachFiles" id="uploader" class="custom-file-input" multiple />
+                        <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
                         <div id="container-upload" value="آپلود فایل">
                             <div class="typeOfUploader">
                                 <i class="fa-solid fa-file-lines"></i>
@@ -132,7 +133,7 @@
                                 {
                                     foreach (var attachFile in Model.AttachFileName)
                                     {
-                                        string filePath = Url.Content("~/uploads/" + attachFile);
+                                        string filePath = Url.Action("DownloadFile", "Letters", new { id = Model.Letter_Id, fileName = attachFile }) ?? "#";
                                         <div class="item">
                                             @if (attachFile.Contains(".jpg"))
                                             {
@@ -385,7 +386,11 @@
                 $.ajax({
                     url: "/Letters/RemoveFile",
                     type: 'POST',
-                    data: { fileName: fileName, id: idLetter },
+                    data: {
+                        fileName: fileName,
+                        id: idLetter,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                    },
                     success: function (result) {
                         itemToRemove.remove();
                     },

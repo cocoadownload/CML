@@ -1,7 +1,7 @@
 # Base runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 USER root
-RUN mkdir -p /app/wwwroot/uploads && chown -R app:app /app
+RUN mkdir -p /app/wwwroot/uploads /app/PrivateUploads && chown -R app:app /app
 USER app
 WORKDIR /app
 EXPOSE 8080

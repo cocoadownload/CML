@@ -38,8 +38,8 @@ namespace CML.Services
 
             try
             {
-                _logger.LogInformation("ارسال پیامک از طریق سامانه [{Provider}]، خط [{Sender}] به شماره {Phone}: {Message}",
-                    settings.Provider, settings.SenderNumber, phoneNumber, message);
+                _logger.LogInformation("ارسال پیامک از طریق سامانه [{Provider}]، خط [{Sender}] به شماره {Phone}",
+                    settings.Provider, settings.SenderNumber, phoneNumber);
 
                 if (settings.Provider == "SmsIr")
                 {
@@ -64,9 +64,9 @@ namespace CML.Services
                     return res.IsSuccessStatusCode;
                 }
 
-                // سایر ارائه‌دهندگان
-                await Task.CompletedTask;
-                return true;
+                // سایر ارائه‌دهندگان هنوز پیاده‌سازی نشده‌اند
+                _logger.LogWarning("ارسال پیامک برای ارائه‌دهنده [{Provider}] پیاده‌سازی نشده است.", settings.Provider);
+                return false;
             }
             catch (Exception ex)
             {

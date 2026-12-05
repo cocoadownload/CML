@@ -75,9 +75,9 @@
                                 <label for="NewProfilePicture" class="btn btn-sm btn-outline-primary" style="cursor: pointer; border-radius: 20px;">
                                     <i class="fa-solid fa-camera me-1"></i> انتخاب / تغییر عکس پروفایل
                                 </label>
-                                <input type="file" asp-for="NewProfilePicture" id="NewProfilePicture" class="d-none" accept="image/*" onchange="previewImage(this)" />
+                                <input type="file" asp-for="NewProfilePicture" id="NewProfilePicture" class="d-none" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onchange="previewImage(this)" />
                                 <span asp-validation-for="NewProfilePicture" class="text-danger d-block mt-1"></span>
-                                <small class="text-muted d-block mt-1">فرمت‌های مجاز: JPG, PNG, WebP (حداکثر ۵ مگابایت)</small>
+                                <small class="text-muted d-block mt-1">فرمت‌های مجاز: JPG, JPEG, PNG (حداکثر ۵ مگابایت)</small>
                             </div>
                         </div>
 
@@ -239,7 +239,7 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">رمز عبور فعلی</label>
                             <div style="position:relative">
-                                <input name="CurrentPassword" type="password" id="currentPassInput" class="form-control" value="@changePasswordModel.CurrentPassword" required />
+                                <input name="CurrentPassword" type="password" id="currentPassInput" class="form-control" required />
                                 <i class="fa-regular fa-eye" style="position: absolute; left: 15px; top: 13px; cursor: pointer;" onclick="togglePassVisibility('currentPassInput', this)"></i>
                             </div>
                             <span class="text-danger">@Html.ValidationMessage("CurrentPassword")</span>
@@ -248,17 +248,17 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold">رمز عبور جدید</label>
                             <div style="position:relative">
-                                <input name="NewPassword" type="password" id="newPassInput" class="form-control" value="@changePasswordModel.NewPassword" required />
+                                <input name="NewPassword" type="password" id="newPassInput" class="form-control" required />
                                 <i class="fa-regular fa-eye" style="position: absolute; left: 15px; top: 13px; cursor: pointer;" onclick="togglePassVisibility('newPassInput', this)"></i>
                             </div>
-                            <small class="text-muted">حداقل ۶ کاراکتر</small>
+                            <small class="text-muted">حداقل ۸ کاراکتر شامل حروف انگلیسی و عدد</small>
                             <span class="text-danger d-block">@Html.ValidationMessage("NewPassword")</span>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label fw-bold">تکرار رمز عبور جدید</label>
                             <div style="position:relative">
-                                <input name="ConfirmPassword" type="password" id="confirmPassInput" class="form-control" value="@changePasswordModel.ConfirmPassword" required />
+                                <input name="ConfirmPassword" type="password" id="confirmPassInput" class="form-control" required />
                                 <i class="fa-regular fa-eye" style="position: absolute; left: 15px; top: 13px; cursor: pointer;" onclick="togglePassVisibility('confirmPassInput', this)"></i>
                             </div>
                             <span class="text-danger">@Html.ValidationMessage("ConfirmPassword")</span>

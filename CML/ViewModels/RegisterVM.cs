@@ -7,7 +7,7 @@ namespace CML.ViewModels
         [Required(ErrorMessage = "نام کاربری الزامی است")]
         public required string Username { get; set; }
 
-        [RegularExpression(".{6,}", ErrorMessage = "رمز عبور باید حداقل 6 کاراکتر باشد")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*\d).{8,}$", ErrorMessage = "رمز عبور باید حداقل ۸ کاراکتر و شامل حروف کوچک انگلیسی و عدد باشد")]
         [Required(ErrorMessage = "رمز عبور الزامی است")]
         public required string Password { get; set; }
 

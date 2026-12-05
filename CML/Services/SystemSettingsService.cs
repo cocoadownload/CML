@@ -1,6 +1,7 @@
 using System.Text.Json;
 using CML.Context;
 using CML.Models;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
@@ -12,20 +13,63 @@ namespace CML.Services
         private readonly IMemoryCache _cache;
         private readonly IConfiguration _configuration;
         private readonly ILogger<SystemSettingsService> _logger;
+        private readonly IDataProtector _protector;
 
         private const string EmailSettingsKey = "Settings_Email";
         private const string SmsSettingsKey = "Settings_Sms";
+        private const string ProtectedPrefix = "PROTECTED:";
 
         public SystemSettingsService(
             AppDbContext context,
             IMemoryCache cache,
             IConfiguration configuration,
-            ILogger<SystemSettingsService> logger)
+            ILogger<SystemSettingsService> logger,
+            IDataProtectionProvider dataProtectionProvider)
         {
             _context = context;
             _cache = cache;
             _configuration = configuration;
             _logger = logger;
+            _protector = dataProtectionProvider.CreateProtector("CML.SystemSettings.Secrets.v1");
+        }
+
+        private string ProtectSecret(string? plainText)
+        {
+            if (string.IsNullOrEmpty(plainText))
+            {
+                return string.Empty;
+            }
+
+            if (plainText.StartsWith(ProtectedPrefix, StringComparison.Ordinal))
+            {
+                return plainText;
+            }
+
+            return ProtectedPrefix + _protector.Protect(plainText);
+        }
+
+        private string UnprotectSecret(string? storedValue)
+        {
+            if (string.IsNullOrEmpty(storedValue))
+            {
+                return string.Empty;
+            }
+
+            if (!storedValue.StartsWith(ProtectedPrefix, StringComparison.Ordinal))
+            {
+                // Legacy plaintext value stored before encryption was enabled
+                return storedValue;
+            }
+
+            try
+            {
+                return _protector.Unprotect(storedValue[ProtectedPrefix.Length..]);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "امکان رمزگشایی مقدار محرمانه تنظیمات وجود ندارد.");
+                return string.Empty;
+            }
         }
 
         public async Task<EmailSettings> GetEmailSettingsAsync()
@@ -43,6 +87,7 @@ namespace CML.Services
                 try
                 {
                     result = JsonSerializer.Deserialize<EmailSettings>(setting.Value) ?? new EmailSettings();
+                    result.Password = UnprotectSecret(result.Password);
                 }
                 catch (Exception ex)
                 {
@@ -61,7 +106,32 @@ namespace CML.Services
 
         public async Task SaveEmailSettingsAsync(EmailSettings settings)
         {
-            var json = JsonSerializer.Serialize(settings);
+            var plainPassword = UnprotectSecret(settings.Password);
+            var settingsToPersist = new EmailSettings
+            {
+                IsEnabled = settings.IsEnabled,
+                Host = settings.Host,
+                Port = settings.Port,
+                EnableSsl = settings.EnableSsl,
+                UserName = settings.UserName,
+                Password = ProtectSecret(plainPassword),
+                SenderName = settings.SenderName,
+                SenderEmail = settings.SenderEmail
+            };
+
+            var settingsForCache = new EmailSettings
+            {
+                IsEnabled = settings.IsEnabled,
+                Host = settings.Host,
+                Port = settings.Port,
+                EnableSsl = settings.EnableSsl,
+                UserName = settings.UserName,
+                Password = plainPassword,
+                SenderName = settings.SenderName,
+                SenderEmail = settings.SenderEmail
+            };
+
+            var json = JsonSerializer.Serialize(settingsToPersist);
             var record = await _context.AppSettings.FirstOrDefaultAsync(s => s.Key == EmailSettingsKey);
             if (record == null)
             {
@@ -82,7 +152,7 @@ namespace CML.Services
             }
 
             await _context.SaveChangesAsync();
-            _cache.Set(EmailSettingsKey, settings, TimeSpan.FromHours(1));
+            _cache.Set(EmailSettingsKey, settingsForCache, TimeSpan.FromHours(1));
         }
 
         public async Task<SmsSettings> GetSmsSettingsAsync()
@@ -100,6 +170,7 @@ namespace CML.Services
                 try
                 {
                     result = JsonSerializer.Deserialize<SmsSettings>(setting.Value) ?? new SmsSettings();
+                    result.ApiKey = UnprotectSecret(result.ApiKey);
                 }
                 catch (Exception ex)
                 {
@@ -118,7 +189,24 @@ namespace CML.Services
 
         public async Task SaveSmsSettingsAsync(SmsSettings settings)
         {
-            var json = JsonSerializer.Serialize(settings);
+            var plainApiKey = UnprotectSecret(settings.ApiKey);
+            var settingsToPersist = new SmsSettings
+            {
+                IsEnabled = settings.IsEnabled,
+                Provider = settings.Provider,
+                ApiKey = ProtectSecret(plainApiKey),
+                SenderNumber = settings.SenderNumber
+            };
+
+            var settingsForCache = new SmsSettings
+            {
+                IsEnabled = settings.IsEnabled,
+                Provider = settings.Provider,
+                ApiKey = plainApiKey,
+                SenderNumber = settings.SenderNumber
+            };
+
+            var json = JsonSerializer.Serialize(settingsToPersist);
             var record = await _context.AppSettings.FirstOrDefaultAsync(s => s.Key == SmsSettingsKey);
             if (record == null)
             {
@@ -139,7 +227,7 @@ namespace CML.Services
             }
 
             await _context.SaveChangesAsync();
-            _cache.Set(SmsSettingsKey, settings, TimeSpan.FromHours(1));
+            _cache.Set(SmsSettingsKey, settingsForCache, TimeSpan.FromHours(1));
         }
 
         private EmailSettings FallbackEmailSettings()

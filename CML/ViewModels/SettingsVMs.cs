@@ -111,6 +111,7 @@ namespace CML.ViewModels
 
         public bool IsVerified { get; set; } = false;
         public DateTime? VerifiedAt { get; set; }
+        public bool HasSavedPassword { get; set; } = false;
     }
 
     public class SmsSettingsVM
@@ -130,6 +131,7 @@ namespace CML.ViewModels
 
         public bool IsVerified { get; set; } = false;
         public DateTime? VerifiedAt { get; set; }
+        public bool HasSavedApiKey { get; set; } = false;
     }
 
     public class SendEmailVerificationCodeVM
@@ -156,8 +158,7 @@ namespace CML.ViewModels
     {
         [Required(ErrorMessage = "انتخاب ارائه‌دهنده الزامی است.")]
         public string Provider { get; set; } = "RayganSms";
-        [Required(ErrorMessage = "کلید وب‌سرویس الزامی است.")]
-        public string ApiKey { get; set; } = string.Empty;
+        public string? ApiKey { get; set; }
         [Required(ErrorMessage = "شماره خط ارسال‌کننده الزامی است.")]
         public string SenderNumber { get; set; } = string.Empty;
     }

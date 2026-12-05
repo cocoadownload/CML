@@ -89,8 +89,34 @@ namespace CML.Services
 
             try
             {
+                var host = settings.Host.Trim();
+                IPAddress[] addresses;
+                if (IPAddress.TryParse(host, out var parsedIp))
+                {
+                    addresses = new[] { parsedIp };
+                }
+                else
+                {
+                    addresses = await Dns.GetHostAddressesAsync(host);
+                }
+
+                foreach (var addr in addresses)
+                {
+                    var bytes = addr.GetAddressBytes();
+                    if (addr.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                        bytes.Length == 4 && bytes[0] == 169 && bytes[1] == 254)
+                    {
+                        return (false, "آدرس میزبان نامعتبر است (دسترسی به آدرس‌های Link-Local مجاز نیست).");
+                    }
+
+                    if (addr.IsIPv6LinkLocal)
+                    {
+                        return (false, "آدرس میزبان نامعتبر است (دسترسی به آدرس‌های Link-Local مجاز نیست).");
+                    }
+                }
+
                 using var tcpClient = new System.Net.Sockets.TcpClient();
-                var connectTask = tcpClient.ConnectAsync(settings.Host.Trim(), settings.Port);
+                var connectTask = tcpClient.ConnectAsync(host, settings.Port);
                 var timeoutTask = Task.Delay(5000);
                 var completed = await Task.WhenAny(connectTask, timeoutTask);
                 if (completed == timeoutTask)
@@ -100,6 +126,15 @@ namespace CML.Services
                 await connectTask;
 
                 System.IO.Stream stream = tcpClient.GetStream();
+                System.Net.Security.SslStream? implicitSslStream = null;
+                if (settings.EnableSsl && settings.Port == 465)
+                {
+                    implicitSslStream = new System.Net.Security.SslStream(stream, false);
+                    await implicitSslStream.AuthenticateAsClientAsync(host);
+                    stream = implicitSslStream;
+                }
+
+                using var _ = implicitSslStream;
                 var reader = new System.IO.StreamReader(stream, System.Text.Encoding.ASCII);
                 var writer = new System.IO.StreamWriter(stream, System.Text.Encoding.ASCII) { AutoFlush = true };
 

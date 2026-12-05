@@ -59,7 +59,7 @@ namespace CML.ViewModels
         [Display(Name = "شماره تماس تایید شده است")]
         public bool PhoneNumberConfirmed { get; set; } = false;
 
-        [RegularExpression(@".{6,}", ErrorMessage = "رمز عبور جدید باید حداقل ۶ کاراکتر باشد")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*\d).{8,}$", ErrorMessage = "رمز عبور جدید باید حداقل ۸ کاراکتر و شامل حروف کوچک انگلیسی و عدد باشد")]
         public string? NewPassword { get; set; }
     }
 

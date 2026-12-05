@@ -300,7 +300,10 @@
                                             @if (!isSystemRole)
                                             {
                                                 <button type="button" class="btn btn-outline-primary btn-sm"
-                                                        onclick="openEditRoleModal('@r.Id', '@r.Name', '@(r.ParentRoleId ?? "")')">
+                                                        data-role-id="@r.Id"
+                                                        data-role-name="@r.Name"
+                                                        data-parent-id="@(r.ParentRoleId ?? "")"
+                                                        onclick="openEditRoleModal(this)">
                                                     <i class="fa-duotone fa-pen-to-square ms-1"></i>ویرایش
                                                 </button>
                                                 <form asp-action="DeleteRole" method="post" class="d-inline" onsubmit="return confirm('آیا از حذف این نقش مطمئن هستید؟');">
@@ -397,7 +400,7 @@
                                             <div class="col-md-6">
                                                 <label class="form-label fw-bold">کلمه عبور SMTP (Password)</label>
                                                 <input type="password" name="Password" id="emailPassword" class="form-control text-start email-input" dir="ltr" 
-                                                       value="@Model.EmailSettings.Password" placeholder="••••••••" />
+                                                       placeholder="@(Model.EmailSettings.HasSavedPassword ? "کلمه عبور ذخیره شده است (برای تغییر وارد کنید)" : "••••••••")" autocomplete="new-password" />
                                             </div>
 
                                             <div class="col-md-6">
@@ -532,8 +535,16 @@
 
                                             <div class="col-md-12">
                                                 <label class="form-label fw-bold">کلید وب‌سرویس / توکن امنیتی (API Key)</label>
-                                                <input type="text" name="ApiKey" id="smsApiKey" class="form-control text-start sms-input" dir="ltr" 
-                                                       value="@Model.SmsSettings.ApiKey" placeholder="API Key یا توکن دریافتی از پنل پیامک" required />
+                                                @if (Model.SmsSettings.HasSavedApiKey)
+                                                {
+                                                    <input type="password" name="ApiKey" id="smsApiKey" class="form-control text-start sms-input" dir="ltr"
+                                                           placeholder="کلید وب‌سرویس ذخیره شده است (برای تغییر وارد کنید)" autocomplete="new-password" />
+                                                }
+                                                else
+                                                {
+                                                    <input type="password" name="ApiKey" id="smsApiKey" class="form-control text-start sms-input" dir="ltr"
+                                                           placeholder="API Key یا توکن دریافتی از پنل پیامک" autocomplete="new-password" required />
+                                                }
                                             </div>
                                         </div>
 
@@ -786,6 +797,16 @@
         let smsTimerInterval = null;
         const initialEmailEnabled = @(Model.EmailSettings.IsEnabled ? "true" : "false");
         const initialSmsEnabled = @(Model.SmsSettings.IsEnabled ? "true" : "false");
+        const hasSavedSmsApiKey = @(Model.SmsSettings.HasSavedApiKey ? "true" : "false");
+
+        function setSafeAlertContent(alertBox, isSuccess, iconClass, message) {
+            alertBox
+                .removeClass('d-none alert-success alert-danger')
+                .addClass(isSuccess ? 'alert-success' : 'alert-danger')
+                .empty()
+                .append($('<i>').addClass(iconClass + ' ms-1'))
+                .append(document.createTextNode(message || ''));
+        }
 
         // وقتی کاربر تغییری در فیلدهای ایمیل داد، تایید ریست می‌شود
         $('.email-input').on('change input', function () {
@@ -885,11 +906,10 @@
                     __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
                 },
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-circle-check ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-circle-check', res.message);
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -934,13 +954,12 @@
                     __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
                 },
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-envelope-circle-check ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-envelope-circle-check', res.message);
                         $('#emailOtpSection').removeClass('d-none');
                         startEmailTimer(180); // 3 minutes
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -1001,10 +1020,9 @@
                 },
                 data: JSON.stringify({ Code: code }),
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
                         clearInterval(emailTimerInterval);
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-badge-check ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-badge-check', res.message);
                         $('#emailIsVerifiedHidden').val('true');
                         $('#emailStatusBadge')
                             .removeClass('bg-danger')
@@ -1012,7 +1030,7 @@
                             .html('<i class="fa-duotone fa-badge-check ms-1"></i>تایید شده');
                         $('#emailOtpSection').addClass('d-none');
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -1032,7 +1050,7 @@
             const sender = $('#smsSenderNumber').val();
             const apiKey = $('#smsApiKey').val();
 
-            if (!apiKey || !sender) {
+            if ((!apiKey && !hasSavedSmsApiKey) || !sender) {
                 alert('لطفاً شماره خط اختصاصی و کلید وب‌سرویس را وارد فرمایید.');
                 return;
             }
@@ -1055,11 +1073,10 @@
                     __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
                 },
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-circle-check ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-circle-check', res.message);
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -1077,7 +1094,7 @@
             const sender = $('#smsSenderNumber').val();
             const apiKey = $('#smsApiKey').val();
 
-            if (!apiKey || !sender) {
+            if ((!apiKey && !hasSavedSmsApiKey) || !sender) {
                 alert('لطفاً شماره خط اختصاصی و کلید وب‌سرویس را تکمیل فرمایید.');
                 return;
             }
@@ -1100,13 +1117,12 @@
                     __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
                 },
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-comments ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-comments', res.message);
                         $('#smsOtpSection').removeClass('d-none');
                         startSmsTimer(180); // 3 minutes
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -1167,10 +1183,9 @@
                 },
                 data: JSON.stringify({ Code: code }),
                 success: function (res) {
-                    alertBox.removeClass('d-none');
                     if (res.success) {
                         clearInterval(smsTimerInterval);
-                        alertBox.addClass('alert-success').html('<i class="fa-duotone fa-badge-check ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, true, 'fa-duotone fa-badge-check', res.message);
                         $('#smsIsVerifiedHidden').val('true');
                         $('#smsStatusBadge')
                             .removeClass('bg-danger')
@@ -1178,7 +1193,7 @@
                             .html('<i class="fa-duotone fa-badge-check ms-1"></i>تایید شده');
                         $('#smsOtpSection').addClass('d-none');
                     } else {
-                        alertBox.addClass('alert-danger').html('<i class="fa-duotone fa-triangle-exclamation ms-1"></i>' + res.message);
+                        setSafeAlertContent(alertBox, false, 'fa-duotone fa-triangle-exclamation', res.message);
                     }
                 },
                 error: function () {
@@ -1191,7 +1206,12 @@
             });
         }
 
-        function openEditRoleModal(id, name, parentRoleId) {
+        function openEditRoleModal(btn) {
+            const $btn = $(btn);
+            const id = $btn.attr('data-role-id') || '';
+            const name = $btn.attr('data-role-name') || '';
+            const parentRoleId = $btn.attr('data-parent-id') || '';
+
             $('#editRoleId').val(id);
             $('#editRoleName').val(name);
             const select = $('#editRoleParentSelect');
@@ -1204,8 +1224,11 @@
                 success: function (data) {
                     select.empty().append('<option value="">-- مدیر کل (پیش‌فرض) --</option>');
                     data.forEach(function (r) {
-                        const isSelected = (r.id === parentRoleId) ? 'selected' : '';
-                        select.append(`<option value="${r.id}" ${isSelected}>${r.name}</option>`);
+                        const opt = $('<option></option>').val(r.id).text(r.name);
+                        if (r.id === parentRoleId) {
+                            opt.prop('selected', true);
+                        }
+                        select.append(opt);
                     });
                 },
                 error: function () {

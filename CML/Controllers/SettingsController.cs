@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using CML.Context;
 using CML.Models;
 using CML.Services;
@@ -23,7 +24,7 @@ namespace CML.Controllers
         private readonly IMemoryCache _cache;
         private readonly ILogger<SettingsController> _logger;
 
-        private record VerificationOtp(string Code, DateTime CreatedAt, string Signature);
+        private record VerificationOtp(string Code, DateTime CreatedAt, string Signature, int FailedAttempts = 0);
 
         public SettingsController(
             AppDbContext context,
@@ -160,7 +161,7 @@ namespace CML.Controllers
             }
             model.Roles = roleList;
 
-            // 3. تنظیمات ایمیل
+            // 3. تنظیمات ایمیل (عدم بازگشت رمز عبور ذخیره‌شده به HTML)
             var emailConfig = await _settingsService.GetEmailSettingsAsync();
             model.EmailSettings = new EmailSettingsVM
             {
@@ -169,20 +170,22 @@ namespace CML.Controllers
                 Port = emailConfig.Port,
                 EnableSsl = emailConfig.EnableSsl,
                 UserName = emailConfig.UserName,
-                Password = emailConfig.Password,
+                Password = null,
+                HasSavedPassword = !string.IsNullOrWhiteSpace(emailConfig.Password),
                 SenderEmail = emailConfig.SenderEmail,
                 SenderName = emailConfig.SenderName,
                 IsVerified = emailConfig.IsVerified,
                 VerifiedAt = emailConfig.VerifiedAt
             };
 
-            // 4. تنظیمات پیامک
+            // 4. تنظیمات پیامک (عدم بازگشت API Key ذخیره‌شده به HTML)
             var smsConfig = await _settingsService.GetSmsSettingsAsync();
             model.SmsSettings = new SmsSettingsVM
             {
                 IsEnabled = smsConfig.IsEnabled,
                 Provider = string.IsNullOrWhiteSpace(smsConfig.Provider) || smsConfig.Provider == "Plugin" ? "RayganSms" : smsConfig.Provider,
-                ApiKey = smsConfig.ApiKey,
+                ApiKey = null,
+                HasSavedApiKey = !string.IsNullOrWhiteSpace(smsConfig.ApiKey),
                 SenderNumber = smsConfig.SenderNumber,
                 IsVerified = smsConfig.IsVerified,
                 VerifiedAt = smsConfig.VerifiedAt
@@ -217,13 +220,17 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TestEmailConnection(SendEmailVerificationCodeVM model)
         {
+            var effectivePassword = !string.IsNullOrEmpty(model.Password)
+                ? model.Password
+                : (await _settingsService.GetEmailSettingsAsync()).Password;
+
             var settings = new EmailSettings
             {
                 Host = model.Host.Trim(),
                 Port = model.Port,
                 EnableSsl = model.EnableSsl,
                 UserName = model.UserName?.Trim() ?? string.Empty,
-                Password = model.Password ?? string.Empty,
+                Password = effectivePassword,
                 SenderEmail = model.SenderEmail.Trim(),
                 SenderName = model.SenderName?.Trim() ?? "سامانه CML"
             };
@@ -243,13 +250,26 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendEmailVerificationCode(SendEmailVerificationCodeVM model)
         {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null) return Unauthorized();
+
+            var cooldownKey = $"Email_OTP_Cooldown_{currentUser.Id}";
+            if (_cache.TryGetValue(cooldownKey, out _))
+            {
+                return Json(new { success = false, message = "لطفاً حداقل ۶۰ ثانیه پیش از درخواست مجدد کد تایید صبر کنید." });
+            }
+
+            var effectivePassword = !string.IsNullOrEmpty(model.Password)
+                ? model.Password
+                : (await _settingsService.GetEmailSettingsAsync()).Password;
+
             var settings = new EmailSettings
             {
                 Host = model.Host.Trim(),
                 Port = model.Port,
                 EnableSsl = model.EnableSsl,
                 UserName = model.UserName?.Trim() ?? string.Empty,
-                Password = model.Password ?? string.Empty,
+                Password = effectivePassword,
                 SenderEmail = model.SenderEmail.Trim(),
                 SenderName = model.SenderName?.Trim() ?? "سامانه CML"
             };
@@ -260,16 +280,9 @@ namespace CML.Controllers
                 return Json(new { success = false, message = $"خطا در تست ارتباط با سرور ایمیل: {connectionTest.ErrorMessage}" });
             }
 
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null) return Unauthorized();
-
             var destinationEmail = !string.IsNullOrWhiteSpace(currentUser.Email) ? currentUser.Email : settings.SenderEmail;
-            var code = Random.Shared.Next(100000, 999999).ToString();
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
             var signature = $"{settings.Host}:{settings.Port}:{settings.SenderEmail}";
-
-            // ذخیره در کش با اعتبار ۳ دقیقه
-            var otpKey = $"Email_OTP_{currentUser.Id}";
-            _cache.Set(otpKey, new VerificationOtp(code, DateTime.UtcNow, signature), TimeSpan.FromMinutes(3));
 
             var subject = "کد تایید ۶ رقمی اعتبارسنجی سرویس ایمیل - سامانه CML";
             var body = $@"
@@ -287,6 +300,9 @@ namespace CML.Controllers
             var sendResult = await _emailService.SendWithSettingsAsync(settings, destinationEmail, subject, body);
             if (sendResult)
             {
+                var otpKey = $"Email_OTP_{currentUser.Id}";
+                _cache.Set(otpKey, new VerificationOtp(code, DateTime.UtcNow, signature, 0), TimeSpan.FromMinutes(3));
+                _cache.Set(cooldownKey, true, TimeSpan.FromSeconds(60));
                 return Json(new
                 {
                     success = true,
@@ -302,10 +318,15 @@ namespace CML.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifyEmailCode([FromBody] VerifyEmailCodeVM model)
+        public async Task<IActionResult> VerifyEmailCode([FromBody] VerifyEmailCodeVM? model)
         {
             var currentUser = await _userManager.GetUserAsync(User);
             if (currentUser == null) return Unauthorized();
+
+            if (model == null || string.IsNullOrWhiteSpace(model.Code))
+            {
+                return Json(new { success = false, message = "لطفاً کد تایید ۶ رقمی را وارد نمایید." });
+            }
 
             var otpKey = $"Email_OTP_{currentUser.Id}";
             if (!_cache.TryGetValue(otpKey, out VerificationOtp? cachedOtp) || cachedOtp == null)
@@ -313,15 +334,31 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "کد تایید منقضی شده است یا درخواستی ثبت نشده است (مهلت اعتبار کد ۳ دقیقه است). لطفاً مجدداً درخواست کد تایید نمایید." });
             }
 
-            if (DateTime.UtcNow - cachedOtp.CreatedAt > TimeSpan.FromMinutes(3))
+            var elapsed = DateTime.UtcNow - cachedOtp.CreatedAt;
+            if (elapsed > TimeSpan.FromMinutes(3))
             {
                 _cache.Remove(otpKey);
                 return Json(new { success = false, message = "مهلت ۳ دقیقه‌ای این کد به پایان رسیده است. لطفاً کد جدید دریافت نمایید." });
             }
 
-            if (cachedOtp.Code != model.Code.Trim())
+            if (cachedOtp.FailedAttempts >= 5)
             {
-                return Json(new { success = false, message = "کد تایید وارد شده نادرست است. لطفاً مجدداً بررسی فرمایید." });
+                _cache.Remove(otpKey);
+                return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+            }
+
+            if (!string.Equals(cachedOtp.Code, model.Code.Trim(), StringComparison.Ordinal))
+            {
+                var nextAttempts = cachedOtp.FailedAttempts + 1;
+                if (nextAttempts >= 5)
+                {
+                    _cache.Remove(otpKey);
+                    return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+                }
+
+                var remainingTtl = TimeSpan.FromMinutes(3) - elapsed;
+                _cache.Set(otpKey, cachedOtp with { FailedAttempts = nextAttempts }, remainingTtl > TimeSpan.Zero ? remainingTtl : TimeSpan.FromSeconds(1));
+                return Json(new { success = false, message = $"کد تایید وارد شده نادرست است ({5 - nextAttempts} تلاش باقی‌مانده)." });
             }
 
             // تایید موفقیت‌آمیز
@@ -380,7 +417,7 @@ namespace CML.Controllers
             await _settingsService.SaveEmailSettingsAsync(settings);
             if (currentUser != null) _cache.Remove($"Email_Verified_{currentUser.Id}");
 
-            TempData["SuccessMessage"] = model.IsEnabled 
+            TempData["SuccessMessage"] = model.IsEnabled
                 ? "تنظیمات میل‌سرور با موفقیت ذخیره و تایید شد."
                 : "تنظیمات ذخیره شد و سرویس میل‌سرور غیرفعال گردید.";
             return RedirectToAction(nameof(Index), new { tab = "email" });
@@ -392,10 +429,19 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> TestSmsConnection(SendSmsVerificationCodeVM model)
         {
+            var effectiveApiKey = !string.IsNullOrWhiteSpace(model.ApiKey)
+                ? model.ApiKey.Trim()
+                : (await _settingsService.GetSmsSettingsAsync()).ApiKey;
+
+            if (string.IsNullOrWhiteSpace(effectiveApiKey))
+            {
+                return Json(new { success = false, message = "کلید وب‌سرویس (API Key) وارد نشده است." });
+            }
+
             var settings = new SmsSettings
             {
                 Provider = model.Provider.Trim(),
-                ApiKey = model.ApiKey.Trim(),
+                ApiKey = effectiveApiKey,
                 SenderNumber = model.SenderNumber.Trim()
             };
 
@@ -414,10 +460,28 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendSmsVerificationCode(SendSmsVerificationCodeVM model)
         {
+            var currentUser = await _userManager.GetUserAsync(User);
+            if (currentUser == null) return Unauthorized();
+
+            var cooldownKey = $"Sms_OTP_Cooldown_{currentUser.Id}";
+            if (_cache.TryGetValue(cooldownKey, out _))
+            {
+                return Json(new { success = false, message = "لطفاً حداقل ۶۰ ثانیه پیش از درخواست مجدد کد تایید صبر کنید." });
+            }
+
+            var effectiveApiKey = !string.IsNullOrWhiteSpace(model.ApiKey)
+                ? model.ApiKey.Trim()
+                : (await _settingsService.GetSmsSettingsAsync()).ApiKey;
+
+            if (string.IsNullOrWhiteSpace(effectiveApiKey))
+            {
+                return Json(new { success = false, message = "کلید وب‌سرویس (API Key) وارد نشده است." });
+            }
+
             var settings = new SmsSettings
             {
                 Provider = model.Provider.Trim(),
-                ApiKey = model.ApiKey.Trim(),
+                ApiKey = effectiveApiKey,
                 SenderNumber = model.SenderNumber.Trim()
             };
 
@@ -427,21 +491,18 @@ namespace CML.Controllers
                 return Json(new { success = false, message = $"خطا در تست اتصال پیامک: {validation.ErrorMessage}" });
             }
 
-            var currentUser = await _userManager.GetUserAsync(User);
-            if (currentUser == null) return Unauthorized();
-
             var destinationPhone = !string.IsNullOrWhiteSpace(currentUser.PhoneNumber) ? currentUser.PhoneNumber : model.SenderNumber;
-            var code = Random.Shared.Next(100000, 999999).ToString();
+            var code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
             var signature = $"{settings.Provider}:{settings.SenderNumber}";
-
-            var otpKey = $"Sms_OTP_{currentUser.Id}";
-            _cache.Set(otpKey, new VerificationOtp(code, DateTime.UtcNow, signature), TimeSpan.FromMinutes(3));
 
             var message = $"کد تایید سرویس پیامک سامانه CML:\n{code}\nاعتبار: ۳ دقیقه";
             var sendResult = await _smsService.SendWithSettingsAsync(settings, destinationPhone, message);
 
             if (sendResult)
             {
+                var otpKey = $"Sms_OTP_{currentUser.Id}";
+                _cache.Set(otpKey, new VerificationOtp(code, DateTime.UtcNow, signature, 0), TimeSpan.FromMinutes(3));
+                _cache.Set(cooldownKey, true, TimeSpan.FromSeconds(60));
                 return Json(new
                 {
                     success = true,
@@ -457,10 +518,15 @@ namespace CML.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> VerifySmsCode([FromBody] VerifySmsCodeVM model)
+        public async Task<IActionResult> VerifySmsCode([FromBody] VerifySmsCodeVM? model)
         {
             var currentUser = await _userManager.GetUserAsync(User);
             if (currentUser == null) return Unauthorized();
+
+            if (model == null || string.IsNullOrWhiteSpace(model.Code))
+            {
+                return Json(new { success = false, message = "لطفاً کد تایید ۶ رقمی را وارد نمایید." });
+            }
 
             var otpKey = $"Sms_OTP_{currentUser.Id}";
             if (!_cache.TryGetValue(otpKey, out VerificationOtp? cachedOtp) || cachedOtp == null)
@@ -468,15 +534,31 @@ namespace CML.Controllers
                 return Json(new { success = false, message = "کد تایید منقضی شده است یا درخواستی ثبت نشده است (مهلت اعتبار کد ۳ دقیقه است). لطفاً مجدداً درخواست کد تایید نمایید." });
             }
 
-            if (DateTime.UtcNow - cachedOtp.CreatedAt > TimeSpan.FromMinutes(3))
+            var elapsed = DateTime.UtcNow - cachedOtp.CreatedAt;
+            if (elapsed > TimeSpan.FromMinutes(3))
             {
                 _cache.Remove(otpKey);
                 return Json(new { success = false, message = "مهلت ۳ دقیقه‌ای این کد به پایان رسیده است. لطفاً کد جدید دریافت نمایید." });
             }
 
-            if (cachedOtp.Code != model.Code.Trim())
+            if (cachedOtp.FailedAttempts >= 5)
             {
-                return Json(new { success = false, message = "کد تایید وارد شده نادرست است. لطفاً مجدداً بررسی فرمایید." });
+                _cache.Remove(otpKey);
+                return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+            }
+
+            if (!string.Equals(cachedOtp.Code, model.Code.Trim(), StringComparison.Ordinal))
+            {
+                var nextAttempts = cachedOtp.FailedAttempts + 1;
+                if (nextAttempts >= 5)
+                {
+                    _cache.Remove(otpKey);
+                    return Json(new { success = false, message = "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست نمایید." });
+                }
+
+                var remainingTtl = TimeSpan.FromMinutes(3) - elapsed;
+                _cache.Set(otpKey, cachedOtp with { FailedAttempts = nextAttempts }, remainingTtl > TimeSpan.Zero ? remainingTtl : TimeSpan.FromSeconds(1));
+                return Json(new { success = false, message = $"کد تایید وارد شده نادرست است ({5 - nextAttempts} تلاش باقی‌مانده)." });
             }
 
             _cache.Remove(otpKey);
@@ -499,8 +581,17 @@ namespace CML.Controllers
             var isVerifiedInCache = currentUser != null && _cache.TryGetValue($"Sms_Verified_{currentUser.Id}", out bool verified) && verified;
 
             var existing = await _settingsService.GetSmsSettingsAsync();
+            var submittedApiKey = model.ApiKey?.Trim();
+            var effectiveApiKey = !string.IsNullOrEmpty(submittedApiKey) ? submittedApiKey : existing.ApiKey;
+
+            if (model.IsEnabled && string.IsNullOrWhiteSpace(effectiveApiKey))
+            {
+                TempData["ErrorMessage"] = "کلید وب‌سرویس (API Key) وارد نشده است.";
+                return RedirectToAction(nameof(Index), new { tab = "sms" });
+            }
+
             bool configChanged = existing.Provider != model.Provider.Trim() ||
-                                 existing.ApiKey != (model.ApiKey ?? "").Trim() ||
+                                 (!string.IsNullOrEmpty(submittedApiKey) && existing.ApiKey != submittedApiKey) ||
                                  existing.SenderNumber != (model.SenderNumber ?? "").Trim();
 
             // اگر قبلاً تایید بوده و سرویس فعال بوده و تنظیمات تغییری نکرده، نیاز به تایید مجدد ندارد
@@ -517,7 +608,7 @@ namespace CML.Controllers
             {
                 IsEnabled = model.IsEnabled,
                 Provider = model.Provider.Trim(),
-                ApiKey = model.ApiKey?.Trim() ?? string.Empty,
+                ApiKey = effectiveApiKey,
                 SenderNumber = model.SenderNumber?.Trim() ?? string.Empty,
                 IsVerified = model.IsEnabled ? (isVerifiedInCache || canSkipVerification) : false,
                 VerifiedAt = model.IsEnabled ? DateTime.UtcNow : null
@@ -526,7 +617,7 @@ namespace CML.Controllers
             await _settingsService.SaveSmsSettingsAsync(settings);
             if (currentUser != null) _cache.Remove($"Sms_Verified_{currentUser.Id}");
 
-            TempData["SuccessMessage"] = model.IsEnabled 
+            TempData["SuccessMessage"] = model.IsEnabled
                 ? "تنظیمات درگاه پیامک با موفقیت ذخیره و تایید شد."
                 : "تنظیمات ذخیره شد و درگاه پیامک غیرفعال گردید.";
             return RedirectToAction(nameof(Index), new { tab = "sms" });
@@ -675,8 +766,21 @@ namespace CML.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleUserStatus(string id)
         {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                TempData["ErrorMessage"] = "شناسه کاربر نامعتبر است.";
+                return RedirectToAction(nameof(Index), new { tab = "users" });
+            }
+
+            var currentLoggedInUser = await _userManager.GetUserAsync(User);
+            if (currentLoggedInUser != null && currentLoggedInUser.Id == id)
+            {
+                TempData["ErrorMessage"] = "شما نمی‌توانید وضعیت حساب کاربری جاری خود را تغییر دهید.";
+                return RedirectToAction(nameof(Index), new { tab = "users" });
+            }
+
             var user = await _userManager.FindByIdAsync(id);
-            if (user == null)
+            if (user == null || user.IsDeleted)
             {
                 TempData["ErrorMessage"] = "کاربر یافت نشد.";
                 return RedirectToAction(nameof(Index), new { tab = "users" });
@@ -688,8 +792,18 @@ namespace CML.Controllers
                 return RedirectToAction(nameof(Index), new { tab = "users" });
             }
 
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به تغییر وضعیت حساب دارای نقش «مدیر کل» نیستید.";
+                return RedirectToAction(nameof(Index), new { tab = "users" });
+            }
+
             user.IsActive = !user.IsActive;
-            await _userManager.UpdateAsync(user);
+            var result = await _userManager.UpdateAsync(user);
+            if (result.Succeeded && !user.IsActive)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
 
             TempData["SuccessMessage"] = $"وضعیت کاربر به «{(user.IsActive ? "فعال" : "غیرفعال")}» تغییر یافت.";
             return RedirectToAction(nameof(Index), new { tab = "users" });

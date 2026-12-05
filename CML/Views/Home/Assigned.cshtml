@@ -194,7 +194,7 @@
                                             @foreach (var attachFile in item.Attachs)
                                             {
                                                 string file = attachFile.Attach_Name;
-                                                string filePath = Url.Content("~/uploads/" + attachFile.Attach_Name);
+                                                string filePath = Url.Action("DownloadFile", "Letters", new { id = item.Letter_Id, fileName = attachFile.Attach_Name }) ?? "#";
                                                 <div class="item">
                                                     @if (file.Contains(".jpg"))
                                                     {
@@ -394,6 +394,8 @@
     <script src="~/js/Home.js" asp-append-version="true"></script>
     <script>
         var seenLetters = @Html.Raw(Json.Serialize(ViewBag.SeenLetters));
+        var currentUserId = @Html.Raw(Json.Serialize(user?.Id ?? ""));
+        var currentUserName = @Html.Raw(Json.Serialize(User.Identity?.Name ?? ""));
         function updateUnreadCounters() {
             var $badge = $("#unreadInboxBadge");
             if ($badge.length) {
@@ -422,7 +424,7 @@
         function SeenFunction(Id) {
             var flag = true;
             for (var i = 0; i < seenLetters.length; i++) {
-                if (seenLetters[i].user_Id === "@user.Id" && seenLetters[i].letter_Id === Id) {
+                if (seenLetters[i].user_Id === currentUserId && seenLetters[i].letter_Id === Id) {
                     flag = false;
                     break;
                 }
@@ -431,12 +433,15 @@
                 $.ajax({
                     url: "/Letters/Seened",
                     type: 'POST',
-                    data: { id: Id },
+                    data: {
+                        id: Id,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()
+                    },
                     success: function (result) {
-                        var newSeenLetter = { "seen_Id": result, "user_Id": "@user.Id", "letter_Id": Id };
+                        var newSeenLetter = { "seen_Id": result, "user_Id": currentUserId, "letter_Id": Id };
                         seenLetters.push(newSeenLetter);
                         $("#letter_" + Id).removeClass("table-danger").addClass("table-success");
-                        $("#letter_" + Id + " input#user_@User.Identity.Name").prop('checked', 'checked');
+                        $("#letter_" + Id + " input").filter(function () { return this.id === "user_" + currentUserName; }).prop('checked', true);
                         updateUnreadCounters();
                     },
                     error: function (xhr, status, error) {

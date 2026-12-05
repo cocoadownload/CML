@@ -5,6 +5,8 @@ namespace CML.ViewModels
     public class ResetPasswordVM
     {
         [Required]
+        public string Token { get; set; } = string.Empty;
+
         public string UserId { get; set; } = string.Empty;
 
         public string Username { get; set; } = string.Empty;
@@ -24,7 +26,7 @@ namespace CML.ViewModels
         public string? PhoneNumber { get; set; }
 
         [Required(ErrorMessage = "رمز عبور جدید الزامی است")]
-        [RegularExpression(".{6,}", ErrorMessage = "رمز عبور جدید باید حداقل 6 کاراکتر باشد")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*\d).{8,}$", ErrorMessage = "رمز عبور جدید باید حداقل ۸ کاراکتر و شامل حروف کوچک انگلیسی و عدد باشد")]
         public string NewPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "تکرار رمز عبور جدید الزامی است")]

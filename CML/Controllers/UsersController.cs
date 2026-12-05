@@ -82,44 +82,52 @@ namespace CML.Controllers
 
             if (ModelState.IsValid)
             {
-                var existUser = await _userManager.FindByNameAsync(model.Username.Trim());
-                if (existUser != null)
+                var trimmedUsername = model.Username.Trim();
+                if (string.Equals(trimmedUsername, "admin", StringComparison.OrdinalIgnoreCase))
                 {
-                    ModelState.AddModelError("Username", "این نام کاربری از قبل در سامانه ثبت شده است.");
+                    ModelState.AddModelError("Username", "استفاده از نام کاربری رزروشده admin مجاز نیست.");
                 }
                 else
                 {
-                    var existNationalCode = await _userManager.Users.AnyAsync(u => u.NationalCode == model.NationalCode.Trim());
-                    if (existNationalCode)
+                    var existUser = await _userManager.FindByNameAsync(trimmedUsername);
+                    if (existUser != null)
                     {
-                        ModelState.AddModelError("NationalCode", "این کد ملی از قبل در سامانه ثبت شده است.");
+                        ModelState.AddModelError("Username", "این نام کاربری از قبل در سامانه ثبت شده است.");
                     }
                     else
                     {
-                        var user = new ApplicationUser
+                        var existNationalCode = await _userManager.Users.AnyAsync(u => u.NationalCode == model.NationalCode.Trim());
+                        if (existNationalCode)
                         {
-                            UserName = model.Username.Trim(),
-                            FirstName = model.FirstName.Trim(),
-                            LastName = model.LastName.Trim(),
-                            Email = model.Email.Trim(),
-                            PhoneNumber = model.PhoneNumber.Trim(),
-                            NationalCode = model.NationalCode.Trim(),
-                            IsActive = true,
-                            IsDeleted = false
-                        };
-
-                        var result = await _userManager.CreateAsync(user, model.Password);
-                        if (result.Succeeded)
-                        {
-                            // نقش «مدیر کل» به هیچ کاربر جدیدی داده نمی‌شود (مخصوص کاربر admin)
-                            await _userManager.AddToRolesAsync(user, selectedRoles);
-                            TempData["SuccessMessage"] = $"کاربر «{user.FirstName} {user.LastName}» با موفقیت افزوده شد.";
-                            return RedirectToAction("Index", "Settings", new { tab = "users" });
+                            ModelState.AddModelError("NationalCode", "این کد ملی از قبل در سامانه ثبت شده است.");
                         }
-
-                        foreach (var error in result.Errors)
+                        else
                         {
-                            ModelState.AddModelError("", error.Description);
+                            var user = new ApplicationUser
+                            {
+                                UserName = trimmedUsername,
+                                FirstName = model.FirstName.Trim(),
+                                LastName = model.LastName.Trim(),
+                                Email = model.Email.Trim(),
+                                PhoneNumber = model.PhoneNumber.Trim(),
+                                NationalCode = model.NationalCode.Trim(),
+                                IsActive = true,
+                                IsDeleted = false
+                            };
+
+                            var result = await _userManager.CreateAsync(user, model.Password);
+                            if (result.Succeeded)
+                            {
+                                // نقش «مدیر کل» به هیچ کاربر جدیدی داده نمی‌شود (مخصوص کاربر admin)
+                                await _userManager.AddToRolesAsync(user, selectedRoles);
+                                TempData["SuccessMessage"] = $"کاربر «{user.FirstName} {user.LastName}» با موفقیت افزوده شد.";
+                                return RedirectToAction("Index", "Settings", new { tab = "users" });
+                            }
+
+                            foreach (var error in result.Errors)
+                            {
+                                ModelState.AddModelError("", error.Description);
+                            }
                         }
                     }
                 }
@@ -155,6 +163,12 @@ namespace CML.Controllers
             if (isAdminUser && !isCurrentLoggedInUser)
             {
                 TempData["ErrorMessage"] = "اطلاعات و مشخصات حساب کاربری مدیر کل (admin) تنها توسط خود شخص مدیر کل قابل ویرایش است.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به ویرایش اطلاعات حساب دارای نقش «مدیر کل» نیستید.";
                 return RedirectToAction("Index", "Settings", new { tab = "users" });
             }
 
@@ -217,6 +231,12 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "users" });
             }
 
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به ویرایش اطلاعات حساب دارای نقش «مدیر کل» نیستید.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
             var canEditRole = !isCurrentLoggedInUser && !isAdminUser;
 
             model.IsCurrentLoggedInUser = isCurrentLoggedInUser;
@@ -250,8 +270,19 @@ namespace CML.Controllers
 
             if (ModelState.IsValid)
             {
+                var trimmedUsername = model.UserName.Trim();
+
+                if (isAdminUser && !string.Equals(trimmedUsername, "admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError("UserName", "نام کاربری مدیر کل (admin) قابل تغییر نیست.");
+                }
+                else if (!isAdminUser && string.Equals(trimmedUsername, "admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    ModelState.AddModelError("UserName", "استفاده از نام کاربری رزروشده admin مجاز نیست.");
+                }
+
                 // Check username uniqueness
-                var existingUserWithUsername = await _userManager.FindByNameAsync(model.UserName.Trim());
+                var existingUserWithUsername = await _userManager.FindByNameAsync(trimmedUsername);
                 if (existingUserWithUsername != null && existingUserWithUsername.Id != user.Id)
                 {
                     ModelState.AddModelError("UserName", "این نام کاربری متعلق به کاربر دیگری است.");
@@ -269,7 +300,9 @@ namespace CML.Controllers
 
                 if (ModelState.IsValid)
                 {
-                    user.UserName = model.UserName.Trim();
+                    var usernameChanged = !string.Equals(user.UserName, trimmedUsername, StringComparison.OrdinalIgnoreCase);
+
+                    user.UserName = trimmedUsername;
                     user.FirstName = model.FirstName.Trim();
                     user.LastName = model.LastName.Trim();
                     user.Email = model.Email?.Trim();
@@ -294,6 +327,8 @@ namespace CML.Controllers
                     var updateResult = await _userManager.UpdateAsync(user);
                     if (updateResult.Succeeded)
                     {
+                        bool shouldInvalidateSessions = usernameChanged || !user.IsActive;
+
                         // مدیریت نقش:
                         // ۱. کاربر جاری نباید بتواند نقش خود را تغییر دهد
                         // ۲. نقش مدیر کل برای admin توسط هیچ‌کس قابل ویرایش نیست
@@ -307,10 +342,12 @@ namespace CML.Controllers
                             if (rolesToRemove.Count > 0)
                             {
                                 await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
+                                shouldInvalidateSessions = true;
                             }
                             if (rolesToAdd.Count > 0)
                             {
                                 await _userManager.AddToRolesAsync(user, rolesToAdd);
+                                shouldInvalidateSessions = true;
                             }
                         }
                         else if (isAdminUser)
@@ -333,6 +370,12 @@ namespace CML.Controllers
                                 TempData["ErrorMessage"] = "اطلاعات کاربر ذخیره شد اما خطا در تغییر رمز عبور رخ داد: " + string.Join(" | ", resetPassResult.Errors.Select(e => e.Description));
                                 return RedirectToAction("Index", "Settings", new { tab = "users" });
                             }
+                            shouldInvalidateSessions = true;
+                        }
+
+                        if (shouldInvalidateSessions && !isCurrentLoggedInUser)
+                        {
+                            await _userManager.UpdateSecurityStampAsync(user);
                         }
 
                         TempData["SuccessMessage"] = $"مشخصات کاربر «{user.FirstName} {user.LastName}» با موفقیت به‌روزرسانی شد.";
@@ -385,6 +428,12 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "users" });
             }
 
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به تغییر نقش حساب دارای نقش «مدیر کل» نیستید.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
             var assignableRoles = await GetAssignableRoleNamesAsync();
             var validSelectedRoles = (selectedRoles ?? new List<string>())
                 .Select(r => r?.Trim())
@@ -425,6 +474,11 @@ namespace CML.Controllers
                 }
             }
 
+            if (rolesToRemove.Count > 0 || rolesToAdd.Count > 0)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
+
             TempData["SuccessMessage"] = $"نقش‌های کاربر «{user.FirstName} {user.LastName}» با موفقیت به‌روزرسانی شد.";
             return RedirectToAction("Index", "Settings", new { tab = "users" });
         }
@@ -459,11 +513,21 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "users" });
             }
 
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به تغییر وضعیت حساب دارای نقش «مدیر کل» نیستید.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
             user.IsActive = !user.IsActive;
             var result = await _userManager.UpdateAsync(user);
 
             if (result.Succeeded)
             {
+                if (!user.IsActive)
+                {
+                    await _userManager.UpdateSecurityStampAsync(user);
+                }
                 string statusText = user.IsActive ? "فعال" : "غیرفعال";
                 TempData["SuccessMessage"] = $"وضعیت کاربر «{user.FirstName} {user.LastName}» به «{statusText}» تغییر یافت.";
             }
@@ -505,6 +569,12 @@ namespace CML.Controllers
                 return RedirectToAction("Index", "Settings", new { tab = "users" });
             }
 
+            if (!User.IsInRole("مدیر کل") && await _userManager.IsInRoleAsync(user, "مدیر کل"))
+            {
+                TempData["ErrorMessage"] = "شما مجاز به حذف حساب دارای نقش «مدیر کل» نیستید.";
+                return RedirectToAction("Index", "Settings", new { tab = "users" });
+            }
+
             // Soft delete: keep in database for relations and history, but mark as deleted
             user.IsDeleted = true;
             user.IsActive = false;
@@ -512,6 +582,7 @@ namespace CML.Controllers
 
             if (result.Succeeded)
             {
+                await _userManager.UpdateSecurityStampAsync(user);
                 TempData["SuccessMessage"] = $"کاربر «{user.FirstName} {user.LastName}» با موفقیت حذف گردید. سوابق نامه‌های وی در پایگاه داده بایگانی شد.";
             }
             else
@@ -536,12 +607,15 @@ namespace CML.Controllers
             var currentUserId = currentLoggedInUser?.Id;
             var adminUser = await _userManager.FindByNameAsync("admin");
             var adminUserId = adminUser?.Id;
+            var superAdminIds = !User.IsInRole("مدیر کل")
+                ? (await _userManager.GetUsersInRoleAsync("مدیر کل")).Select(u => u.Id).ToHashSet()
+                : new HashSet<string>();
 
-            // Remove current user and admin user from critical actions (deactivate or delete)
+            // Remove current user, admin user, and super-admin users (for non-super-admins) from critical actions
             var eligibleIds = selectedUserIds
-                .Where(id => id != currentUserId && (adminUserId == null || id != adminUserId))
+                .Where(id => id != currentUserId && (adminUserId == null || id != adminUserId) && !superAdminIds.Contains(id))
                 .ToList();
-            bool protectedUserWasSelected = selectedUserIds.Any(id => id == currentUserId || (adminUserId != null && id == adminUserId));
+            bool protectedUserWasSelected = selectedUserIds.Any(id => id == currentUserId || (adminUserId != null && id == adminUserId) || superAdminIds.Contains(id));
 
             switch (bulkActionType?.ToLower())
             {
@@ -560,6 +634,7 @@ namespace CML.Controllers
                         {
                             u.IsActive = false;
                             await _userManager.UpdateAsync(u);
+                            await _userManager.UpdateSecurityStampAsync(u);
                             deactivatedCount++;
                         }
                     }
@@ -567,7 +642,9 @@ namespace CML.Controllers
                     break;
 
                 case "activate":
-                    var usersToActivate = await _userManager.Users.Where(u => selectedUserIds.Contains(u.Id)).ToListAsync();
+                    var usersToActivate = await _userManager.Users
+                        .Where(u => selectedUserIds.Contains(u.Id) && !superAdminIds.Contains(u.Id) && !u.IsDeleted)
+                        .ToListAsync();
                     int activatedCount = 0;
                     foreach (var u in usersToActivate)
                     {
@@ -597,6 +674,7 @@ namespace CML.Controllers
                             u.IsDeleted = true;
                             u.IsActive = false;
                             await _userManager.UpdateAsync(u);
+                            await _userManager.UpdateSecurityStampAsync(u);
                             deletedCount++;
                         }
                     }

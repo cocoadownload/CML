@@ -1,4 +1,4 @@
-﻿@model CML.ViewModels.LetterVM
+@model CML.ViewModels.LetterVM
 <link rel="stylesheet" href="~/css/create.css" />
 @{
     ViewData["Title"] = "Create";
@@ -102,6 +102,7 @@
             <div class="form-group">
                     <input type="file" name="AttachFiles" id="uploader"
                        class="custom-file-input" multiple />
+                    <span asp-validation-for="AttachFiles" class="text-danger small d-block mb-1"></span>
                 <div id="container-upload" value="آپلود فایل">
                     <div class="typeOfUploader">
                         <i class="fa-solid fa-file-lines"></i>

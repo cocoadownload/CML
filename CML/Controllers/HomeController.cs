@@ -13,6 +13,7 @@ using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace CML.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -112,7 +113,6 @@ namespace CML.Controllers
             return data;
         }
 
-        [Authorize]
         public async Task<IActionResult> Index(FilterVM filterVM, bool? clearFilters)
         {
             ViewBag.Active = "active1";
@@ -121,10 +121,6 @@ namespace CML.Controllers
             if (currentUser != null)
             {
                 ViewBag.TypeLetter = _context.typeOfLetter.ToList();
-                ViewBag.SeenLetters = _context.seenLetter.ToList();
-         
-                var types = _context.typeOfLetter.ToList();
-
 
                 ViewBag.UsersList = _context.Users
                 .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
@@ -164,13 +160,17 @@ namespace CML.Controllers
                 var response = await data.OrderByDescending(x => x.Letter_Date)
                             .ToPagedListAsync(filterVM.PageNumber, filterVM.PageSize);
 
+                var pageLetterIds = response.Items.Select(l => l.Letter_Id).ToList();
+                ViewBag.SeenLetters = await _context.seenLetter
+                    .Where(sl => pageLetterIds.Contains(sl.Letter_Id))
+                    .ToListAsync();
+
                 ViewBag.filters = filterVM;
                 return View(response);
             }
             return NotFound();
         }
 
-        [Authorize]
         public async Task<IActionResult> Assigned(FilterVM filterVM, bool? clearFilters)
         {
             ViewBag.Active = "active2";
@@ -179,7 +179,6 @@ namespace CML.Controllers
             if (currentUser != null)
             {
                 ViewBag.TypeLetter = _context.typeOfLetter.ToList();
-                ViewBag.SeenLetters = _context.seenLetter.ToList();
                 ViewBag.UsersList = _context.Users
                .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
                .ToList();
@@ -216,6 +215,11 @@ namespace CML.Controllers
                 var response = await data.OrderByDescending(x => x.Letter_Date)
                             .ToPagedListAsync(filterVM.PageNumber, filterVM.PageSize);
 
+                var pageLetterIds = response.Items.Select(l => l.Letter_Id).ToList();
+                ViewBag.SeenLetters = await _context.seenLetter
+                    .Where(sl => pageLetterIds.Contains(sl.Letter_Id))
+                    .ToListAsync();
+
                 ViewBag.filters = filterVM;
                 return View(response);
 
@@ -223,7 +227,6 @@ namespace CML.Controllers
             return NotFound();
         }
 
-        [Authorize]
         public async Task<IActionResult> Creater(FilterVM filterVM, bool? clearFilters)
         {
             ViewBag.Active = "active3";
@@ -232,7 +235,6 @@ namespace CML.Controllers
             if (currentUser != null)
             {
                 ViewBag.TypeLetter = _context.typeOfLetter.ToList();
-                ViewBag.SeenLetters = _context.seenLetter.ToList();
                 ViewBag.UsersList = _context.Users
                .Select(u => new SelectListItem { Value = u.Id, Text = $"{u.FirstName} {u.LastName}" })
                .ToList();
@@ -268,6 +270,11 @@ namespace CML.Controllers
 
                 var response = await data.OrderByDescending(x => x.Letter_Date)
                             .ToPagedListAsync(filterVM.PageNumber, filterVM.PageSize);
+
+                var pageLetterIds = response.Items.Select(l => l.Letter_Id).ToList();
+                ViewBag.SeenLetters = await _context.seenLetter
+                    .Where(sl => pageLetterIds.Contains(sl.Letter_Id))
+                    .ToListAsync();
 
                 ViewBag.filters = filterVM;
                 return View(response);

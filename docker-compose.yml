@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: your_password_here
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - cml_db_data:/var/lib/postgresql/data
 
@@ -23,11 +23,13 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
       - ConnectionStrings__CMLDBConnection=Server=cml-db;Port=5432;User Id=postgres;Password=your_password_here;Database=cml;pooling=true;MINPOOLSIZE=1;MAXPOOLSIZE=30;
     volumes:
       - cml_uploads:/app/wwwroot/uploads
+      - cml_private_uploads:/app/PrivateUploads
 
 volumes:
   cml_db_data:
   cml_uploads:
+  cml_private_uploads:
