@@ -1,0 +1,45 @@
+<Window x:Class="CML.Desktop.Views.QuickRolesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="تغییر سریع نقش‌های کاربر"
+        Width="420"
+        Height="420"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        FlowDirection="RightToLeft"
+        Background="{DynamicResource BgCanvasBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="UserTitleLabel" Text="تغییر نقش‌های کاربر" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="بدون نیاز به تغییر کد ملی یا ایمیل، نقش‌های کاربر را انتخاب نمایید." Style="{StaticResource PageSubtitleStyle}" Margin="0,3,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource SurfaceCardStyle}">
+            <StackPanel>
+                <Border x:Name="ErrorBanner" Visibility="Collapsed" Background="{DynamicResource DangerSoftBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,10">
+                    <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontSize="12" />
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="220">
+                    <ItemsControl x:Name="RolesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Style="{StaticResource ModernCheckBoxStyle}" Margin="0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource SecondaryButtonStyle}" Content="انصراف" Margin="0,0,8,0" Click="Cancel_Click" />
+            <Button x:Name="SaveButton" Style="{StaticResource PrimaryButtonStyle}" Content="ثبت نقش‌ها" Click="Save_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

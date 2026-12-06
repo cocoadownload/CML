@@ -1,0 +1,405 @@
+<UserControl x:Class="CML.Desktop.Views.LettersListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar Card -->
+        <Border Grid.Row="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,12" Padding="14,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource PrimarySoftBrush}" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf01c;" FontSize="17" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ScopeTitle}" Style="{StaticResource PageTitleStyle}" FontSize="15.5" />
+                        <TextBlock Text="{Binding ScopeSubtitle}" Style="{StaticResource PageSubtitleStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Quick Search -->
+                    <Grid Width="220" Margin="0,2,8,2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 Text="{Binding QuickSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="جستجوی سریع عنوان، شماره، فرستنده یا گیرنده"
+                                 KeyDown="QuickSearch_KeyDown" />
+                        <Button Grid.Column="1" Margin="4,0,0,0" Style="{StaticResource IconToolButtonStyle}" Command="{Binding ApplyQuickSearchCommand}" ToolTip="جستجو">
+                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf002;" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <Button Style="{StaticResource OutlinePrimaryButtonStyle}" Margin="0,2,8,2" Click="OpenAdvancedFilter_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf0b0;" FontSize="12" Margin="0,0,6,0" />
+                            <TextBlock Text="فیلتر پیشرفته" />
+                        </StackPanel>
+                    </Button>
+
+                    <ToggleButton IsChecked="{Binding OnlyUnread}"
+                                  Margin="0,2,8,2"
+                                  Cursor="Hand">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Bd"
+                                        Background="{DynamicResource DangerSoftBrush}"
+                                        BorderBrush="#44EF4444"
+                                        BorderThickness="1"
+                                        CornerRadius="9"
+                                        Padding="11,7">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf0e0;" FontSize="12" Foreground="{StaticResource DangerBrush}" Margin="0,0,6,0" />
+                                        <TextBlock x:Name="Txt" Text="فقط خوانده‌نشده" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource DangerBrush}" />
+                                        <Setter TargetName="Txt" Property="Foreground" Value="White" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+
+                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                            Content="پاک کردن فیلترها"
+                            Margin="0,2,8,2"
+                            Visibility="{Binding HasActiveFilters, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding ClearFiltersCommand}" />
+
+                    <!-- Bulk Actions -->
+                    <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                              Width="185"
+                              Margin="0,2,6,2"
+                              ItemsSource="{Binding BulkActions}"
+                              DisplayMemberPath="Display"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding SelectedBulkAction}" />
+
+                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,2,8,2"
+                            Command="{Binding ExecuteBulkCommand}"
+                            IsEnabled="{Binding SelectedCount, Converter={StaticResource IntPosToBool}}">
+                        <TextBlock Text="{Binding SelectedCount, StringFormat='اعمال ({0})'}" />
+                    </Button>
+
+                    <Button Style="{StaticResource IconToolButtonStyle}" Margin="0,2,0,2" Command="{Binding RefreshCommand}" ToolTip="بروزرسانی لیست">
+                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf021;" FontSize="13" />
+                    </Button>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Split Workspace: DataGrid + Document Inspector -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.6*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1*" MinWidth="310" MaxWidth="440" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Letters DataGrid -->
+            <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="0">
+                <Grid>
+                    <DataGrid x:Name="LettersGrid"
+                              Style="{StaticResource ModernDataGridStyle}"
+                              ColumnHeaderStyle="{StaticResource ModernDataGridColumnHeaderStyle}"
+                              CellStyle="{StaticResource ModernDataGridCellStyle}"
+                              ItemsSource="{Binding Letters}"
+                              SelectedItem="{Binding SelectedLetter, Mode=TwoWay}"
+                              BorderThickness="0"
+                              MouseDoubleClick="LettersGrid_MouseDoubleClick">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="{DynamicResource TableReadBgBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+                                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSeen}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource TableUnreadBgBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource TableHoverBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource PrimarySoftBrush}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="40">
+                                <DataGridTemplateColumn.Header>
+                                    <CheckBox IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=TwoWay}" ToolTip="انتخاب همه" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="وضعیت" Width="92">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="6" Padding="7,3" HorizontalAlignment="Left">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeen}" Value="False">
+                                                            <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding SeenStatusText}" FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSeen}" Value="False">
+                                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="نوع" Binding="{Binding TypeDescription}" Width="90" IsReadOnly="True" />
+                            <DataGridTextColumn Header="شماره" Binding="{Binding LetterNum}" Width="95" IsReadOnly="True" />
+                            <DataGridTextColumn Header="عنوان سند" Binding="{Binding LetterTitle}" Width="*" MinWidth="160" IsReadOnly="True" />
+                            <DataGridTextColumn Header="تاریخ" Binding="{Binding PersianDate}" Width="95" IsReadOnly="True" />
+                            <DataGridTextColumn Header="جهت" Binding="{Binding SendReceiveDisplay}" Width="110" IsReadOnly="True" />
+                            <DataGridTextColumn Header="فرستنده / گیرنده" Binding="{Binding PartyDisplay}" Width="130" IsReadOnly="True" />
+                            <DataGridTextColumn Header="ایجاد کننده" Binding="{Binding CreatorFullName}" Width="120" IsReadOnly="True" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Text="هیچ سندی برای نمایش یافت نشد."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               FontSize="14"
+                               Foreground="{DynamicResource TextMutedBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Letters.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
+
+            <!-- Document Detail & Replies Drawer -->
+            <Border Grid.Column="2" Style="{StaticResource SurfaceCardStyle}" Padding="16">
+                <Grid>
+                    <!-- Placeholder when nothing selected -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding SelectedLetter, Converter={StaticResource InvNullToVis}}">
+                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf15c;" FontSize="38" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,12" />
+                        <TextBlock Text="یک سند را از جدول انتخاب کنید" FontWeight="SemiBold" FontSize="14" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <TextBlock Text="جزئیات کامل، پیوست‌ها و پاسخ‌ها در اینجا نمایش داده می‌شوند." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <!-- Detail View -->
+                    <Grid Visibility="{Binding SelectedLetter, Converter={StaticResource NullToVis}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Header + Action Buttons -->
+                        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <DockPanel Margin="0,0,0,8">
+                                <Border DockPanel.Dock="Left" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="7" Padding="8,3">
+                                    <TextBlock Text="{Binding SelectedLetter.TypeDescription}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Style="{StaticResource OutlinePrimaryButtonStyle}"
+                                            Padding="8,5"
+                                            FontSize="11.5"
+                                            Margin="0,0,6,0"
+                                            Command="{Binding MarkAsReadCommand}"
+                                            CommandParameter="{Binding SelectedLetter}"
+                                            Visibility="{Binding SelectedLetter.IsSeen, Converter={StaticResource InvBoolToVis}}"
+                                            ToolTip="علامت‌گذاری به عنوان خوانده‌شده">
+                                        <TextBlock Text="خوانده شد" />
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                                            Padding="8,5"
+                                            FontSize="11.5"
+                                            Margin="0,0,6,0"
+                                            Command="{Binding EditLetterCommand}"
+                                            CommandParameter="{Binding SelectedLetter}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf044;" FontSize="11" Margin="0,0,4,0" />
+                                            <TextBlock Text="ویرایش" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource DangerButtonStyle}"
+                                            Padding="8,5"
+                                            FontSize="11.5"
+                                            Command="{Binding DeleteLetterCommand}"
+                                            CommandParameter="{Binding SelectedLetter}">
+                                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf1f8;" FontSize="11" />
+                                    </Button>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBlock Text="{Binding SelectedLetter.LetterTitle}" FontSize="15.5" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedLetter.LetterNum, StringFormat='شماره سند: {0}'}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
+                        </StackPanel>
+
+                        <!-- Scrollable Body -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Style="{StaticResource SubtleCardStyle}" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="تاریخ:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,5" />
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedLetter.PersianDate}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,5" />
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="جهت:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,5" />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedLetter.SendReceiveDisplay}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,5" />
+
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="طرف مکاتبه:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,5" />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedLetter.PartyDisplay}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5" />
+
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="ارجاع به:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,5" />
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedLetter.Reference}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,5" />
+
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="قابل توجه:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0" />
+                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedLetter.RecipientsDisplay}" FontSize="12" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Description -->
+                                <TextBlock Text="توضیحات" Style="{StaticResource FieldLabelStyle}" FontSize="12" />
+                                <Border Style="{StaticResource SubtleCardStyle}" Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding SelectedLetter.Description, TargetNullValue='توضیحی ثبت نشده است.'}"
+                                               TextWrapping="Wrap"
+                                               FontSize="12.5"
+                                               LineHeight="20" />
+                                </Border>
+
+                                <!-- Attachments -->
+                                <TextBlock Text="فایل‌های پیوست" Style="{StaticResource FieldLabelStyle}" FontSize="12" />
+                                <ItemsControl ItemsSource="{Binding SelectedLetter.Attachments}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource BgSurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,0,0,6">
+                                                <DockPanel>
+                                                    <TextBlock Style="{StaticResource FaIconStyle}" Text="{Binding FileName, Converter={StaticResource FileExtToGlyph}}" FontSize="15" Foreground="{DynamicResource PrimaryDarkBrush}" DockPanel.Dock="Left" Margin="0,0,8,0" />
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                        <Button Style="{StaticResource OutlinePrimaryButtonStyle}" Content="باز کردن" Padding="8,4" FontSize="11" Margin="0,0,4,0"
+                                                                Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="ذخیره" Padding="8,4" FontSize="11"
+                                                                Command="{Binding DataContext.SaveAttachmentAsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Replies -->
+                                <TextBlock Text="پاسخ‌ها و پیگیری‌ها" Style="{StaticResource FieldLabelStyle}" FontSize="12" />
+                                <ItemsControl ItemsSource="{Binding SelectedLetter.Replies}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource BgSurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="9" Margin="0,0,0,6">
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <TextBlock Text="{Binding UserId}" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Date}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Add Quick Reply -->
+                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     AcceptsReturn="True"
+                                     MinHeight="54"
+                                     MaxHeight="90"
+                                     VerticalContentAlignment="Top"
+                                     TextWrapping="Wrap"
+                                     Text="{Binding NewReplyText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="متن پاسخ یا پیگیری جدید را بنویسید..."
+                                     Margin="0,0,0,6" />
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="ثبت پاسخ جدید"
+                                    Padding="12,8"
+                                    Command="{Binding AddReplyCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Pagination Bar -->
+        <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}" Margin="0,12,0,0" Padding="14,9">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="تعداد در صفحه:" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                              Width="72"
+                              MinHeight="30"
+                              Padding="8,4"
+                              ItemsSource="{Binding PageSizeOptions}"
+                              SelectedItem="{Binding PageSize}" />
+                    <TextBlock Text="{Binding PaginationSummary}" FontSize="12.5" FontWeight="SemiBold" Margin="14,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="ابتدا" Margin="0,0,5,0" Command="{Binding FirstPageCommand}" IsEnabled="{Binding CanGoPrev}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="قبلی" Margin="0,0,5,0" Command="{Binding PrevPageCommand}" IsEnabled="{Binding CanGoPrev}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="بعدی" Margin="0,0,5,0" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoNext}" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="انتها" Command="{Binding LastPageCommand}" IsEnabled="{Binding CanGoNext}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

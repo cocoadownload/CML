@@ -1,0 +1,398 @@
+<Window x:Class="CML.Desktop.Views.AuthWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ورود به سامانه مدیریت نامه‌ها (CML)"
+        Icon="pack://application:,,,/Assets/favicon.ico"
+        Width="980"
+        Height="640"
+        MinWidth="760"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft"
+        Background="{DynamicResource BgCanvasBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Right Visual Panel (Hero) -->
+        <Grid Grid.Column="0">
+            <Image Source="pack://application:,,,/Assets/bg-login.jpg" Stretch="UniformToFill" />
+            <Border>
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#CC0F172A" Offset="0" />
+                        <GradientStop Color="#991E293B" Offset="0.6" />
+                        <GradientStop Color="#CC0F172A" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+
+            <Grid Margin="36">
+                <StackPanel VerticalAlignment="Center">
+                    <Border Width="76" Height="76"
+                            CornerRadius="22"
+                            Background="{DynamicResource PrimaryBrush}"
+                            HorizontalAlignment="Right"
+                            Margin="0,0,0,22">
+                        <Image Source="pack://application:,,,/Assets/logo.png" Margin="14" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <TextBlock Text="سامانه جامع مکاتبات و مدیریت اسناد"
+                               FontSize="24"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="CML Desktop Edition"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryBrush}"
+                               Margin="0,6,0,16"
+                               FlowDirection="LeftToRight"
+                               HorizontalAlignment="Right" />
+                    <TextBlock Text="اتصال مستقیم و امن به پایگاه داده مرکزی PostgreSQL با همگام‌سازی کامل با نسخه وب، مدیریت سلسله‌مراتب سازمانی، پیوست‌های ایمن و تقویم شمسی."
+                               FontSize="13.5"
+                               LineHeight="24"
+                               Foreground="#E2E8F0"
+                               TextWrapping="Wrap" />
+
+                    <Border Margin="0,28,0,0"
+                            Background="#22FFFFFF"
+                            BorderBrush="#33FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="14,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf023;" Foreground="{DynamicResource PrimaryBrush}" FontSize="15" Margin="0,0,10,0" />
+                            <TextBlock Text="حفاظت از اطلاعات با رمزنگاری استاندارد ASP.NET Core Identity"
+                                       Foreground="#F1F5F9"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <TextBlock Text="نسخه ویندوز (WPF .NET 10)"
+                           VerticalAlignment="Bottom"
+                           Foreground="#94A3B8"
+                           FontSize="11.5" />
+            </Grid>
+        </Grid>
+
+        <!-- Left Form Panel -->
+        <Grid Grid.Column="1" Background="{DynamicResource BgSurfaceBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="42,32">
+                <StackPanel VerticalAlignment="Center" MaxWidth="390">
+                    <!-- Notifications -->
+                    <Border Visibility="{Binding ErrorMessage, Converter={StaticResource StrToVis}}"
+                            Background="{DynamicResource DangerSoftBrush}"
+                            BorderBrush="{StaticResource DangerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,10"
+                            Margin="0,0,0,16">
+                        <DockPanel>
+                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf071;" Foreground="{StaticResource DangerBrush}" FontSize="14" DockPanel.Dock="Left" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" FontSize="12.5" FontWeight="Medium" />
+                        </DockPanel>
+                    </Border>
+
+                    <Border Visibility="{Binding SuccessMessage, Converter={StaticResource StrToVis}}"
+                            Background="{DynamicResource SuccessSoftBrush}"
+                            BorderBrush="{StaticResource SuccessBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,10"
+                            Margin="0,0,0,16">
+                        <DockPanel>
+                            <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf058;" Foreground="{StaticResource SuccessBrush}" FontSize="14" DockPanel.Dock="Left" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding SuccessMessage}" Foreground="{StaticResource SuccessBrush}" TextWrapping="Wrap" FontSize="12.5" FontWeight="Medium" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- SCREEN 1: LOGIN -->
+                    <StackPanel Visibility="{Binding IsLoginScreen, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="خوش آمدید" Style="{StaticResource PageTitleStyle}" FontSize="22" />
+                        <TextBlock Text="برای ورود به میز کار اسناد، اطلاعات حساب خود را وارد کنید."
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   Margin="0,4,0,24" />
+
+                        <TextBlock Text="نام کاربری" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="UsernameBox"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,16"
+                                 FlowDirection="LeftToRight"
+                                 TextAlignment="Left" />
+
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock Text="رمز عبور" Style="{StaticResource FieldLabelStyle}" Margin="0" VerticalAlignment="Center" />
+                            <CheckBox DockPanel.Dock="Right"
+                                      Content="نمایش رمز"
+                                      IsChecked="{Binding ShowPassword}"
+                                      Style="{StaticResource ModernCheckBoxStyle}"
+                                      FontSize="11.5"
+                                      Foreground="{DynamicResource TextMutedBrush}" />
+                        </DockPanel>
+
+                        <Grid Margin="0,0,0,18">
+                            <PasswordBox x:Name="LoginPasswordBox"
+                                         Style="{StaticResource ModernPasswordBoxStyle}"
+                                         FlowDirection="LeftToRight"
+                                         Visibility="{Binding ShowPassword, Converter={StaticResource InvBoolToVis}}"
+                                         PasswordChanged="LoginPasswordBox_PasswordChanged"
+                                         KeyDown="LoginInput_KeyDown" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     TextAlignment="Left"
+                                     Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"
+                                     Visibility="{Binding ShowPassword, Converter={StaticResource BoolToVis}}"
+                                     KeyDown="LoginInput_KeyDown" />
+                        </Grid>
+
+                        <Button Command="{Binding LoginCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Height="44"
+                                FontSize="14">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf2f6;" Margin="0,0,8,0" FontSize="14" />
+                                <TextBlock Text="ورود به سامانه" />
+                            </StackPanel>
+                        </Button>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    Command="{Binding OpenForgotCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Left"
+                                    Padding="10,6"
+                                    FontSize="12">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf084;" Margin="0,0,6,0" FontSize="11" />
+                                    <TextBlock Text="فراموشی رمز عبور؟" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="1"
+                                    Command="{Binding OpenConnectionCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="10,6"
+                                    FontSize="12"
+                                    ToolTip="تنظیم رشته اتصال PostgreSQL و پوشه مشترک فایل‌ها">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf1c0;" Margin="0,0,6,0" FontSize="11" />
+                                    <TextBlock Text="اتصال دیتابیس" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- SCREEN 2: FORGOT PASSWORD -->
+                    <StackPanel Visibility="{Binding IsForgotScreen, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="بازیابی رمز عبور" Style="{StaticResource PageTitleStyle}" FontSize="20" />
+                        <TextBlock Text="نام کاربری، کد ملی و روش دریافت کد تایید را مشخص نمایید."
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   Margin="0,4,0,20" />
+
+                        <TextBlock Text="نام کاربری" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 FlowDirection="LeftToRight"
+                                 TextAlignment="Left"
+                                 Text="{Binding ForgotUsername, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,14" />
+
+                        <TextBlock Text="کد ملی" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 FlowDirection="LeftToRight"
+                                 TextAlignment="Left"
+                                 Text="{Binding ForgotNationalCode, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,16" />
+
+                        <TextBlock Text="روش بازیابی" Style="{StaticResource FieldLabelStyle}" />
+                        <StackPanel Margin="0,0,0,20">
+                            <RadioButton GroupName="RecMethod"
+                                         Content="ارسال کد تایید به ایمیل تایید‌شده"
+                                         IsEnabled="{Binding IsEmailEnabled}"
+                                         IsChecked="{Binding IsEmailMethodSelected}"
+                                         Margin="0,4"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <RadioButton GroupName="RecMethod"
+                                         Content="ارسال کد تایید با پیامک (SMS)"
+                                         IsEnabled="{Binding IsSmsEnabled}"
+                                         IsChecked="{Binding IsSmsMethodSelected}"
+                                         Margin="0,4"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                            <RadioButton GroupName="RecMethod"
+                                         Content="احراز هویت مستقیم (فقط در نبود ایمیل/پیامک)"
+                                         IsEnabled="{Binding IsDirectAllowed}"
+                                         IsChecked="{Binding IsDirectMethodSelected}"
+                                         Margin="0,4"
+                                         Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+
+                        <Button Command="{Binding SubmitForgotCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Content="ادامه و دریافت کد تایید"
+                                Height="42" />
+
+                        <Button Command="{Binding BackToLoginCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="بازگشت به ورود"
+                                Margin="0,10,0,0" />
+                    </StackPanel>
+
+                    <!-- SCREEN 3: RESET PASSWORD -->
+                    <StackPanel Visibility="{Binding IsResetScreen, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="تنظیم رمز عبور جدید" Style="{StaticResource PageTitleStyle}" FontSize="20" />
+                        <TextBlock Text="{Binding MaskedDestination, StringFormat='مقصد ارسال کد: {0}'}"
+                                   Visibility="{Binding MaskedDestination, Converter={StaticResource StrToVis}}"
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   Margin="0,4,0,6" />
+                        <TextBlock Text="{Binding OtpCountdownText}"
+                                   Visibility="{Binding OtpCountdownText, Converter={StaticResource StrToVis}}"
+                                   Foreground="{DynamicResource PrimaryDarkBrush}"
+                                   FontWeight="Bold"
+                                   FontSize="12"
+                                   Margin="0,0,0,14" />
+
+                        <StackPanel Visibility="{Binding IsOtpResetMethod, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="کد تایید ۶ رقمی" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     TextAlignment="Center"
+                                     MaxLength="6"
+                                     Text="{Binding ResetCode, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,14" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsDirectResetMethod, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="تایید کد ملی" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     Text="{Binding VerifyNationalCode, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,10" />
+                            <TextBlock Text="تایید ایمیل ثبت‌شده" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     Text="{Binding VerifyEmail, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,10" />
+                            <TextBlock Text="تایید شماره همراه ثبت‌شده" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     Text="{Binding VerifyPhone, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+                        </StackPanel>
+
+                        <TextBlock Text="رمز عبور جدید (حداقل ۸ کاراکتر + عدد و حرف کوچک)" Style="{StaticResource FieldLabelStyle}" />
+                        <PasswordBox x:Name="ResetNewPasswordBox"
+                                     Style="{StaticResource ModernPasswordBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     PasswordChanged="ResetNewPasswordBox_PasswordChanged"
+                                     Margin="0,0,0,12" />
+
+                        <TextBlock Text="تکرار رمز عبور جدید" Style="{StaticResource FieldLabelStyle}" />
+                        <PasswordBox x:Name="ResetConfirmPasswordBox"
+                                     Style="{StaticResource ModernPasswordBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     PasswordChanged="ResetConfirmPasswordBox_PasswordChanged"
+                                     Margin="0,0,0,18" />
+
+                        <Button Command="{Binding SubmitResetCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Content="تغییر رمز عبور"
+                                Height="42" />
+
+                        <Button Command="{Binding BackToLoginCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="انصراف و بازگشت"
+                                Margin="0,10,0,0" />
+                    </StackPanel>
+
+                    <!-- SCREEN 4: CONNECTION & STORAGE SETTINGS -->
+                    <StackPanel Visibility="{Binding IsConnectionScreen, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="تنظیمات پایگاه داده و فایل‌ها" Style="{StaticResource PageTitleStyle}" FontSize="19" />
+                        <TextBlock Text="اتصال مستقیم PostgreSQL و مسیر ذخیره‌سازی پیوست‌های مشترک با نسخه وب"
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,18" />
+
+                        <TextBlock Text="رشته اتصال PostgreSQL (Connection String)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 FlowDirection="LeftToRight"
+                                 TextAlignment="Left"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="68"
+                                 VerticalContentAlignment="Top"
+                                 Text="{Binding ConnectionString, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,14" />
+
+                        <TextBlock Text="مسیر پایه فایل‌های پیوست و پروفایل (اختیاری)" Style="{StaticResource FieldLabelStyle}" />
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     TextAlignment="Left"
+                                     Text="{Binding StorageBasePath, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Grid.Column="1"
+                                    Margin="6,0,0,0"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Content="انتخاب پوشه..."
+                                    Click="BrowseStorageFolder_Click" />
+                        </Grid>
+
+                        <Border Visibility="{Binding ConnectionTestStatus, Converter={StaticResource StrToVis}}"
+                                Background="{DynamicResource BgSurfaceSubtleBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10"
+                                Margin="0,0,0,14">
+                            <TextBlock Text="{Binding ConnectionTestStatus}"
+                                       TextWrapping="Wrap"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0"
+                                    Command="{Binding TestConnectionCommand}"
+                                    Style="{StaticResource OutlinePrimaryButtonStyle}"
+                                    Content="تست اتصال"
+                                    Height="40" />
+                            <Button Grid.Column="2"
+                                    Command="{Binding SaveConnectionCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="ذخیره و اتصال"
+                                    Height="40" />
+                        </Grid>
+
+                        <Button Command="{Binding BackToLoginCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="بازگشت به ورود"
+                                Margin="0,12,0,0" />
+                    </StackPanel>
+
+                    <!-- Busy Indicator -->
+                    <ProgressBar IsIndeterminate="True"
+                                 Height="4"
+                                 Margin="0,18,0,0"
+                                 Foreground="{DynamicResource PrimaryBrush}"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

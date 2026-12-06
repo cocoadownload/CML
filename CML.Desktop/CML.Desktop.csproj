@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\CML\wwwroot\favicon.ico</ApplicationIcon>
+    <AssemblyName>CML.Desktop</AssemblyName>
+    <RootNamespace>CML.Desktop</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CML.Core\CML.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\CML\wwwroot\favicon.ico" Link="Assets\favicon.ico" />
+    <Resource Include="..\CML\wwwroot\images\bg-login.jpg" Link="Assets\bg-login.jpg" />
+    <Resource Include="..\CML\wwwroot\images\App logo Icon\CML App Logo.png" Link="Assets\logo.png" />
+    <Resource Include="..\CML\wwwroot\Fonts\font-awesome-6.1-Pro\webfonts\fa-solid-900.ttf" Link="Assets\Fonts\fa-solid-900.ttf" />
+    <Resource Include="..\CML\wwwroot\Fonts\font-awesome-6.1-Pro\webfonts\fa-regular-400.ttf" Link="Assets\Fonts\fa-regular-400.ttf" />
+  </ItemGroup>
+
+</Project>

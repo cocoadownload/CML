@@ -1,0 +1,248 @@
+<UserControl x:Class="CML.Desktop.Views.LetterEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:CML.Desktop.Controls"
+             FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header Card -->
+        <Border Grid.Row="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,14" Padding="14,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="40" Height="40" CornerRadius="11" Background="{DynamicResource PrimarySoftBrush}" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf31c;" FontSize="17" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PageHeading}" Style="{StaticResource PageTitleStyle}" FontSize="15.5" />
+                        <TextBlock Text="{Binding PageSubheading}" Style="{StaticResource PageSubtitleStyle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="بازگشت به اسناد" Command="{Binding CancelCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Form Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="1*" MinWidth="320" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Main Metadata & Description -->
+                <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="نوع سند *" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding LetterTypes}"
+                                          DisplayMemberPath="Display"
+                                          SelectedValuePath="Value"
+                                          SelectedValue="{Binding SelectedTypeId}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="ارسال شده / دریافت شده" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                          ItemsSource="{Binding SendReceiveOptions}"
+                                          DisplayMemberPath="Display"
+                                          SelectedValuePath="Value"
+                                          SelectedValue="{Binding SendReceive}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Visibility="{Binding ShowReceiverField, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                            <TextBlock Text="گیرنده" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Receiver, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding ShowSenderField, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                            <TextBlock Text="فرستنده" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Sender, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <TextBlock Text="عنوان سند *" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding LetterTitle, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="شماره سند" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" FlowDirection="LeftToRight" TextAlignment="Right" Text="{Binding LetterNum, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="تاریخ سند (شمسی) *" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:PersianDatePickerControl SelectedPersianDate="{Binding PersianDate, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="ارجاع به سند" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="توضیحات" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="110"
+                                 VerticalContentAlignment="Top"
+                                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,14" />
+
+                        <!-- Existing Replies (Edit Mode) -->
+                        <StackPanel Visibility="{Binding IsEditMode, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="ثبت پاسخ / ارجاع جدید" Style="{StaticResource FieldLabelStyle}" />
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MinHeight="68"
+                                     VerticalContentAlignment="Top"
+                                     Text="{Binding NewReplyText, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,12" />
+
+                            <TextBlock Text="سوابق پاسخ‌ها" Style="{StaticResource FieldLabelStyle}"
+                                       Visibility="{Binding ExistingReplies.Count, Converter={StaticResource IntPosToVis}}" />
+                            <ItemsControl ItemsSource="{Binding ExistingReplies}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource SubtleCardStyle}" Padding="10" Margin="0,0,0,6">
+                                            <StackPanel>
+                                                <DockPanel Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding UserId}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Date}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right Side: Recipients + Attachments -->
+                <StackPanel Grid.Column="2">
+                    <!-- Recipients Card -->
+                    <Border Style="{StaticResource SurfaceCardStyle}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="مخاطبان (قابل توجه) *" Style="{StaticResource FieldLabelStyle}" Margin="0" VerticalAlignment="Center" />
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource PrimarySoftBrush}" CornerRadius="8" Padding="8,3">
+                                    <TextBlock Text="{Binding SelectedRecipientCount, StringFormat='{}{0} انتخاب'}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryDarkBrush}" />
+                                </Border>
+                            </DockPanel>
+
+                            <TextBox Style="{StaticResource ModernTextBoxStyle}"
+                                     Text="{Binding RecipientSearch, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="جستجوی نام یا نام کاربری مخاطب"
+                                     Margin="0,0,0,10" />
+
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Height="220" Background="{DynamicResource BgSurfaceSubtleBrush}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                                    <ItemsControl ItemsSource="{Binding FilteredRecipients}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                          Style="{StaticResource ModernCheckBoxStyle}"
+                                                          Margin="0,4">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="12.5" />
+                                                        <TextBlock Text="{Binding UserName, StringFormat=' ({0})'}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Attachments Card -->
+                    <Border Style="{StaticResource SurfaceCardStyle}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="فایل‌های پیوست" Style="{StaticResource FieldLabelStyle}" Margin="0" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource OutlinePrimaryButtonStyle}" Padding="10,5" Command="{Binding PickFilesCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource FaIconStyle}" Text="&#xf0c6;" FontSize="12" Margin="0,0,6,0" />
+                                        <TextBlock Text="افزودن فایل" />
+                                    </StackPanel>
+                                </Button>
+                            </DockPanel>
+
+                            <TextBlock Text="فرمت‌های مجاز: pdf, doc, docx, xls, xlsx, jpg, png, zip, rar, txt (حداکثر ۲۵ مگابایت)"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,10" />
+
+                            <!-- Pending New Files -->
+                            <ItemsControl ItemsSource="{Binding PendingFiles}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource PrimarySoftBrush}" BorderBrush="{DynamicResource PrimaryBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,0,0,6">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource DangerButtonStyle}" Padding="6,3" FontSize="11"
+                                                        Command="{Binding DataContext.RemovePendingFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="حذف" />
+                                                </Button>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding SizeText, StringFormat='فایل جدید - {0}'}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Existing Files in Edit Mode -->
+                            <ItemsControl ItemsSource="{Binding ExistingAttachments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource BgSurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8,6" Margin="0,0,0,6">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="باز کردن" Padding="7,3" FontSize="11" Margin="0,0,4,0"
+                                                            Command="{Binding DataContext.OpenExistingAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Style="{StaticResource DangerButtonStyle}" Content="حذف" Padding="7,3" FontSize="11"
+                                                            Command="{Binding DataContext.DeleteExistingAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

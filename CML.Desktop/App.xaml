@@ -1,0 +1,25 @@
+<Application x:Class="CML.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:CML.Desktop.Infrastructure"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/ThemeResources.xaml" />
+                <ResourceDictionary Source="Themes/ModernStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <infra:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <infra:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+            <infra:InverseBoolConverter x:Key="InvBool" />
+            <infra:StringNotEmptyToVisibilityConverter x:Key="StrToVis" />
+            <infra:StringNotEmptyToVisibilityConverter x:Key="InvStrToVis" Invert="True" />
+            <infra:IntPositiveToVisibilityConverter x:Key="IntPosToVis" />
+            <infra:IntPositiveToBoolConverter x:Key="IntPosToBool" />
+            <infra:NullToVisibilityConverter x:Key="NullToVis" />
+            <infra:NullToVisibilityConverter x:Key="InvNullToVis" Invert="True" />
+            <infra:FileExtToGlyphConverter x:Key="FileExtToGlyph" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

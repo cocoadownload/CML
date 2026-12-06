@@ -1,0 +1,111 @@
+<Window x:Class="CML.Desktop.Views.FilterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CML.Desktop.Controls"
+        Title="جستجو و فیلتر پیشرفته اسناد"
+        Width="680"
+        Height="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        FlowDirection="RightToLeft"
+        Background="{DynamicResource BgCanvasBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="جستجو و فیلتر پیشرفته" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="بر اساس یک یا چند معیار، فهرست نامه‌ها را محدود کنید." Style="{StaticResource PageSubtitleStyle}" Margin="0,3,0,0" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource SurfaceCardStyle}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Row 0 -->
+                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="نوع سند" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox x:Name="TypeCombo" Style="{StaticResource ModernComboBoxStyle}" DisplayMemberPath="Display" SelectedValuePath="Value" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="وضعیت ارسال / دریافت" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox x:Name="SendReceiveCombo" Style="{StaticResource ModernComboBoxStyle}" DisplayMemberPath="Display" SelectedValuePath="Value" />
+                    </StackPanel>
+
+                    <!-- Row 1 -->
+                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="عنوان سند" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="TitleBox" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="شماره سند" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="LetterNumBox" Style="{StaticResource ModernTextBoxStyle}" FlowDirection="LeftToRight" TextAlignment="Right" />
+                    </StackPanel>
+
+                    <!-- Row 2 -->
+                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="فرستنده" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="SenderBox" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="گیرنده" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="ReceiverBox" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+
+                    <!-- Row 3 -->
+                    <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="تاریخ سند (شمسی)" Style="{StaticResource FieldLabelStyle}" />
+                        <controls:PersianDatePickerControl x:Name="DatePicker" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="ارجاع به سند" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox x:Name="ReferenceBox" Style="{StaticResource ModernTextBoxStyle}" />
+                    </StackPanel>
+
+                    <!-- Row 4 -->
+                    <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,0,12">
+                        <TextBlock Text="ایجاد کننده" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox x:Name="CreatorCombo" Style="{StaticResource ModernComboBoxStyle}" DisplayMemberPath="Display" SelectedValuePath="Value" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="قابل توجه (مخاطب)" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox x:Name="MentionCombo" Style="{StaticResource ModernComboBoxStyle}" DisplayMemberPath="Display" SelectedValuePath="Value" />
+                    </StackPanel>
+
+                    <!-- Row 5 -->
+                    <CheckBox x:Name="OnlyUnreadCheck"
+                              Grid.Row="5"
+                              Grid.Column="0"
+                              Grid.ColumnSpan="3"
+                              Content="فقط نمایش نامه‌های خوانده نشده"
+                              Style="{StaticResource ModernCheckBoxStyle}"
+                              Margin="0,6,0,0" />
+                </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButtonStyle}" Content="پاک کردن فرم" Click="Reset_Click" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Content="انصراف" Margin="0,0,8,0" Click="Cancel_Click" />
+                <Button Style="{StaticResource PrimaryButtonStyle}" Content="اعمال فیلتر" Click="Apply_Click" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

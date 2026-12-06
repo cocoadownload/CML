@@ -14,6 +14,7 @@ WORKDIR /src
 
 # Copy project file first to take advantage of Docker layer caching during restore
 COPY ["CML/CML.csproj", "CML/"]
+COPY ["CML.Core/CML.Core.csproj", "CML.Core/"]
 RUN dotnet restore "CML/CML.csproj"
 
 # Copy the rest of the source files and build

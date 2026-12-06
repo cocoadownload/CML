@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CML.Core\CML.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Dockerfile" />
   </ItemGroup>
 
